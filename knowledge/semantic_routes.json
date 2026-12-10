@@ -1,0 +1,195 @@
+{
+  "version": "0.1.0-alpha.7.1",
+  "status": "bounded_source_unverified",
+  "rules": [
+    {
+      "id": "A01-01",
+      "title": "Architecture boundary edge",
+      "mode": "bounded enrichment of existing route",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "A03-01",
+      "title": "UI directly accesses persistence boundary",
+      "status": "partial",
+      "mode": "Exact configured persistence API keys on static/candidate build paths.",
+      "verified": false
+    },
+    {
+      "id": "A04-02",
+      "title": "Responsibility-folder mismatch",
+      "mode": "Framework role and candidate dispatch relationships enrich recommendations.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "A06-01",
+      "title": "Mixed responsibility groups",
+      "status": "partial",
+      "mode": "Multiple distinct resolved framework roles in a source unit; cohesion remains contextual.",
+      "verified": false
+    },
+    {
+      "id": "A08-02",
+      "title": "Unreachable source-file candidate",
+      "mode": "Existing file reachability supplemented by resolved references; separate symbol reachability inventory.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "A10-01",
+      "title": "State management adapter lifecycle gap",
+      "status": "partial",
+      "mode": "Version-matched configured state adapter ancestry and cleanup override review.",
+      "verified": false
+    },
+    {
+      "id": "A10-02",
+      "title": "Business policy embedded in widget",
+      "status": "partial",
+      "mode": "Exact configured business API keys on static/candidate build paths.",
+      "verified": false
+    },
+    {
+      "id": "D02-01",
+      "title": "Unproven null assertion",
+      "status": "partial",
+      "mode": "Resolved nullable operand at explicit assertion; invariant not proven.",
+      "verified": false
+    },
+    {
+      "id": "D02-02",
+      "title": "Unchecked boundary cast",
+      "status": "partial",
+      "mode": "Resolved dart:convert JSON decoder identity at direct cast.",
+      "verified": false
+    },
+    {
+      "id": "D04-01",
+      "title": "Repeated linear lookup in loop",
+      "status": "partial",
+      "mode": "Resolved List receiver in for-loop lookup; cost not measured.",
+      "verified": false
+    },
+    {
+      "id": "D04-02",
+      "title": "Structural mutation during iteration",
+      "status": "partial",
+      "mode": "Resolved List declaration matches direct for-in iterable mutation.",
+      "verified": false
+    },
+    {
+      "id": "D05-01",
+      "title": "Discarded Future in async function",
+      "mode": "bounded enrichment of existing route",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "D06-01",
+      "title": "UI-reachable synchronous heavy work",
+      "mode": "Resolved and local virtual candidate build paths to JSON processing.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "D06-02",
+      "title": "Unclosed owned receive port",
+      "mode": "Resolved ReceivePort allocation and bounded cleanup review.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "E02-01",
+      "title": "Potentially unused direct dependency",
+      "status": "partial",
+      "mode": "Resolved package references supplement import/export usage; absence never proves unused.",
+      "verified": false
+    },
+    {
+      "id": "F03-01",
+      "title": "Owned controller without disposal",
+      "mode": "Resolved field ownership, direct/aliased cleanup and bounded lifecycle paths.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "F03-02",
+      "title": "Subscription cleanup path gap",
+      "mode": "Resolved subscription field cleanup and bounded exit paths.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "F03-03",
+      "title": "Controller allocated inside build",
+      "mode": "typed replacement on resolved units; fallback otherwise",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "F04-01",
+      "title": "Widget-scoped observer not removed",
+      "status": "partial",
+      "mode": "Resolved WidgetsBinding add/remove observer(this) scan; delegated cleanup uncertain.",
+      "verified": false
+    },
+    {
+      "id": "F04-02",
+      "title": "Lifecycle listener not disposed",
+      "mode": "Resolved listener cleanup and bounded exit paths.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "F06-01",
+      "title": "State mutation during build",
+      "mode": "typed replacement on resolved units; fallback otherwise",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "F06-02",
+      "title": "Expensive paint operation in frame path",
+      "status": "partial",
+      "mode": "Resolved Canvas.saveLayer inside CustomPainter.paint; raster cost not measured.",
+      "verified": false
+    },
+    {
+      "id": "F08-01",
+      "title": "Animation controller ownership gap",
+      "mode": "Resolved animation-controller cleanup and bounded exit paths.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "F09-02",
+      "title": "Asynchronous setState after disposal risk",
+      "mode": "Path-specific mounted guards across modeled branches and awaits.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "P01-02",
+      "title": "Synchronous disk I/O on UI path",
+      "mode": "Resolved and local virtual candidate build paths to synchronous disk I/O.",
+      "status": "partial",
+      "verified": false
+    },
+    {
+      "id": "P02-01",
+      "title": "Owned timer not canceled",
+      "status": "partial",
+      "mode": "Resolved Timer field allocations and bounded cancellation paths in State.",
+      "verified": false
+    },
+    {
+      "id": "Q07-01",
+      "title": "Sensitive data written to unapproved storage",
+      "status": "partial",
+      "mode": "Opt-in resolved sensitive source/sink keys, bounded assignments and helper summaries.",
+      "verified": false
+    }
+  ]
+}

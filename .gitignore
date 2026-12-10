@@ -1,0 +1,8 @@
+.dart_tool/
+.packages
+pubspec.lock
+Refino/
+coverage/
+example/consumer/.dart_tool/
+example/consumer/pubspec.lock
+example/consumer/Refino/

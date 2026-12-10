@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "project": "REPLACE_WITH_ACTUAL_PACKAGE_NAME",
+  "snapshot": "REPLACE_WITH_PRE_CAPTURE_SNAPSHOT",
+  "observedAt": "REPLACE_WITH_ACTUAL_UTC_TIMESTAMP",
+  "artifacts": [
+    {
+      "kind": "lcov",
+      "path": "coverage.info",
+      "sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "observedAt": "REPLACE_WITH_CAPTURE_UTC_TIMESTAMP",
+      "metadata": {"scenario": "REPLACE_WITH_ACTUAL_SCENARIO", "target": "REPLACE_WITH_ACTUAL_TARGET", "coverageScope": "lib"}
+    }
+  ]
+}

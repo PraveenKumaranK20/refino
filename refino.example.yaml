@@ -1,0 +1,78 @@
+# Copy to your audited project as refino.yaml only if these policies apply.
+snake_case_folders: true
+thresholds:
+  cyclomatic_complexity: 12
+  method_lines: 60
+  outgoing_dependencies: 20
+forbidden_imports:
+  - from: lib/domain/
+    to: lib/presentation/
+# Explicitly select ordinary packages for candidate-only unused review.
+review_unused_packages: []
+generated_assets: []
+design_token_policy: false
+# flutter_sdk_root: 'E:/SDK/flutter'
+# release_manifest: evidence/android_release_manifest.xml
+# localization:
+#   base: lib/l10n/app_en.arb
+#   required: [lib/l10n/app_ta.arb]
+# native_channels:
+#   - channel: com.example/app
+#     platform: android
+#     methods: [readStatus]
+
+# Optional bounded policy checks. No defaults are forced onto projects.
+# engineering:
+#   application_entrypoints: [lib/main.dart]
+#   persistence_calls: [db.save]
+#   business_calls: [loan.calculate]
+#   state_adapters:
+#     get:
+#       version: '4.7.2' # Example only; must match actual reviewed package
+#       base: GetxController
+#       cleanup: onClose
+#   dev_only_packages: []
+#   package_capabilities: {}
+#   ios_plist: ios/Runner/Info.plist
+#   ios_usage_keys: {}
+#   android_permissions: {}
+#   component_style_roles: {}
+#   font_sizes: [12, 14, 16, 18, 20, 24]
+#   narrow_viewport_width: 320
+#   require_dio_timeouts: true
+#   sensitive_identifiers: []
+#   unapproved_storage_calls: []
+#   localized_paths: [lib/]
+#   minimum_periodic_seconds: 60
+#   ci_workflows: [.github/workflows/ci.yml]
+#   ci_required_commands: ['dart test']
+#   # External evidence policy examples, not universal thresholds:
+#   supported_artifact_sdks: []
+#   supported_trace_formats: []
+#   touch_target_minimum: {android: 48, ios: 44}
+#   allowed_licenses: []
+#   target_platforms: [android, ios]
+#   contrast_normal_min: 4.5
+#   contrast_large_min: 3
+#   required_deep_link_scenarios: []
+#   required_offline_scenarios: []
+#   required_crash_reporting_scenarios: []
+#   cpu_sample_share_max: 0.4
+#   retained_heap_growth_bytes_max: 1048576
+#   energy_scenario_seconds: 60
+#   energy_joules_max: 100
+#   artifact_size_budgets: {'android:arm64:apk': 52428800}
+#   coverage_scope: lib
+#   coverage_min_fraction: 0.8
+#   required_test_suites: [unit]
+#   required_signed_variants: ['android:production']
+#   release_allowed_hosts: {production: [example.invalid]}
+#   forbid_tracked_refino_reports: true
+#   required_release_evidence: [apk-signing-log, dart-test-json, release-artifact]
+#   repeated_findings_min_audits: 3
+#   # Optional resolved semantic API identity keys (examples only).
+#   # Use package:<package>/<library>.dart#<function> or #<Class>.<method>.
+#   semantic_taint_sources: ['package:my_app/security.dart#readSecret']
+#   semantic_taint_sinks: ['package:my_app/storage.dart#Storage.write']
+#   semantic_persistence_calls: ['package:my_app/storage.dart#Storage.write']
+#   semantic_business_calls: ['package:my_app/domain.dart#calculate']

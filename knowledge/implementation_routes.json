@@ -1,0 +1,751 @@
+{
+  "version": "0.1.0-alpha.2",
+  "status": "source_unverified",
+  "ruleCount": 124,
+  "routes": [
+    {
+      "id": "D01-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D01-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D02-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D02-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D03-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D03-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D04-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D04-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D05-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D05-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D06-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D06-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D07-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D07-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D08-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D08-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D09-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D09-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D10-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D10-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F01-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F01-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F02-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F02-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F03-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F03-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F03-03",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F04-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F04-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F05-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F05-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F06-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F06-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F07-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F07-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F08-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F08-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F09-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F09-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F10-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F10-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A01-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A01-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A01-03",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A02-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A02-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A03-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A03-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A04-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A04-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A05-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A05-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A06-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A06-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A07-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A07-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A08-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A08-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A09-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A09-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A10-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A10-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E01-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E01-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E01-03",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E02-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E02-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E03-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E03-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E04-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E04-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E05-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E05-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E06-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E06-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E07-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E07-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E08-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E08-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E09-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E09-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E10-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E10-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q01-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q01-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q02-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q02-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q03-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q03-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q04-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q04-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q05-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q05-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q06-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q06-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q07-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q07-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q08-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q08-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q09-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q09-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q10-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q10-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P01-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P01-02",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P02-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P02-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P03-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P03-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P04-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P04-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P05-01",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P05-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P06-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P06-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P06-03",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P07-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P07-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P08-01",
+      "route": "bounded_source",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P08-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P09-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P09-02",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P10-01",
+      "route": "normalized_evidence",
+      "verified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P10-02",
+      "route": "retained_source",
+      "verified": false,
+      "fullContractCertified": false
+    }
+  ]
+}

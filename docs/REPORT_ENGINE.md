@@ -1,0 +1,37 @@
+# Refino Alpha 4 — Comprehensive report generation
+
+## Execution contract
+
+`dart run refino` produces a master report under `Refino/reports/full_audit/`. Focused and combined flags retain common overview, inventory, findings, recommendations, evidence coverage and commands sections, but only the matching domain sections. Project inventory is shared discovery context, not a claim that every domain was audited. `--fix-preview` remains review-only. No additional report generation command, AI, server, Python or Node is needed at runtime.
+
+## Shared reporting pipeline
+
+`collectReportFacts` derives snapshot inventory and records the comparison policy fingerprint. `AuditReport` carries the findings, outcomes and recommendations from Alpha 3. `ReportView` aggregates severity, classification, rule coverage, division/domain summaries, relocation proposals, references and comparison results. The publisher creates a shared view once, then renders HTML, PDF, JSON and Markdown; the recommendation JSON is kept as its existing schema. Staging validation checks required outputs, JSON counts and identical view data, recommendation export consistency, PDF signature and HTML section IDs. Existing snapshot recheck and directory history/rollback remain in place. This is structural validation, not a security audit, rendering validation or concurrency guarantee. Do not run simultaneous audits to the same project output path.
+
+## Inventory and diagrams
+
+- Physical Dart lines include blanks/comments; class/method/function counts cover successfully parsed handwritten units. Direct named widget superclass matches are candidates, not resolved subtype counts. Generated-name detection is heuristic. Directory existence is not platform compatibility.
+- Literal package import/export usage counts distinct source paths (including generated and test units that parse); absence of a reference is not proof a package is unused. Local lockfile version/source/relationship are shown where present. No raw descriptions, registry URLs, package-config URIs or version constraints beyond safe SDK constraint strings are added. Plugins, live upgrades, advisories, native behavior and runtime metrics still depend on actual evidence.
+- Module graph groups `lib/features/<feature>/...` by feature; other paths by top folder or two-level folder. Edges are distinct local source-target pairs from literal import/export directives, including conditional alternatives. The HTML shows up to 12 top-degree nodes with full edge and inventory tables. It is not a resolved semantic dependency graph or architecture proof. PDF gives the same module/edge inventory as text, not an interactive graph.
+- The structure preview shows observed Dart paths and proposed from/to mappings with status, conflicts/prerequisites and affected files. It does not fabricate a complete target tree or apply changes.
+
+## Metrics and scoring contract
+
+Coverage = 100 * fully evaluated selected outcomes / (selected - explicitly not applicable). Partial/error/not assessed stay in the denominator; no denominator means null. Rule statuses are inherited from the engine, which remains unverified. Domain/tag views overlap, so never sum their counts. Global findings and division counts are counted from actual outcomes.
+
+The provisional **bounded conformance index** is deliberately not `healthScore`: that field remains null. For an evaluated confirmed-type rule with positive catalog default severity weight (critical 4, high 3, medium 2, low 1), no emitted findings earns its weight; any confirmed finding fails the rule once. A candidate-only or observation-only finding excludes it. All partial, not applicable, not assessed, errors, heuristic/observation contracts and info-weight rules are excluded. 100 * earned weights / eligible weights, rounded to one decimal; no eligible rules means null. The report exposes both weights and eligibility counts. This does not establish correctness or production readiness; no calibration or performance benchmarks have been performed. Verified critical-class findings are separately counted (classification as emitted, not independently certified).
+
+## Comparison
+
+The prior same-scope `findings.json` is read only from a regular file in a non-symlink report directory, bounded to 32 MiB. Schema/version, project, SDK, scope, selected rule set, policy fingerprint and complete inventories must match. Policy fingerprints include catalog, selected rules, diagnostics/execution switches and hashes of project policy/options. Matching fully evaluated outcomes with the same detail are compared; the 36 external-evidence routes are excluded. Comparisons use a SHA-256 hash of rule/path/classification/severity/evidence, ignoring line/column changes, and count duplicate identities as a multiset. A rename, evidence wording change or classification change can appear as a new and no-longer-observed finding. No-longer-observed is not a proven fix. Previous archives remain on disk, but this release compares only the latest prior same-scope audit; it does not produce an all-history trend or compare a calibrated score.
+
+## Outputs
+
+- HTML: self-contained CSS/JS, 32 master sections, keyboard-accessible anchors, responsive layout, search/sort/filter findings, searchable packages/actions/coverage/commands, copy buttons, graph and relocation previews. No external URLs loaded; CSP restricts network and external assets. All audit-derived strings inserted into markup are escaped. Clipboard availability depends on browser permissions. Without JS, all content remains readable.
+- PDF: summary banner, section guide (not a page-numbered TOC), charts for count distributions, inventory, domain summaries, full findings/recommendations/evidence tasks/coverage/references and page numbers. The renderer uses basic PDF fonts and ASCII substitution; non-ASCII text remains intact in HTML/JSON. Large reports can exceed resource or page limits and fail explicitly; they are not silently truncated. PDF layout and pagination require SDK validation.
+- `findings.json`: schema v2 includes existing fields, per-finding `findingKey`, `reportFacts` and `reportView`. The latter exposes metrics, division and section summaries, relocation previews, comparison and references. `recommendations.json`: unchanged schema v1. `improvement_plan.md`: includes summary and comparison, then ordered review-only recommendations and evidence tasks.
+- Reports remain confidential even when credential redaction is applied; paths, names and engineering metadata may be sensitive. No source is sent outside the machine by the reporting layer.
+
+## Test and release status
+
+22 new Dart test registrations cover section registry, coverage, conformance eligibility, identity comparison, policy/inventory checks, focused output, snapshot facts, escaping, staging, baseline corruption and PDF output. They are authored but not executed in this environment. Run the verification scripts with a compatible Dart SDK, then check real Flutter audits including large inputs, native and runtime data, actual PDF pagination, and browser file:// rendering. See VERIFICATION.md. Alpha 5 adds the collector ledger and numeric observations to the coverage section and PDF. See EVIDENCE_COLLECTION.md for limits; Alpha 6 extends collector-assisted coverage to all 36 external IDs; live capture, deeper resolved semantic analysis and Phase 2 are pending.

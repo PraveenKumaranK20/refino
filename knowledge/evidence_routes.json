@@ -1,0 +1,409 @@
+{
+  "schemaVersion": 1,
+  "release": "0.1.0-alpha.6",
+  "ruleRoutes": [
+    {
+      "ruleId": "D07-01",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "flutter-timeline-summary"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "D07-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "flutter-sdk-version"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "D08-01",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "vm-disposed-retaining-paths"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E01-02",
+      "introduced": "alpha.5",
+      "routeType": "local_or_opt_in_registry",
+      "inputs": [
+        "local package manifest"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E03-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "multi-package-contexts"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E04-01",
+      "introduced": "alpha.5",
+      "routeType": "local_or_opt_in_registry",
+      "inputs": [
+        "authorized pub.dev metadata"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E04-02",
+      "introduced": "alpha.5",
+      "routeType": "local_or_opt_in_registry",
+      "inputs": [
+        "authorized pub.dev metadata"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E05-01",
+      "introduced": "alpha.5",
+      "routeType": "local_or_opt_in_registry",
+      "inputs": [
+        "authorized OSV query"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E05-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "cyclonedx-json"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E06-01",
+      "introduced": "alpha.5",
+      "routeType": "local_or_opt_in_registry",
+      "inputs": [
+        "local plugin manifest"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E08-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "android-min-sdk"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "E09-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "ios-minimum-os"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "F01-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "resolved-deprecations"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "F05-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "scenario-test-json"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "F07-01",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "renderer-trace-descriptor"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "F07-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "flutter-timeline-summary"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "F08-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "hit-region-bounds"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P01-01",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "vm-cpu-samples"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P02-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "vm-heap-checkpoints"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P03-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "flutter-timeline-summary"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P04-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "power-samples-csv"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P05-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "release-artifact"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P06-01",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "lcov"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P06-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "dart-test-json"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P07-01",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "apk-signing-log"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P07-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "effective-release-config"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P08-02",
+      "introduced": "alpha.5",
+      "routeType": "artifact_import",
+      "inputs": [
+        "git-tracked-z"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P09-01",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "scenario-test-json"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P09-02",
+      "introduced": "alpha.6",
+      "routeType": "derived_manifest_inventory",
+      "inputs": [
+        "accepted manifest artifact kinds"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "P10-01",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "audit-report-series"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "Q02-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "rendered-color-samples"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "Q03-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "scenario-test-json"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "Q04-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "scenario-test-json"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "Q05-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "scenario-test-json"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "Q07-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "migration-registrations"
+      ],
+      "sdkVerified": false
+    },
+    {
+      "ruleId": "Q09-02",
+      "introduced": "alpha.6",
+      "routeType": "artifact_import",
+      "inputs": [
+        "scenario-test-json"
+      ],
+      "sdkVerified": false
+    }
+  ],
+  "artifactKinds": {
+    "lcov": [
+      "P06-01"
+    ],
+    "dart-test-json": [
+      "P06-02"
+    ],
+    "flutter-timeline-summary": [
+      "D07-01",
+      "F07-02",
+      "P03-02"
+    ],
+    "release-artifact": [
+      "P05-02"
+    ],
+    "android-min-sdk": [
+      "E08-02"
+    ],
+    "ios-minimum-os": [
+      "E09-02"
+    ],
+    "vm-cpu-samples": [
+      "P01-01"
+    ],
+    "vm-heap-checkpoints": [
+      "P02-02"
+    ],
+    "cyclonedx-json": [
+      "E05-02"
+    ],
+    "git-tracked-z": [
+      "P08-02"
+    ],
+    "flutter-sdk-version": [
+      "D07-02"
+    ],
+    "vm-disposed-retaining-paths": [
+      "D08-01"
+    ],
+    "resolved-deprecations": [
+      "F01-02"
+    ],
+    "scenario-test-json": [
+      "F05-02",
+      "P09-01",
+      "Q03-02",
+      "Q04-02",
+      "Q05-02",
+      "Q09-02"
+    ],
+    "renderer-trace-descriptor": [
+      "F07-01"
+    ],
+    "hit-region-bounds": [
+      "F08-02"
+    ],
+    "multi-package-contexts": [
+      "E03-02"
+    ],
+    "rendered-color-samples": [
+      "Q02-02"
+    ],
+    "migration-registrations": [
+      "Q07-02"
+    ],
+    "power-samples-csv": [
+      "P04-02"
+    ],
+    "apk-signing-log": [
+      "P07-01"
+    ],
+    "effective-release-config": [
+      "P07-02"
+    ],
+    "audit-report-series": [
+      "P10-01"
+    ]
+  },
+  "note": "Route registration coverage, not autonomous data capture or verified contract fulfillment."
+}

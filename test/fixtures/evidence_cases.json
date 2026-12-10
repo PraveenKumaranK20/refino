@@ -1,0 +1,864 @@
+[
+  {
+    "id": "D07-01",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "debug",
+      "productionBenchmark": true
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "productionBenchmark": true
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "D07-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "artifactSdk": "3.4.0"
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "artifactSdk": "3.5.0"
+    },
+    "policy": {
+      "supported_artifact_sdks": [
+        "3.5.0"
+      ]
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "D08-01",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "identityMatched": true,
+      "cleanupObserved": true,
+      "gcObserved": true,
+      "retainingPathPresent": true,
+      "retainedDisposedStateCounts": [
+        2,
+        2
+      ]
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "identityMatched": true,
+      "cleanupObserved": true,
+      "gcObserved": true,
+      "retainingPathPresent": true,
+      "retainedDisposedStateCounts": [
+        2,
+        0
+      ]
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "F01-02",
+    "positive": {
+      "libraryUri": "package:flutter/widgets.dart",
+      "diagnosticCode": "deprecated_member_use",
+      "path": "lib/demo.dart",
+      "resolvedTarget": true
+    },
+    "negative": {
+      "libraryUri": "package:other/test.dart",
+      "diagnosticCode": "deprecated_member_use",
+      "path": "lib/demo.dart",
+      "resolvedTarget": true
+    },
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "void f() {}"
+    },
+    "extra": ""
+  },
+  {
+    "id": "F05-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "viewportWidth": 320,
+      "viewportHeight": 640,
+      "diagnostic": "A RenderFlex overflowed by 10 pixels"
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "viewportWidth": 320,
+      "viewportHeight": 640,
+      "diagnostic": "No overflow diagnostic"
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "F07-01",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "backend": "unknown",
+      "traceSchema": "1"
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "backend": "impeller",
+      "traceSchema": "1"
+    },
+    "policy": {
+      "supported_trace_formats": [
+        "impeller:1"
+      ]
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "F07-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "refreshHz": 60,
+      "rasterMs": [
+        10,
+        20
+      ]
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "refreshHz": 60,
+      "rasterMs": [
+        10,
+        12
+      ]
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "F08-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "unit": "logical_px",
+      "hitWidth": 30,
+      "hitHeight": 60
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "unit": "logical_px",
+      "hitWidth": 50,
+      "hitHeight": 60
+    },
+    "policy": {
+      "touch_target_minimum": {
+        "android": 48
+      }
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "E01-02",
+    "positive": {
+      "package": "sample_dep",
+      "identityVerified": true,
+      "resolvedVersion": "2.0.0"
+    },
+    "negative": {
+      "package": "sample_dep",
+      "identityVerified": true,
+      "resolvedVersion": "1.0.0"
+    },
+    "policy": {},
+    "files": {
+      "pubspec.lock": "packages:\n  sample_dep:\n    dependency: \"direct main\"\n    description: sample_dep\n    source: hosted\n    version: \"1.0.0\"\n",
+      ".dart_tool/package_config.json": "{\"configVersion\": 2, \"packages\": [{\"name\": \"audit_fixture\", \"rootUri\": \"../\", \"packageUri\": \"lib/\"}, {\"name\": \"sample_dep\", \"rootUri\": \"../sample\", \"packageUri\": \"lib/\"}]}"
+    },
+    "extra": ""
+  },
+  {
+    "id": "E03-02",
+    "positive": {
+      "libraryIdentity": "test",
+      "identityVerified": true,
+      "canonicalRoots": [
+        "/root/a",
+        "/root/b"
+      ]
+    },
+    "negative": {
+      "libraryIdentity": "test",
+      "identityVerified": true,
+      "canonicalRoots": [
+        "/root/a",
+        "/root/a"
+      ]
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "E04-01",
+    "positive": {
+      "package": "sample_dep",
+      "observedAt": "$NOW",
+      "releases": [
+        {
+          "version": "1.2.0",
+          "retracted": false,
+          "sdkConstraint": ">=3.5.0 <4.0.0"
+        }
+      ]
+    },
+    "negative": {
+      "package": "sample_dep",
+      "observedAt": "$NOW",
+      "releases": [
+        {
+          "version": "1.2.0",
+          "retracted": true,
+          "sdkConstraint": ">=3.5.0 <4.0.0"
+        }
+      ]
+    },
+    "policy": {},
+    "files": {
+      "pubspec.lock": "packages:\n  sample_dep:\n    dependency: \"direct main\"\n    description: sample_dep\n    source: hosted\n    version: \"1.0.0\"\n"
+    },
+    "extra": "dependencies:\n  sample_dep: ^1.0.0\n"
+  },
+  {
+    "id": "E04-02",
+    "positive": {
+      "package": "sample_dep",
+      "observedAt": "$NOW",
+      "releases": [
+        {
+          "version": "2.0.0",
+          "retracted": false,
+          "sdkConstraint": ">=3.5.0 <4.0.0"
+        }
+      ]
+    },
+    "negative": {
+      "package": "sample_dep",
+      "observedAt": "$NOW",
+      "releases": [
+        {
+          "version": "2.0.0",
+          "retracted": true,
+          "sdkConstraint": ">=3.5.0 <4.0.0"
+        }
+      ]
+    },
+    "policy": {},
+    "files": {
+      "pubspec.lock": "packages:\n  sample_dep:\n    dependency: \"direct main\"\n    description: sample_dep\n    source: hosted\n    version: \"1.0.0\"\n"
+    },
+    "extra": "dependencies:\n  sample_dep: ^1.0.0\n"
+  },
+  {
+    "id": "E05-01",
+    "positive": {
+      "package": "sample_dep",
+      "observedAt": "$NOW",
+      "ecosystem": "pub",
+      "advisoryId": "fixture",
+      "affectedRange": ">=1.0.0 <2.0.0",
+      "active": true
+    },
+    "negative": {
+      "package": "sample_dep",
+      "observedAt": "$NOW",
+      "ecosystem": "pub",
+      "advisoryId": "fixture",
+      "affectedRange": ">=2.0.0 <3.0.0",
+      "active": true
+    },
+    "policy": {},
+    "files": {
+      "pubspec.lock": "packages:\n  sample_dep:\n    dependency: \"direct main\"\n    description: sample_dep\n    source: hosted\n    version: \"1.0.0\"\n"
+    },
+    "extra": ""
+  },
+  {
+    "id": "E05-02",
+    "positive": {
+      "package": "sample_dep",
+      "version": "1.0.0",
+      "licenseExpression": "MIT AND GPL-3.0-only"
+    },
+    "negative": {
+      "package": "sample_dep",
+      "version": "1.0.0",
+      "licenseExpression": "MIT OR GPL-3.0-only"
+    },
+    "policy": {
+      "allowed_licenses": [
+        "MIT"
+      ]
+    },
+    "files": {
+      "pubspec.lock": "packages:\n  sample_dep:\n    dependency: \"direct main\"\n    description: sample_dep\n    source: hosted\n    version: \"1.0.0\"\n"
+    },
+    "extra": ""
+  },
+  {
+    "id": "E06-01",
+    "positive": {
+      "package": "sample_dep",
+      "metadataComplete": true,
+      "implementedPlatforms": [
+        "android"
+      ],
+      "fallbackPlatforms": []
+    },
+    "negative": {
+      "package": "sample_dep",
+      "metadataComplete": true,
+      "implementedPlatforms": [
+        "android",
+        "ios"
+      ],
+      "fallbackPlatforms": []
+    },
+    "policy": {
+      "target_platforms": [
+        "android",
+        "ios"
+      ]
+    },
+    "files": {},
+    "extra": "dependencies:\n  sample_dep: ^1.0.0\n"
+  },
+  {
+    "id": "E08-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "effectiveConfig": true,
+      "appMinSdk": 21,
+      "dependencyMinSdk": 24
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "effectiveConfig": true,
+      "appMinSdk": 21,
+      "dependencyMinSdk": 21
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "E09-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "ios",
+      "effectiveConfig": true,
+      "appDeploymentTarget": "12.0",
+      "dependencyDeploymentTarget": "14.0"
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "ios",
+      "effectiveConfig": true,
+      "appDeploymentTarget": "12.0",
+      "dependencyDeploymentTarget": "12.0"
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "Q02-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "compositedColors": true,
+      "foregroundRgb": "#aaaaaa",
+      "backgroundRgb": "#ffffff",
+      "largeText": false
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "compositedColors": true,
+      "foregroundRgb": "#000000",
+      "backgroundRgb": "#ffffff",
+      "largeText": false
+    },
+    "policy": {
+      "contrast_normal_min": 4.5,
+      "contrast_large_min": 3
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "Q03-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "assertionType": "overflow",
+      "viewportWidth": 320,
+      "textScale": 1,
+      "status": "failed"
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "assertionType": "overflow",
+      "viewportWidth": 320,
+      "textScale": 1,
+      "status": "passed"
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "Q04-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "assertionType": "semantics",
+      "status": "failed"
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "assertionType": "semantics",
+      "status": "passed"
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "Q05-02",
+    "positive": {
+      "passingScenarios": []
+    },
+    "negative": {
+      "passingScenarios": [
+        "required"
+      ]
+    },
+    "policy": {
+      "required_deep_link_scenarios": [
+        "required"
+      ]
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "Q09-02",
+    "positive": {
+      "passingScenarios": []
+    },
+    "negative": {
+      "passingScenarios": [
+        "required"
+      ]
+    },
+    "policy": {
+      "required_offline_scenarios": [
+        "required"
+      ]
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P09-01",
+    "positive": {
+      "passingScenarios": []
+    },
+    "negative": {
+      "passingScenarios": [
+        "required"
+      ]
+    },
+    "policy": {
+      "required_crash_reporting_scenarios": [
+        "required"
+      ]
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "Q07-02",
+    "positive": {
+      "adapter": "sqlite",
+      "previousSchemaVersion": 1,
+      "currentSchemaVersion": 3,
+      "migrationEdges": [
+        {
+          "from": 1,
+          "to": 2
+        }
+      ]
+    },
+    "negative": {
+      "adapter": "sqlite",
+      "previousSchemaVersion": 1,
+      "currentSchemaVersion": 3,
+      "migrationEdges": [
+        {
+          "from": 1,
+          "to": 2
+        },
+        {
+          "from": 2,
+          "to": 3
+        }
+      ]
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P01-01",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "symbol": "fixture",
+      "totalSamples": 100,
+      "symbolSamples": 80,
+      "durationSeconds": 10,
+      "metric": "inclusive"
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "symbol": "fixture",
+      "totalSamples": 100,
+      "symbolSamples": 20,
+      "durationSeconds": 10,
+      "metric": "inclusive"
+    },
+    "policy": {
+      "cpu_sample_share_max": 0.5
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P02-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "comparableWorkload": true,
+      "postCleanup": true,
+      "gcObserved": true,
+      "retainedBytes": [
+        100,
+        200,
+        400
+      ]
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "comparableWorkload": true,
+      "postCleanup": true,
+      "gcObserved": true,
+      "retainedBytes": [
+        100,
+        100,
+        100
+      ]
+    },
+    "policy": {
+      "retained_heap_growth_bytes_max": 150
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P03-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "refreshHz": 60,
+      "uiMs": [
+        20,
+        21
+      ]
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "refreshHz": 60,
+      "uiMs": [
+        10,
+        11
+      ]
+    },
+    "policy": {},
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P04-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "comparableWorkload": true,
+      "unit": "joules",
+      "durationSeconds": 60,
+      "energy": 110
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "profile",
+      "comparableWorkload": true,
+      "unit": "joules",
+      "durationSeconds": 60,
+      "energy": 90
+    },
+    "policy": {
+      "energy_scenario_seconds": 60,
+      "energy_joules_max": 100
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P05-02",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "release",
+      "abi": "arm64",
+      "artifactKind": "apk",
+      "bytes": 1000
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "mode": "release",
+      "abi": "arm64",
+      "artifactKind": "apk",
+      "bytes": 100
+    },
+    "policy": {
+      "artifact_size_budgets": {
+        "android:arm64:apk": 500
+      }
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P06-01",
+    "positive": {
+      "scenario": "fixture",
+      "target": "android",
+      "coverageScope": "lib",
+      "instrumentedLines": 100,
+      "coveredLines": 50
+    },
+    "negative": {
+      "scenario": "fixture",
+      "target": "android",
+      "coverageScope": "lib",
+      "instrumentedLines": 100,
+      "coveredLines": 90
+    },
+    "policy": {
+      "coverage_scope": "lib",
+      "coverage_min_fraction": 0.8
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P06-02",
+    "positive": {
+      "suite": "unit",
+      "failedTests": 1,
+      "executedTests": 10
+    },
+    "negative": {
+      "suite": "unit",
+      "failedTests": 0,
+      "executedTests": 10
+    },
+    "policy": {
+      "required_test_suites": [
+        "unit"
+      ]
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P07-01",
+    "positive": {
+      "target": "android",
+      "flavor": "production",
+      "signatureVerified": false
+    },
+    "negative": {
+      "target": "android",
+      "flavor": "production",
+      "signatureVerified": true
+    },
+    "policy": {
+      "required_signed_variants": [
+        "android:production"
+      ]
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P07-02",
+    "positive": {
+      "variant": "production",
+      "effectiveEndpointHost": "test.example"
+    },
+    "negative": {
+      "variant": "production",
+      "effectiveEndpointHost": "prod.example"
+    },
+    "policy": {
+      "release_allowed_hosts": {
+        "production": [
+          "prod.example"
+        ]
+      }
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P08-02",
+    "positive": {
+      "trackedPaths": [
+        "Refino/reports/full_audit/index.html"
+      ]
+    },
+    "negative": {
+      "trackedPaths": [
+        "lib/main.dart"
+      ]
+    },
+    "policy": {
+      "forbid_tracked_refino_reports": true
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P09-02",
+    "positive": {
+      "currentValidatedArtifacts": []
+    },
+    "negative": {
+      "currentValidatedArtifacts": [
+        "signing",
+        "tests"
+      ]
+    },
+    "policy": {
+      "required_release_evidence": [
+        "signing",
+        "tests"
+      ]
+    },
+    "files": {},
+    "extra": ""
+  },
+  {
+    "id": "P10-01",
+    "positive": {
+      "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ruleId": "D09-01",
+      "audits": [
+        {
+          "ruleVersion": "1",
+          "policyDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "ruleId": "D09-01",
+          "confirmed": true,
+          "snapshot": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        {
+          "ruleVersion": "1",
+          "policyDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "ruleId": "D09-01",
+          "confirmed": true,
+          "snapshot": "$SNAPSHOT"
+        }
+      ]
+    },
+    "negative": {
+      "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ruleId": "D09-01",
+      "audits": [
+        {
+          "ruleVersion": "1",
+          "policyDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "ruleId": "D09-01",
+          "confirmed": true,
+          "snapshot": "$SNAPSHOT"
+        },
+        {
+          "ruleVersion": "1",
+          "policyDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "fingerprint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "ruleId": "D09-01",
+          "confirmed": true,
+          "snapshot": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      ]
+    },
+    "policy": {
+      "repeated_findings_min_audits": 2
+    },
+    "files": {},
+    "extra": ""
+  }
+]

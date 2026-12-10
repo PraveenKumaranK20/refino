@@ -1,0 +1,6 @@
+# Optional, no configuration is required for default audit.
+snake_case_folders: true
+thresholds:
+  cyclomatic_complexity: 12
+  method_lines: 60
+  outgoing_dependencies: 20

@@ -1,0 +1,1253 @@
+{
+  "version": "0.1.0-alpha.7.1",
+  "status": "source_review_not_certification",
+  "counts": {
+    "sdk_diagnostic": 9,
+    "semantic_enriched_bounded": 27,
+    "external_evidence": 36,
+    "further_semantic_work": 28,
+    "configuration_or_specialized": 24
+  },
+  "rules": [
+    {
+      "id": "D01-01",
+      "title": "SDK diagnostic import",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D01-02",
+      "title": "Deprecated API reference",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D02-01",
+      "title": "Unproven null assertion",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved nullable operand at explicit assertion; invariant not proven.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D02-02",
+      "title": "Unchecked boundary cast",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved dart:convert JSON decoder identity at direct cast.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D03-01",
+      "title": "Equality contract pair",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D03-02",
+      "title": "Mutable field on immutable contract",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D04-01",
+      "title": "Repeated linear lookup in loop",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved List receiver in for-loop lookup; cost not measured.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D04-02",
+      "title": "Structural mutation during iteration",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved List declaration matches direct for-in iterable mutation.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D05-01",
+      "title": "Discarded Future in async function",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "bounded enrichment of existing route",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D05-02",
+      "title": "Context use after async gap",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D06-01",
+      "title": "UI-reachable synchronous heavy work",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved and local virtual candidate build paths to JSON processing.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D06-02",
+      "title": "Unclosed owned receive port",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved ReceivePort allocation and bounded cleanup review.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D07-01",
+      "title": "Inappropriate profiling build mode",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Trace metadata, target and build mode",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D07-02",
+      "title": "Runtime artifact SDK mismatch",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Artifact SDK, parser compatibility table, project snapshot",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D08-01",
+      "title": "Retained disposed-state candidate",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Matched repeated heap snapshots, retaining paths, scenario metadata",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D08-02",
+      "title": "Unbounded cache growth candidate",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Heap/object alias and eviction-policy analysis.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D09-01",
+      "title": "Dart file name convention",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Relative Dart path, suffix classification, naming policy",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D09-02",
+      "title": "Identifier convention diagnostic",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D10-01",
+      "title": "Resolved SDK outside declared constraint",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Parsed SDK constraint, actual SDK semver, workspace package",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "D10-02",
+      "title": "Package resolution entry missing",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Direct dependency manifest, package_config, workspace membership",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F01-01",
+      "title": "Missing required super call",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F01-02",
+      "title": "Flutter deprecated framework usage",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Resolved Flutter declaration, deprecation diagnostic",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F02-01",
+      "title": "Repeated GlobalKey in simultaneous siblings",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Key object identity and actual sibling/render lifetime.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F02-02",
+      "title": "Index key during stateful reorder",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Data-list identity, mutation and stable key provenance.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F03-01",
+      "title": "Owned controller without disposal",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved field ownership, direct/aliased cleanup and bounded lifecycle paths.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F03-02",
+      "title": "Subscription cleanup path gap",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved subscription field cleanup and bounded exit paths.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F03-03",
+      "title": "Controller allocated inside build",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "typed replacement on resolved units; fallback otherwise",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F04-01",
+      "title": "Widget-scoped observer not removed",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved WidgetsBinding add/remove observer(this) scan; delegated cleanup uncertain.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F04-02",
+      "title": "Lifecycle listener not disposed",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved listener cleanup and bounded exit paths.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F05-01",
+      "title": "Expanded under incompatible parent",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved parent-data/widget ancestry and actual render parent.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F05-02",
+      "title": "Observed layout overflow",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Widget test error or device layout diagnostic, viewport and scenario",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F06-01",
+      "title": "State mutation during build",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "typed replacement on resolved units; fallback otherwise",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F06-02",
+      "title": "Expensive paint operation in frame path",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Canvas.saveLayer inside CustomPainter.paint; raster cost not measured.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F07-01",
+      "title": "Unsupported rendering artifact",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Engine/backend metadata, trace format capability table",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F07-02",
+      "title": "Raster frame budget breach",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Per-frame raster duration, display budget, profile scenario",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F08-01",
+      "title": "Animation controller ownership gap",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved animation-controller cleanup and bounded exit paths.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F08-02",
+      "title": "Gesture target below policy threshold",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Measured effective hit region, policy threshold, target platform",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F09-01",
+      "title": "Nonconstant widget with constant inputs",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F09-02",
+      "title": "Asynchronous setState after disposal risk",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Path-specific mounted guards across modeled branches and awaits.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F10-01",
+      "title": "Flutter SDK path inconsistent",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Resolved Flutter SDK package path, configured SDK root, canonical path",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "F10-02",
+      "title": "Unsupported analyzer adapter combination",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Host SDK, analyzer version, tested compatibility manifest",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A01-01",
+      "title": "Architecture boundary edge",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "bounded enrichment of existing route",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A01-02",
+      "title": "Architecture classification candidate",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Architecture classification based on validated roles, state ownership and boundaries; role inventory exists, not a classifier.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A01-03",
+      "title": "Circular library import graph",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Resolved directed library imports, conditional target and graph completeness",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A02-01",
+      "title": "Circular concrete service dependencies",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved constructor dependency graph and injection/lazy boundaries.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A02-02",
+      "title": "Singleton mutable global state",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved shared-field writes, mutation and synchronization.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A03-01",
+      "title": "UI directly accesses persistence boundary",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Exact configured persistence API keys on static/candidate build paths.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A03-02",
+      "title": "Repeated normalized implementation",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Behavioral equivalence across normalized code.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A04-01",
+      "title": "Primary type filename mismatch",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Primary declaration count, symbol name, suffix rules, path policy",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A04-02",
+      "title": "Responsibility-folder mismatch",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Framework role and candidate dispatch relationships enrich recommendations.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A05-01",
+      "title": "Generic filename candidate",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Basename, primary declarations, role evidence, configurable generic name set",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A05-02",
+      "title": "Folder casing inconsistency",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Relative folder components, documented path naming policy",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A06-01",
+      "title": "Mixed responsibility groups",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Multiple distinct resolved framework roles in a source unit; cohesion remains contextual.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A06-02",
+      "title": "Cross-feature utility ownership",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved feature ownership and contextual API review.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A07-01",
+      "title": "Cyclomatic complexity budget",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Complete CFG metrics for complex pattern constructs.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A07-02",
+      "title": "Excessive outgoing dependency count",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved symbol coupling and scope-normalized thresholds.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A08-01",
+      "title": "Analyzer unused private declaration",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "sdk_diagnostic",
+      "currentCapability": "Use SDK diagnostics and existing bounded route; no duplicate whole-program detector in this revision.",
+      "remaining": "Verify SDK version, enabled diagnostics and analysis exclusions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A08-02",
+      "title": "Unreachable source-file candidate",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Existing file reachability supplemented by resolved references; separate symbol reachability inventory.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A09-01",
+      "title": "Exact duplicate code block",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Semantic equivalence beyond exact duplicated tokens.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A09-02",
+      "title": "Parameterized clone candidate",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Semantic clone detection beyond normalized shape.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A10-01",
+      "title": "State management adapter lifecycle gap",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Version-matched configured state adapter ancestry and cleanup override review.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "A10-02",
+      "title": "Business policy embedded in widget",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Exact configured business API keys on static/candidate build paths.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E01-01",
+      "title": "Direct import missing declared dependency",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved direct dependency intent and package provenance across exports.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E01-02",
+      "title": "Declared/resolved dependency inventory gap",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Pubspec, lock, package_config, workspace context",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E01-03",
+      "title": "Declared dependency override",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. pubspec and pubspec_overrides YAML, workspace owner, lock identity",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E02-01",
+      "title": "Potentially unused direct dependency",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved package references supplement import/export usage; absence never proves unused.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E02-02",
+      "title": "Dev-only dependency in production section",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved usage classification including generators and build hooks.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E03-01",
+      "title": "Overlapping package capability",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Versioned package capability taxonomy, actual imported APIs",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E03-02",
+      "title": "Same library from multiple source roots",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Resolved URIs, canonical paths, package graph, source identities",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E04-01",
+      "title": "Newer compatible-range release available",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Current resolved semver, direct constraint, fresh authorized registry metadata",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E04-02",
+      "title": "Major migration opportunity",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Resolved version, fresh releases, changelog provenance, constraints",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E05-01",
+      "title": "Version matches published advisory",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Package ecosystem/name/version, advisory ID, affected ranges, freshness",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E05-02",
+      "title": "Dependency license policy conflict",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Identified license expression, package version, explicit project policy",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E06-01",
+      "title": "Plugin target declaration absent",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Plugin pubspec platforms, target list, federated implementation metadata",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E06-02",
+      "title": "Plugin lifecycle detach gap",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Native plugin lifecycle/control flow.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E07-01",
+      "title": "Platform-channel contract mismatch",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Dart/native channel kind/name, literal method, platform/flavor, reachability",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E07-02",
+      "title": "Native result completion gap",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Native callback completion paths.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E08-01",
+      "title": "Android release debuggable setting",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Merged release manifest or trusted effective build artifact, flavor",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E08-02",
+      "title": "Android min SDK requirement conflict",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Effective app minSdk, plugin/library minSdk metadata, variant",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E09-01",
+      "title": "iOS usage description missing",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Known protected API use, effective target plist, SDK/OS requirement mapping",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E09-02",
+      "title": "iOS deployment target conflict",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Effective deployment target, resolved pod/plugin minimum, target configuration",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E10-01",
+      "title": "Permission declaration required for known API",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Versioned API-to-permission mapping, effective manifest, SDK, target path",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "E10-02",
+      "title": "Potentially excessive sensitive permission",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Effective merged permission set, known use index, transitive origin",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q01-01",
+      "title": "Design token bypass",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Design token identity and approved exceptions.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q01-02",
+      "title": "Repeated component style divergence",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved style composition and role comparison.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q02-01",
+      "title": "Typography outside approved scale",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved typography token and effective style.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q02-02",
+      "title": "Measured contrast below policy",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Actual composited foreground/background, text size/weight, policy and state",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q03-01",
+      "title": "Hardcoded viewport layout risk",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Constraint propagation and effective responsive layout.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q03-02",
+      "title": "Responsive scenario failure",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Widget/device test artifact, viewport/text scale, scenario assertion",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q04-01",
+      "title": "Unlabeled icon-only action candidate",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved semantics/action labeling and runtime accessibility.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q04-02",
+      "title": "Semantics accessibility test failure",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Current accessibility test report, rule assertion, platform and scenario",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q05-01",
+      "title": "Duplicate route registration",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Supported router adapter, route scope, literal route key/path, conditional branches",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q05-02",
+      "title": "Deep-link target missing test evidence",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Declared link patterns, route registry, test inventory and imported results",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q06-01",
+      "title": "Cleartext URL transport candidate",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Resolved HTTP client target URL, release reachability, environment",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q06-02",
+      "title": "Missing network timeout policy",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Effective client configuration and overrides across calls.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q07-01",
+      "title": "Sensitive data written to unapproved storage",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Opt-in resolved sensitive source/sink keys, bounded assignments and helper summaries.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q07-02",
+      "title": "Storage schema migration evidence gap",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Supported DB adapter, schema version change, migration registration, prior snapshot",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q08-01",
+      "title": "Embedded secret pattern candidate",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Secret pattern/type, literal context, redacted fingerprint, scope",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q08-02",
+      "title": "Certificate validation disabled",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved setter/closure identity and effective release-path policy.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q09-01",
+      "title": "Empty catch block swallows error candidate",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Exception propagation and logging/handling semantics.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q09-02",
+      "title": "Offline recovery policy evidence gap",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Explicit offline workflow requirements, test scenario manifest/results",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q10-01",
+      "title": "Missing localization key",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. ARB or supported resource adapter, base keys, locale set, required parity policy",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "Q10-02",
+      "title": "Hardcoded user-facing text candidate",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved localization adapter and UI text provenance.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P01-01",
+      "title": "Measured CPU hotspot",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Profile samples, symbol mapping, sample duration/scenario, mode",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P01-02",
+      "title": "Synchronous disk I/O on UI path",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved and local virtual candidate build paths to synchronous disk I/O.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P02-01",
+      "title": "Owned timer not canceled",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Timer field allocations and bounded cancellation paths in State.",
+      "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P02-02",
+      "title": "Retained heap growth trend",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Comparable repeated post-cleanup heap snapshots, workload, GC context",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P03-01",
+      "title": "Eager list materialization candidate",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Resolved eager collection materialization and actual item bounds.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P03-02",
+      "title": "Measured UI frame budget breach",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. UI frame duration, device refresh/budget, profile scenario",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P04-01",
+      "title": "Background periodic work review",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "further_semantic_work",
+      "currentCapability": "Existing bounded route retained.",
+      "remaining": "Background ownership, scheduling and cancellation paths.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P04-02",
+      "title": "Measured energy budget exceedance",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Device power/energy artifact, units, duration, workload, explicit budget",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P05-01",
+      "title": "Declared asset path missing",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Parsed pubspec assets/fonts, normalized project paths, file inventory",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P05-02",
+      "title": "Build artifact size exceeds budget",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Current build size artifact, target/ABI, mode, units, configured budget",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P06-01",
+      "title": "Coverage threshold miss",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Matching LCOV line coverage, source scope, configured threshold",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P06-02",
+      "title": "Required test suite failure",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Machine-readable test results, snapshot and required suite policy",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P06-03",
+      "title": "Current coverage artifact unavailable",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Expected coverage artifact path, fingerprint, parser state",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P07-01",
+      "title": "Release signing evidence absent",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Target/flavor, release artifact signature validation, release policy",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P07-02",
+      "title": "Flavor environment endpoint mismatch",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Explicit environment policy, variant config, resolved endpoint source",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P08-01",
+      "title": "CI policy command absent",
+      "existingEvaluationRoute": "bounded_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Supported YAML/Jenkins adapter, declared required check, job definitions",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P08-02",
+      "title": "Sensitive report tracking candidate",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Git tracked-path inventory or authorized baseline, Refino output patterns",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P09-01",
+      "title": "Production crash reporting evidence gap",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Explicit monitoring requirement, integration inventory, validation artifact",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P09-02",
+      "title": "Required release evidence missing",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Release checklist policy, artifact manifest, gate evidence",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P10-01",
+      "title": "Repeated unresolved confirmed findings",
+      "existingEvaluationRoute": "normalized_evidence",
+      "semanticDisposition": "external_evidence",
+      "currentCapability": "Evidence-dependent contract; runtime/artifact/registry route retained. Compatible historic reports, stable fingerprint, rule/policy version",
+      "remaining": "Semantic indexing cannot replace actual measurements or provenance; capture and evaluator verification pending.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    },
+    {
+      "id": "P10-02",
+      "title": "Long method budget violation",
+      "existingEvaluationRoute": "retained_source",
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Existing configuration, inventory, syntax or platform-specific route retained. Parsed method range, logical LOC counting definition, explicit threshold",
+      "remaining": "Review full contract, policy and target-specific evidence; no semantic enhancement claimed.",
+      "sdkVerified": false,
+      "fullContractCertified": false
+    }
+  ]
+}

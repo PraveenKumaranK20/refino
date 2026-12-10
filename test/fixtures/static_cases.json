@@ -1,0 +1,588 @@
+[
+  {
+    "id": "D02-01",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "class A { int f(int? x) { return x!; } }"
+    },
+    "extra": "",
+    "negativeFiles": {
+      "lib/demo.dart": "class A { int f(int? x) { if (x == null) return 0; return x!; } }"
+    }
+  },
+  {
+    "id": "D02-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'dart:convert'; Map f(String s) => jsonDecode(s) as Map;"
+    },
+    "extra": "",
+    "negativeFiles": {
+      "lib/demo.dart": "import 'dart:convert'; dynamic f(String s) => jsonDecode(s);"
+    }
+  },
+  {
+    "id": "D04-01",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "void f(List<int> a,List<int> b){for(final i in a){b.contains(i);}}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "D04-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "void f(List<int> a){for(final i in a){a.remove(i);}}"
+    },
+    "extra": "",
+    "negativeFiles": {
+      "lib/demo.dart": "void f(List<int> a){for(final i in a.toList()){a.remove(i);}}"
+    }
+  },
+  {
+    "id": "D06-01",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nimport 'dart:convert'; class A extends StatelessWidget { Widget build(BuildContext c) { jsonDecode('[]'); return Container(); }}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "D06-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'dart:isolate'; class FooController { final port=ReceivePort(); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "D08-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "class A { final cache=<String,int>{}; void insert(String k){ cache[k]=1; }}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "F02-01",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { final g=GlobalKey(); Widget build(BuildContext c)=>Column(children:[Container(key:g),Container(key:g)]); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "F02-02",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { void sort(){items.sort();} Widget build(BuildContext c)=>ListView.builder(itemBuilder:(c,index)=>Container(key:ValueKey(index))); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "F03-02",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { final sub=stream.listen((x){}); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "F04-01",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { void initState(){WidgetsBinding.instance.addObserver(this);} }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "F04-02",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { final listener=AppLifecycleListener(); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "F05-01",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Padding(child:Expanded(child:Container()),padding:EdgeInsets.zero); }"
+    },
+    "extra": "",
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Row(children:[Expanded(child:Container())]); }"
+    }
+  },
+  {
+    "id": "F06-01",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { Widget build(BuildContext c){setState((){});return Container();} }"
+    },
+    "extra": "",
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { Widget build(BuildContext c)=>GestureDetector(onTap:(){setState((){});},child:Container()); }"
+    }
+  },
+  {
+    "id": "F06-02",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends CustomPainter { void paint(Canvas canvas,Size s){canvas.saveLayer(null,Paint());} }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "F08-01",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { final c=AnimationController(vsync: owner); }"
+    },
+    "extra": "",
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { final c=AnimationController(vsync: owner); void dispose(){c.dispose();super.dispose();} }"
+    }
+  },
+  {
+    "id": "F09-02",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { Future<void> f() async{await load();setState((){});} }"
+    },
+    "extra": "",
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { Future<void> f() async{await load();if(!mounted)return;setState((){});} }"
+    }
+  },
+  {
+    "id": "F10-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "class A {}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A01-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/domain/a.dart": "import '../data/b.dart'; class A {}",
+      "lib/data/b.dart": "class B {}",
+      "lib/presentation/c.dart": "class C {}",
+      "lib/presentation/d.dart": "class D {}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A02-01",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/a_service.dart": "class AService { AService(BService b); }",
+      "lib/b_service.dart": "class BService { BService(AService a); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A02-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/core/a.dart": "class A {static int count=0;}",
+      "lib/features/a/f.dart": "void f(){A.count=1;}",
+      "lib/features/b/f.dart": "void f(){A.count=2;}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A03-01",
+    "flutter": true,
+    "policy": {
+      "persistence_calls": [
+        "db.save"
+      ]
+    },
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c){db.save();return Container();} }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A03-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "int f(int x){int v=x; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; return v;} int g(int y){int w=y; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; return w;}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A06-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/shared/helper.dart": "import '../features/pay/model.dart'; class Helper {}",
+      "lib/features/pay/model.dart": "class Model {}",
+      "lib/features/pay/screen.dart": "import '../../shared/helper.dart'; class Screen {}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A08-02",
+    "flutter": false,
+    "policy": {
+      "application_entrypoints": [
+        "lib/main.dart"
+      ]
+    },
+    "files": {
+      "lib/main.dart": "void main(){}",
+      "lib/src/unused.dart": "class Unused {}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A09-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "int f(int x){int v=x; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; return v;} int g(int x){int v=x; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; return v;}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A10-01",
+    "flutter": false,
+    "policy": {
+      "state_adapters": {
+        "sample_dep": {
+          "version": "1.0.0",
+          "base": "Controller",
+          "cleanup": "onClose"
+        }
+      }
+    },
+    "files": {
+      "pubspec.lock": "packages:\n  sample_dep:\n    version: \"1.0.0\"\n",
+      "lib/demo.dart": "import 'package:sample_dep/sample_dep.dart'; class A extends Controller {}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "A10-02",
+    "flutter": true,
+    "policy": {
+      "business_calls": [
+        "loan.calculate"
+      ]
+    },
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c){loan.calculate();return Container();} }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "E02-02",
+    "flutter": false,
+    "policy": {
+      "dev_only_packages": [
+        "sample_dep"
+      ]
+    },
+    "files": {
+      "test/a_test.dart": "import 'package:sample_dep/sample.dart'; void f(){}"
+    },
+    "extra": "dependencies:\n  sample_dep: ^1.0.0\n",
+    "negativeFiles": {}
+  },
+  {
+    "id": "E03-01",
+    "flutter": false,
+    "policy": {
+      "package_capabilities": {
+        "network": [
+          "sample_dep",
+          "another_dep"
+        ]
+      }
+    },
+    "files": {
+      "lib/demo.dart": "import 'package:sample_dep/sample.dart'; import 'package:another_dep/sample.dart'; void f() {}"
+    },
+    "extra": "dependencies:\n  sample_dep: ^1.0.0\n  another_dep: ^1.0.0\n",
+    "negativeFiles": {}
+  },
+  {
+    "id": "E06-02",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "android/app/src/main/kotlin/Demo.kt": "fun onAttachedToEngine() { channel.setMethodCallHandler(this) }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "E07-02",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "android/app/src/main/kotlin/Demo.kt": "fun onMethodCall() { if (known) { result.success(1) } else { } }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "E09-01",
+    "flutter": false,
+    "policy": {
+      "ios_plist": "ios/Runner/Info.plist",
+      "ios_usage_keys": {
+        "camera": [
+          "NSCameraUsageDescription"
+        ]
+      }
+    },
+    "files": {
+      "ios/Runner/Info.plist": "<plist><dict><key>Other</key><string>value</string></dict></plist>",
+      "lib/demo.dart": "import 'package:camera/camera.dart'; void f(){}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "E10-01",
+    "flutter": false,
+    "policy": {
+      "android_permissions": {
+        "camera": [
+          "android.permission.CAMERA"
+        ]
+      }
+    },
+    "files": {
+      "android/app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><application/></manifest>",
+      "lib/demo.dart": "import 'package:camera/camera.dart'; void f(){}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "E10-02",
+    "flutter": false,
+    "policy": {
+      "android_permissions": {
+        "camera": [
+          "android.permission.CAMERA"
+        ]
+      }
+    },
+    "files": {
+      "android/app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><uses-permission android:name=\"android.permission.CAMERA\"/><application/></manifest>",
+      "lib/demo.dart": "void f(){}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "Q01-02",
+    "flutter": true,
+    "policy": {
+      "component_style_roles": {
+        "Container": [
+          "width"
+        ]
+      }
+    },
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Column(children:[Container(width:20),Container(width:30)]); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "Q02-01",
+    "flutter": true,
+    "policy": {
+      "font_sizes": [
+        12,
+        14,
+        16,
+        18
+      ]
+    },
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Text(\"x\",style:TextStyle(fontSize:17)); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "Q03-01",
+    "flutter": true,
+    "policy": {
+      "narrow_viewport_width": 320
+    },
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Container(width:400); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "Q05-01",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>MaterialApp(routes:{\"/\":(c)=>Container(),\"/\":(c)=>Container()}); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "Q06-02",
+    "flutter": false,
+    "policy": {
+      "require_dio_timeouts": true
+    },
+    "files": {
+      "lib/demo.dart": "import 'package:dio/dio.dart'; final options=BaseOptions();"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "Q07-01",
+    "flutter": false,
+    "policy": {
+      "sensitive_identifiers": [
+        "token"
+      ],
+      "unapproved_storage_calls": [
+        "prefs.setString"
+      ]
+    },
+    "files": {
+      "lib/demo.dart": "void f(String token){prefs.setString(\"key\",token);}"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "Q08-02",
+    "flutter": false,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'dart:io'; void f(HttpClient client){client.badCertificateCallback=(cert,host,port)=>true;}"
+    },
+    "extra": "",
+    "negativeFiles": {
+      "lib/demo.dart": "import 'dart:io'; void f(HttpClient client){client.badCertificateCallback=(cert,host,port)=>false;}"
+    }
+  },
+  {
+    "id": "Q10-02",
+    "flutter": true,
+    "policy": {
+      "localized_paths": [
+        "lib/"
+      ]
+    },
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Text(\"Hello\"); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "P01-02",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nimport 'dart:io'; class A extends StatelessWidget { Widget build(BuildContext c){file.readAsStringSync();return Container();} }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "P03-01",
+    "flutter": true,
+    "policy": {},
+    "files": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>ListView(children:items.map((e)=>Text(e)).toList()); }"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "P04-01",
+    "flutter": false,
+    "policy": {
+      "minimum_periodic_seconds": 10
+    },
+    "files": {
+      "lib/demo.dart": "import 'dart:async'; final t=Timer.periodic(Duration(seconds:1),(t){});"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  },
+  {
+    "id": "P08-01",
+    "flutter": false,
+    "policy": {
+      "ci_workflows": [
+        ".github/workflows/ci.yml"
+      ],
+      "ci_required_commands": [
+        "dart test"
+      ]
+    },
+    "files": {
+      ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: dart pub get\n"
+    },
+    "extra": "",
+    "negativeFiles": {}
+  }
+]

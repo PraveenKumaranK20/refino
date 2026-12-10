@@ -1,0 +1,10 @@
+name: refino_smoke_consumer
+publish_to: none
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+dev_dependencies:
+  refino:
+    path: ../..
+flutter:
+  assets:
+    - assets/intentionally_missing.png

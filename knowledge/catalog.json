@@ -1,0 +1,3925 @@
+{
+  "schemaVersion": "1.0",
+  "status": "design-only",
+  "phase": 1,
+  "researchBaseline": "Refino Master Engineering Research v1.0",
+  "ruleCount": 124,
+  "rules": [
+    {
+      "id": "D01-01",
+      "version": "0.1-proposed",
+      "areaId": "D01",
+      "title": "SDK diagnostic import",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "effective_sdk_severity",
+      "requiredFacts": "Resolved diagnostic, code, span, effective options",
+      "predicate": "Emit SDK error/warning diagnostic with original identity and effective severity",
+      "exceptions": "Respect analyzer exclusions and ignores; deduplicate identical imported diagnostic",
+      "recommendation": "Correct reported diagnostic using compatible syntax or types; rerun analysis",
+      "fixtures": {
+        "positive": "Invalid record syntax on older language version",
+        "negative": "valid record in supported SDK",
+        "edgeOrUnknown": "unresolved adapter"
+      },
+      "commandTags": [
+        "dart",
+        "code",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02",
+        "S62",
+        "S63"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D01-02",
+      "version": "0.1-proposed",
+      "areaId": "D01",
+      "title": "Deprecated API reference",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Resolved target, deprecation annotation, reference span",
+      "predicate": "Reference resolves to deprecated declaration and is not suppressed",
+      "exceptions": "Own method with identical spelling is not same target; generated code policy",
+      "recommendation": "Inspect deprecation guidance; choose compatible replacement and test behavior",
+      "fixtures": {
+        "positive": "Deprecated method call",
+        "negative": "same-name nondeprecated method",
+        "edgeOrUnknown": "unresolved element"
+      },
+      "commandTags": [
+        "dart",
+        "code",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02",
+        "S62",
+        "S63"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D02-01",
+      "version": "0.1-proposed",
+      "areaId": "D02",
+      "title": "Unproven null assertion",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Null-check expression, operand type, local flow, origin",
+      "predicate": "Explicit ! on nullable value without established non-null guard at site",
+      "exceptions": "Intentional documented invariant; analyzer-proven non-null or guarded branch",
+      "recommendation": "Add explicit boundary validation or nullable handling; preserve domain contract",
+      "fixtures": {
+        "positive": "Nullable JSON field forced nonnull",
+        "negative": "guarded promoted local",
+        "edgeOrUnknown": "unsupported flow"
+      },
+      "commandTags": [
+        "dart",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S04"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D02-02",
+      "version": "0.1-proposed",
+      "areaId": "D02",
+      "title": "Unchecked boundary cast",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved cast, input provenance, preceding type test",
+      "predicate": "Dynamic external value cast to narrower type without dominating check or typed parser",
+      "exceptions": "Validated decoder or typed contract; intentionally documented interop",
+      "recommendation": "Use typed decoding or guard; test malformed input",
+      "fixtures": {
+        "positive": "Dynamic API payload as int",
+        "negative": "checked is int branch",
+        "edgeOrUnknown": "unknown input provenance"
+      },
+      "commandTags": [
+        "dart",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S04"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D03-01",
+      "version": "0.1-proposed",
+      "areaId": "D03",
+      "title": "Equality contract pair",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved class, effective == and hashCode declarations",
+      "predicate": "Class overrides == but inherits identity hashCode; effective lint confirms",
+      "exceptions": "Inherited compatible custom hashCode or generated equality implementation",
+      "recommendation": "Implement matching hashCode and equality property tests",
+      "fixtures": {
+        "positive": "Override == only",
+        "negative": "both overrides",
+        "edgeOrUnknown": "unresolved superclass"
+      },
+      "commandTags": [
+        "dart",
+        "code"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02",
+        "S51"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D03-02",
+      "version": "0.1-proposed",
+      "areaId": "D03",
+      "title": "Mutable field on immutable contract",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved immutable annotation, fields incl inherited, analyzer diagnostic",
+      "predicate": "Effective immutable contract has non-final instance field, using SDK diagnostic",
+      "exceptions": "Static fields and non-contract types; unsupported annotations",
+      "recommendation": "Make field final or revisit immutability promise; verify constructor and state semantics",
+      "fixtures": {
+        "positive": "Annotated class with mutable field",
+        "negative": "all final",
+        "edgeOrUnknown": "unresolved annotation"
+      },
+      "commandTags": [
+        "dart",
+        "code"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02",
+        "S51"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D04-01",
+      "version": "0.1-proposed",
+      "areaId": "D04",
+      "title": "Repeated linear lookup in loop",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Resolved List/Iterable lookup, loop nest, alias and mutation facts",
+      "predicate": "Linear search over same invariant collection inside loop with nonconstant bound",
+      "exceptions": "Small fixed list, mutation during loop, custom implementation",
+      "recommendation": "Consider pre-indexing by key while preserving duplicates/order; benchmark",
+      "fixtures": {
+        "positive": "List.firstWhere inside unbounded loop",
+        "negative": "Map lookup",
+        "edgeOrUnknown": "unknown collection type"
+      },
+      "commandTags": [
+        "dart",
+        "code",
+        "performance"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D04-02",
+      "version": "0.1-proposed",
+      "areaId": "D04",
+      "title": "Structural mutation during iteration",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "For-in target, collection identity, mutation call, flow",
+      "predicate": "Loop body adds/removes to same known list/map/set being traversed",
+      "exceptions": "Iterator-supported removal or copied collection; alias uncertainty",
+      "recommendation": "Iterate snapshot or collect changes then apply; preserve ordering",
+      "fixtures": {
+        "positive": "List.remove on same list in for-in",
+        "negative": "iterate copy",
+        "edgeOrUnknown": "unknown alias"
+      },
+      "commandTags": [
+        "dart",
+        "code",
+        "performance"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D05-01",
+      "version": "0.1-proposed",
+      "areaId": "D05",
+      "title": "Discarded Future in async function",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Effective unawaited_futures diagnostic and source span",
+      "predicate": "Import diagnostic for unhandled Future according to enabled lint semantics",
+      "exceptions": "await, returned Future, explicit unawaited; no independent claim of runtime failure",
+      "recommendation": "Await/return or explicitly handle intentional background task and errors",
+      "fixtures": {
+        "positive": "Bare async call",
+        "negative": "awaited call",
+        "edgeOrUnknown": "lint unavailable"
+      },
+      "commandTags": [
+        "dart",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S05",
+        "S58",
+        "S59"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D05-02",
+      "version": "0.1-proposed",
+      "areaId": "D05",
+      "title": "Context use after async gap",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Effective use_build_context_synchronously diagnostic",
+      "predicate": "Import applicable analyzer diagnostic for context use without required mounted guard",
+      "exceptions": "Correct mounted guard and no async gap; disabled lint is not passed",
+      "recommendation": "Check appropriate mounted state after gap; test disposal scenario",
+      "fixtures": {
+        "positive": "Navigation after await",
+        "negative": "mounted guard",
+        "edgeOrUnknown": "lint disabled"
+      },
+      "commandTags": [
+        "flutter",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S05",
+        "S19",
+        "S58",
+        "S59"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D06-01",
+      "version": "0.1-proposed",
+      "areaId": "D06",
+      "title": "UI-reachable synchronous heavy work",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "UI call graph, synchronous parse or loop, workload input",
+      "predicate": "Known synchronous decode or nested loop reachable from build/gesture with input-dependent size",
+      "exceptions": "Bounded small constant work or proven worker isolate",
+      "recommendation": "Measure profile; consider isolate or batching for real bottleneck",
+      "fixtures": {
+        "positive": "Large response decode in tap",
+        "negative": "worker function",
+        "edgeOrUnknown": "unknown call graph"
+      },
+      "commandTags": [
+        "dart",
+        "performance"
+      ],
+      "sourceIds": [
+        "S06",
+        "S12"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D06-02",
+      "version": "0.1-proposed",
+      "areaId": "D06",
+      "title": "Unclosed owned receive port",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "ReceivePort allocation, owner, close and escape edges",
+      "predicate": "Owned port allocated in scoped owner with no reachable close on lifecycle exit",
+      "exceptions": "Process-lifetime port, ownership transfer, unknown dispatch",
+      "recommendation": "Close owned port in appropriate cleanup; verify message lifecycle",
+      "fixtures": {
+        "positive": "Widget-owned port no close",
+        "negative": "closes in helper",
+        "edgeOrUnknown": "escaped port"
+      },
+      "commandTags": [
+        "dart",
+        "performance"
+      ],
+      "sourceIds": [
+        "S06",
+        "S12"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D07-01",
+      "version": "0.1-proposed",
+      "areaId": "D07",
+      "title": "Inappropriate profiling build mode",
+      "evidenceModes": [
+        "C",
+        "R"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Trace metadata, target and build mode",
+      "predicate": "Performance artifact labeled debug and offered as production frame benchmark",
+      "exceptions": "Debug diagnostics can still be inventoried; mode not recorded means unknown",
+      "recommendation": "Collect profile/release-appropriate evidence; segregate debug values",
+      "fixtures": {
+        "positive": "Debug frame benchmark",
+        "negative": "profile trace",
+        "edgeOrUnknown": "absent build mode"
+      },
+      "commandTags": [
+        "dart",
+        "performance",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S06",
+        "S13",
+        "S14"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D07-02",
+      "version": "0.1-proposed",
+      "areaId": "D07",
+      "title": "Runtime artifact SDK mismatch",
+      "evidenceModes": [
+        "C",
+        "R"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Artifact SDK, parser compatibility table, project snapshot",
+      "predicate": "Artifact version not supported by parser or incompatible with declared comparison",
+      "exceptions": "Known compatible version mapping; never infer compatibility from absence",
+      "recommendation": "Recollect artifact or use compatible parser; mark affected metrics unavailable",
+      "fixtures": {
+        "positive": "Unsupported VM schema",
+        "negative": "supported version",
+        "edgeOrUnknown": "missing version"
+      },
+      "commandTags": [
+        "dart",
+        "performance",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S06",
+        "S13",
+        "S14"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D08-01",
+      "version": "0.1-proposed",
+      "areaId": "D08",
+      "title": "Retained disposed-state candidate",
+      "evidenceModes": [
+        "R"
+      ],
+      "priority": "P2",
+      "classification": "candidate",
+      "defaultSeverity": "high",
+      "requiredFacts": "Matched repeated heap snapshots, retaining paths, scenario metadata",
+      "predicate": "Disposed State identities remain reachable after configured cleanup/GC observation window across repetitions",
+      "exceptions": "Expected retained history or instrumentation roots; no identity matching",
+      "recommendation": "Inspect retaining path and release unintended owners; repeat controlled scenario",
+      "fixtures": {
+        "positive": "Repeated retained State via listener",
+        "negative": "collected State",
+        "edgeOrUnknown": "mismatched scenario"
+      },
+      "commandTags": [
+        "dart",
+        "memory",
+        "performance"
+      ],
+      "sourceIds": [
+        "S12",
+        "S15",
+        "S16"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D08-02",
+      "version": "0.1-proposed",
+      "areaId": "D08",
+      "title": "Unbounded cache growth candidate",
+      "evidenceModes": [
+        "S",
+        "R"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Long-lived cache type, insertion paths, eviction policy, optional heap trend",
+      "predicate": "Known long-lived map populated by input-dependent keys without visible bound or eviction",
+      "exceptions": "Finite key space, external eviction or intentionally retained registry",
+      "recommendation": "Define bounded capacity/TTL if appropriate; measure memory under repeated workload",
+      "fixtures": {
+        "positive": "Singleton cache unique request IDs",
+        "negative": "LRU cache",
+        "edgeOrUnknown": "unknown mutation paths"
+      },
+      "commandTags": [
+        "dart",
+        "memory",
+        "performance"
+      ],
+      "sourceIds": [
+        "S12",
+        "S15",
+        "S16"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D09-01",
+      "version": "0.1-proposed",
+      "areaId": "D09",
+      "title": "Dart file name convention",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Relative Dart path, suffix classification, naming policy",
+      "predicate": "Handwritten basename violates lower_case_with_underscores or configured convention",
+      "exceptions": "Generated, platform-mandated and explicit allowlist names",
+      "recommendation": "Preview normalized rename and reference updates; handle case-only moves",
+      "fixtures": {
+        "positive": "LoginScreen.dart",
+        "negative": "login_screen.dart",
+        "edgeOrUnknown": "unknown generated status"
+      },
+      "commandTags": [
+        "dart",
+        "naming",
+        "code"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D09-02",
+      "version": "0.1-proposed",
+      "areaId": "D09",
+      "title": "Identifier convention diagnostic",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Analyzer naming diagnostic, effective options",
+      "predicate": "Import enabled identifier naming diagnostic with original symbol and span",
+      "exceptions": "Generated code, documented API names and analyzer suppressions",
+      "recommendation": "Suggest compatible identifier rename; public API changes need review",
+      "fixtures": {
+        "positive": "non_constant_identifier_names violation",
+        "negative": "valid identifier",
+        "edgeOrUnknown": "lint disabled"
+      },
+      "commandTags": [
+        "dart",
+        "naming",
+        "code"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D10-01",
+      "version": "0.1-proposed",
+      "areaId": "D10",
+      "title": "Resolved SDK outside declared constraint",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Parsed SDK constraint, actual SDK semver, workspace package",
+      "predicate": "Actual Dart version not allowed by valid environment.sdk constraint",
+      "exceptions": "Unknown or unparsable version, package not selected",
+      "recommendation": "Choose supported SDK or deliberately update constraints and validate solver",
+      "fixtures": {
+        "positive": "SDK 3.x outside range",
+        "negative": "in range",
+        "edgeOrUnknown": "missing SDK metadata"
+      },
+      "commandTags": [
+        "dart",
+        "compatibility",
+        "packages"
+      ],
+      "sourceIds": [
+        "S02",
+        "S07",
+        "S08",
+        "S63"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "D10-02",
+      "version": "0.1-proposed",
+      "areaId": "D10",
+      "title": "Package resolution entry missing",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Direct dependency manifest, package_config, workspace membership",
+      "predicate": "Required direct dependency has no package_config entry in current resolved context",
+      "exceptions": "Unresolved/stale config reports resolution gap not missing dependency defect; SDK special cases",
+      "recommendation": "Run authorized pub get with intended SDK; inspect conflicts",
+      "fixtures": {
+        "positive": "Manifest direct dependency absent in valid config",
+        "negative": "present",
+        "edgeOrUnknown": "no config"
+      },
+      "commandTags": [
+        "dart",
+        "compatibility",
+        "packages"
+      ],
+      "sourceIds": [
+        "S02",
+        "S07",
+        "S08",
+        "S63"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F01-01",
+      "version": "0.1-proposed",
+      "areaId": "F01",
+      "title": "Missing required super call",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Analyzer must_call_super diagnostic, resolved lifecycle method",
+      "predicate": "Import applicable diagnostic for required superclass call",
+      "exceptions": "Superclass not annotated or supported; respect suppression",
+      "recommendation": "Call superclass at contract-appropriate point; validate lifecycle",
+      "fixtures": {
+        "positive": "Override dispose missing super",
+        "negative": "valid super call",
+        "edgeOrUnknown": "unresolved superclass"
+      },
+      "commandTags": [
+        "flutter",
+        "compatibility",
+        "code"
+      ],
+      "sourceIds": [
+        "S09",
+        "S10"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F01-02",
+      "version": "0.1-proposed",
+      "areaId": "F01",
+      "title": "Flutter deprecated framework usage",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Resolved Flutter declaration, deprecation diagnostic",
+      "predicate": "Imported deprecated diagnostic target belongs to verified Flutter SDK library",
+      "exceptions": "Non-Flutter namesake; dedup D01 deprecation family",
+      "recommendation": "Use version-compatible replacement, verify visual/behavioral parity",
+      "fixtures": {
+        "positive": "Deprecated Flutter member",
+        "negative": "modern API",
+        "edgeOrUnknown": "unknown SDK resolution"
+      },
+      "commandTags": [
+        "flutter",
+        "compatibility",
+        "code"
+      ],
+      "sourceIds": [
+        "S09",
+        "S10"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F02-01",
+      "version": "0.1-proposed",
+      "areaId": "F02",
+      "title": "Repeated GlobalKey in simultaneous siblings",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Resolved GlobalKey identity, sibling construction graph, branch facts",
+      "predicate": "Same key object assigned to two sibling widgets constructed together on proven path",
+      "exceptions": "Mutually exclusive branches or unknown composition; distinct keys",
+      "recommendation": "Allocate distinct stable keys or remove unnecessary key; widget test",
+      "fixtures": {
+        "positive": "Same key in two Row children",
+        "negative": "exclusive branches",
+        "edgeOrUnknown": "dynamic list"
+      },
+      "commandTags": [
+        "flutter",
+        "code"
+      ],
+      "sourceIds": [
+        "S09",
+        "S11"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F02-02",
+      "version": "0.1-proposed",
+      "areaId": "F02",
+      "title": "Index key during stateful reorder",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Stateful child creation, index-based ValueKey, reorder operation",
+      "predicate": "Index key used on list with observed reordering/filter mutation",
+      "exceptions": "Fixed order or stable domain identity encoded by index contract",
+      "recommendation": "Use stable item identifier; test preserving state after reorder",
+      "fixtures": {
+        "positive": "Reorderable items keyed by index",
+        "negative": "stable ID",
+        "edgeOrUnknown": "unknown mutation"
+      },
+      "commandTags": [
+        "flutter",
+        "code"
+      ],
+      "sourceIds": [
+        "S09",
+        "S11"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F03-01",
+      "version": "0.1-proposed",
+      "areaId": "F03",
+      "title": "Owned controller without disposal",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved owned TextEditingController/FocusNode, cleanup CFG, escape facts",
+      "predicate": "State owns allocated resource and no proven dispose path exists before owner ends",
+      "exceptions": "Borrowed resource, inherited/helper cleanup, escape; uncertain owner abstains",
+      "recommendation": "Dispose owned resource and call super as required; lifecycle fixture",
+      "fixtures": {
+        "positive": "State new controller no cleanup",
+        "negative": "helper cleanup",
+        "edgeOrUnknown": "injected controller"
+      },
+      "commandTags": [
+        "flutter",
+        "memory",
+        "state"
+      ],
+      "sourceIds": [
+        "S17",
+        "S18",
+        "S19"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F03-02",
+      "version": "0.1-proposed",
+      "areaId": "F03",
+      "title": "Subscription cleanup path gap",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "StreamSubscription allocation, assignment, cancel calls, exit paths",
+      "predicate": "Owned subscription has a known lifecycle exit path with no cancel/transfer",
+      "exceptions": "Stream completes by contract, managed subscription, uncertain callbacks",
+      "recommendation": "Cancel at ownership boundary and guard callback after disposal",
+      "fixtures": {
+        "positive": "Listen assigned field no cancel",
+        "negative": "canceled on all paths",
+        "edgeOrUnknown": "unknown escape"
+      },
+      "commandTags": [
+        "flutter",
+        "memory",
+        "state"
+      ],
+      "sourceIds": [
+        "S17",
+        "S18",
+        "S19"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F03-03",
+      "version": "0.1-proposed",
+      "areaId": "F03",
+      "title": "Controller allocated inside build",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved build override, controller constructor, synchronous invocation context, escape",
+      "predicate": "Known lifecycle resource constructed directly on build path without stable owner or proven immediate disposal",
+      "exceptions": "Closure not executed during build, managed factory or borrowed object",
+      "recommendation": "Allocate under appropriate owner and dispose when done; test repeated rebuilds",
+      "fixtures": {
+        "positive": "TextEditingController() passed directly to TextField in build",
+        "negative": "State field initialized once",
+        "edgeOrUnknown": "unknown factory"
+      },
+      "commandTags": [
+        "flutter",
+        "memory",
+        "state"
+      ],
+      "sourceIds": [
+        "S17",
+        "S18",
+        "S19"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F04-01",
+      "version": "0.1-proposed",
+      "areaId": "F04",
+      "title": "Widget-scoped observer not removed",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Binding registration, observer identity, owner cleanup graph",
+      "predicate": "State-scoped observer registered and no matching removeObserver found",
+      "exceptions": "Application-lifetime observer or delegated cleanup",
+      "recommendation": "Remove matching observer at owner end; test route removal",
+      "fixtures": {
+        "positive": "addObserver(this) only",
+        "negative": "matching removal",
+        "edgeOrUnknown": "unknown lifecycle"
+      },
+      "commandTags": [
+        "flutter",
+        "state",
+        "memory"
+      ],
+      "sourceIds": [
+        "S18",
+        "S09"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F04-02",
+      "version": "0.1-proposed",
+      "areaId": "F04",
+      "title": "Lifecycle listener not disposed",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved AppLifecycleListener creation, ownership, dispose call",
+      "predicate": "Owned listener in scoped object with no proven disposal",
+      "exceptions": "Long-lived owner or external lifecycle manager",
+      "recommendation": "Dispose listener; test pause/resume and recreation",
+      "fixtures": {
+        "positive": "Owned listener omitted dispose",
+        "negative": "disposed via helper",
+        "edgeOrUnknown": "borrowed listener"
+      },
+      "commandTags": [
+        "flutter",
+        "state",
+        "memory"
+      ],
+      "sourceIds": [
+        "S18",
+        "S09"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F05-01",
+      "version": "0.1-proposed",
+      "areaId": "F05",
+      "title": "Expanded under incompatible parent",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Resolved Expanded/Flexible, known direct render-parent chain",
+      "predicate": "Known non-Flex render parent with no intervening valid Flex parent for ParentDataWidget",
+      "exceptions": "Custom builders or uncertain parent chain; stateless wrappers handled",
+      "recommendation": "Move flexible child under Row/Column/Flex or use appropriate constraints; widget test",
+      "fixtures": {
+        "positive": "Stack direct Expanded",
+        "negative": "Row child Expanded",
+        "edgeOrUnknown": "unknown wrapper"
+      },
+      "commandTags": [
+        "flutter",
+        "design"
+      ],
+      "sourceIds": [
+        "S20",
+        "S21"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F05-02",
+      "version": "0.1-proposed",
+      "areaId": "F05",
+      "title": "Observed layout overflow",
+      "evidenceModes": [
+        "T",
+        "V"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Widget test error or device layout diagnostic, viewport and scenario",
+      "predicate": "Recognized RenderFlex overflow diagnostic in matching artifact",
+      "exceptions": "Stale test run, unrecognized log, missing viewport",
+      "recommendation": "Inspect constraints and content at observed size; retest text scale/orientation",
+      "fixtures": {
+        "positive": "Matching overflow test",
+        "negative": "clean tested viewport",
+        "edgeOrUnknown": "stale artifact"
+      },
+      "commandTags": [
+        "flutter",
+        "design",
+        "testing"
+      ],
+      "sourceIds": [
+        "S20",
+        "S21"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F06-01",
+      "version": "0.1-proposed",
+      "areaId": "F06",
+      "title": "State mutation during build",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved build method, synchronous setState path, callback boundary",
+      "predicate": "setState directly invoked on same owner while build executes",
+      "exceptions": "Deferred callbacks, event handlers merely declared, unresolved invocation",
+      "recommendation": "Move side effect to lifecycle/event boundary; test rebuild behavior",
+      "fixtures": {
+        "positive": "Direct setState in build",
+        "negative": "onPressed closure",
+        "edgeOrUnknown": "unknown helper"
+      },
+      "commandTags": [
+        "flutter",
+        "performance"
+      ],
+      "sourceIds": [
+        "S09",
+        "S11",
+        "S14"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F06-02",
+      "version": "0.1-proposed",
+      "areaId": "F06",
+      "title": "Expensive paint operation in frame path",
+      "evidenceModes": [
+        "S",
+        "R"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Resolved CustomPainter.paint calls and frame profile if present",
+      "predicate": "Known saveLayer or repeated complex drawing inside paint; no measured claim",
+      "exceptions": "Required blending, bounded work or documented effect",
+      "recommendation": "Measure raster cost; consider clipping/compositing alternatives only if equivalent",
+      "fixtures": {
+        "positive": "saveLayer in painter",
+        "negative": "simple drawRect",
+        "edgeOrUnknown": "custom unknown method"
+      },
+      "commandTags": [
+        "flutter",
+        "performance"
+      ],
+      "sourceIds": [
+        "S09",
+        "S11",
+        "S14"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F07-01",
+      "version": "0.1-proposed",
+      "areaId": "F07",
+      "title": "Unsupported rendering artifact",
+      "evidenceModes": [
+        "C",
+        "R"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Engine/backend metadata, trace format capability table",
+      "predicate": "Trace uses unrecognized backend/schema for requested metric",
+      "exceptions": "Known supported backend; absent metadata not assessed",
+      "recommendation": "Collect supported trace and report backend explicitly",
+      "fixtures": {
+        "positive": "Unsupported trace backend",
+        "negative": "supported trace",
+        "edgeOrUnknown": "no backend metadata"
+      },
+      "commandTags": [
+        "flutter",
+        "performance"
+      ],
+      "sourceIds": [
+        "S09",
+        "S13",
+        "S14"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F07-02",
+      "version": "0.1-proposed",
+      "areaId": "F07",
+      "title": "Raster frame budget breach",
+      "evidenceModes": [
+        "R"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Per-frame raster duration, display budget, profile scenario",
+      "predicate": "Measured raster duration exceeds configured frame budget in defined sample",
+      "exceptions": "Debug mode, missing timestamps or refresh interval; don't sum UI and raster durations",
+      "recommendation": "Investigate raster-heavy frames; compare equivalent profile runs",
+      "fixtures": {
+        "positive": "18ms raster at 60Hz",
+        "negative": "7ms",
+        "edgeOrUnknown": "missing refresh data"
+      },
+      "commandTags": [
+        "flutter",
+        "performance"
+      ],
+      "sourceIds": [
+        "S09",
+        "S13",
+        "S14"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F08-01",
+      "version": "0.1-proposed",
+      "areaId": "F08",
+      "title": "Animation controller ownership gap",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved AnimationController, owner, dispose and ticker facts",
+      "predicate": "Owned controller lacks proven dispose in scoped lifecycle",
+      "exceptions": "External controller, helper/inherited cleanup, unknown ownership",
+      "recommendation": "Dispose controller before required superclass cleanup; test ticker lifecycle",
+      "fixtures": {
+        "positive": "Owned controller not disposed",
+        "negative": "disposed",
+        "edgeOrUnknown": "injected controller"
+      },
+      "commandTags": [
+        "flutter",
+        "memory"
+      ],
+      "sourceIds": [
+        "S17",
+        "S19",
+        "S21"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F08-02",
+      "version": "0.1-proposed",
+      "areaId": "F08",
+      "title": "Gesture target below policy threshold",
+      "evidenceModes": [
+        "T",
+        "V"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Measured effective hit region, policy threshold, target platform",
+      "predicate": "Interactive target measured below chosen platform/project minimum",
+      "exceptions": "Platform exception or larger actual hit region; no static size assumption",
+      "recommendation": "Increase hit target without necessarily enlarging visual icon; retest",
+      "fixtures": {
+        "positive": "Measured 32dp vs 48dp policy",
+        "negative": "48dp",
+        "edgeOrUnknown": "no hit-test data"
+      },
+      "commandTags": [
+        "design",
+        "accessibility",
+        "flutter"
+      ],
+      "sourceIds": [
+        "S17",
+        "S19",
+        "S21"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F09-01",
+      "version": "0.1-proposed",
+      "areaId": "F09",
+      "title": "Nonconstant widget with constant inputs",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Effective prefer_const_constructors diagnostic",
+      "predicate": "Import analyzer diagnostic identifying valid const opportunity",
+      "exceptions": "Nonconstant inputs or disabled lint; no measured performance claim",
+      "recommendation": "Apply const where semantically valid; rerun analysis",
+      "fixtures": {
+        "positive": "Eligible const constructor not const",
+        "negative": "runtime input",
+        "edgeOrUnknown": "lint unavailable"
+      },
+      "commandTags": [
+        "flutter",
+        "code",
+        "state"
+      ],
+      "sourceIds": [
+        "S09",
+        "S11",
+        "S19"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F09-02",
+      "version": "0.1-proposed",
+      "areaId": "F09",
+      "title": "Asynchronous setState after disposal risk",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Async gap, receiver State, mounted guard, callback ownership",
+      "predicate": "Same-State setState after await with no proven guard or cancellation",
+      "exceptions": "Dominating mounted check or lifecycle-safe cancellation",
+      "recommendation": "Guard mounted or cancel callback; test route exit while awaiting",
+      "fixtures": {
+        "positive": "await then setState",
+        "negative": "mounted guard",
+        "edgeOrUnknown": "unknown helper flow"
+      },
+      "commandTags": [
+        "flutter",
+        "code",
+        "state"
+      ],
+      "sourceIds": [
+        "S09",
+        "S11",
+        "S19"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F10-01",
+      "version": "0.1-proposed",
+      "areaId": "F10",
+      "title": "Flutter SDK path inconsistent",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved Flutter SDK package path, configured SDK root, canonical path",
+      "predicate": "Project resolves flutter library from a different known root than intended explicit SDK",
+      "exceptions": "Symlink equivalence, no explicit intended SDK",
+      "recommendation": "Use intended Flutter SDK and regenerate resolution with approval",
+      "fixtures": {
+        "positive": "Two differing SDK roots",
+        "negative": "same canonical root",
+        "edgeOrUnknown": "unknown intended root"
+      },
+      "commandTags": [
+        "flutter",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S03",
+        "S07",
+        "S08",
+        "S13"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "F10-02",
+      "version": "0.1-proposed",
+      "areaId": "F10",
+      "title": "Unsupported analyzer adapter combination",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Host SDK, analyzer version, tested compatibility manifest",
+      "predicate": "Version pair outside tested adapter support set; report tool coverage issue",
+      "exceptions": "Exact supported pair; unrecognized version cannot be labeled compatible",
+      "recommendation": "Choose validated tooling release or add adapter support",
+      "fixtures": {
+        "positive": "Untested pair",
+        "negative": "validated pair",
+        "edgeOrUnknown": "missing version"
+      },
+      "commandTags": [
+        "flutter",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S03",
+        "S07",
+        "S08",
+        "S13"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A01-01",
+      "version": "0.1-proposed",
+      "areaId": "A01",
+      "title": "Architecture boundary edge",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Explicit boundary policy, resolved import/call graph, package roles",
+      "predicate": "Known edge from forbidden source layer to target layer under policy",
+      "exceptions": "Allowed exception, test-only edge, uncertain role",
+      "recommendation": "Move dependency behind approved interface or change explicit policy; verify graph",
+      "fixtures": {
+        "positive": "Domain imports infrastructure forbidden",
+        "negative": "allowed edge",
+        "edgeOrUnknown": "inferred-only policy"
+      },
+      "commandTags": [
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A01-02",
+      "version": "0.1-proposed",
+      "areaId": "A01",
+      "title": "Architecture classification candidate",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "info",
+      "requiredFacts": "Path role distribution, graph direction, framework symbols, declared policy",
+      "predicate": "Multiple independent indicators meet configured pattern support and margin thresholds",
+      "exceptions": "Conflicting patterns or sparse evidence; classify hybrid/unknown",
+      "recommendation": "Present pattern and alternatives; ask review rather than migrate",
+      "fixtures": {
+        "positive": "Feature directories plus aligned edges",
+        "negative": "contradictory project",
+        "edgeOrUnknown": "small sample"
+      },
+      "commandTags": [
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A01-03",
+      "version": "0.1-proposed",
+      "areaId": "A01",
+      "title": "Circular library import graph",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Resolved directed library imports, conditional target and graph completeness",
+      "predicate": "Strongly connected component with multiple libraries or self-import; exclude part relations",
+      "exceptions": "Intentional cycles may be legitimate; incomplete graph yields partial observation",
+      "recommendation": "Show shortest representative cycle and consider boundary refactor only if harmful",
+      "fixtures": {
+        "positive": "A imports B imports A",
+        "negative": "acyclic",
+        "edgeOrUnknown": "unresolved imports"
+      },
+      "commandTags": [
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A02-01",
+      "version": "0.1-proposed",
+      "areaId": "A02",
+      "title": "Circular concrete service dependencies",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved constructor/service dependency graph, SCC",
+      "predicate": "Strongly connected component with >1 service or self-cycle and no known deferred boundary",
+      "exceptions": "Intentional mediator/lazy cycle with documented policy",
+      "recommendation": "Review cycle; extract interface or responsibility; test initialization",
+      "fixtures": {
+        "positive": "A constructs B and B depends on A",
+        "negative": "acyclic graph",
+        "edgeOrUnknown": "unresolved edges"
+      },
+      "commandTags": [
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A02-02",
+      "version": "0.1-proposed",
+      "areaId": "A02",
+      "title": "Singleton mutable global state",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Static/top-level long-lived mutable field, write references, feature ownership",
+      "predicate": "Mutable state written by multiple independent feature paths without documented shared ownership",
+      "exceptions": "Immutable global, explicitly scoped registry, synchronized design",
+      "recommendation": "Review shared state ownership and injection; avoid blanket singleton removal",
+      "fixtures": {
+        "positive": "Global mutable session written by two features",
+        "negative": "const value",
+        "edgeOrUnknown": "unresolved writes"
+      },
+      "commandTags": [
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A03-01",
+      "version": "0.1-proposed",
+      "areaId": "A03",
+      "title": "UI directly accesses persistence boundary",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved widget method, storage API identity, architecture policy",
+      "predicate": "Widget/UI class directly calls configured persistence API outside permitted layer",
+      "exceptions": "Prototype or explicit allowed architecture; local UI preferences exception",
+      "recommendation": "Introduce existing service/repository boundary if supported; preserve behavior",
+      "fixtures": {
+        "positive": "Widget calls DB query",
+        "negative": "repository call",
+        "edgeOrUnknown": "unknown adapter"
+      },
+      "commandTags": [
+        "architecture",
+        "storage",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A03-02",
+      "version": "0.1-proposed",
+      "areaId": "A03",
+      "title": "Repeated normalized implementation",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Normalized AST token windows, symbol kinds, minimum size",
+      "predicate": "Two or more substantial method bodies match normalized structure threshold",
+      "exceptions": "Generated code, deliberate platform variants, tiny idioms",
+      "recommendation": "Review extraction only if semantics and ownership align",
+      "fixtures": {
+        "positive": "Two copied validation bodies",
+        "negative": "short getters",
+        "edgeOrUnknown": "unresolved normalization"
+      },
+      "commandTags": [
+        "duplicates",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A04-01",
+      "version": "0.1-proposed",
+      "areaId": "A04",
+      "title": "Primary type filename mismatch",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Primary declaration count, symbol name, suffix rules, path policy",
+      "predicate": "Single primary public class has filename unlike derived snake_case plus allowed suffix",
+      "exceptions": "Multi-type files, barrel, extension collections, generated files",
+      "recommendation": "Suggest derived filename and full reference preview",
+      "fixtures": {
+        "positive": "customer.dart contains CustomerRepository",
+        "negative": "customer_repository.dart",
+        "edgeOrUnknown": "multiple public types"
+      },
+      "commandTags": [
+        "structure",
+        "naming"
+      ],
+      "sourceIds": [
+        "S01",
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A04-02",
+      "version": "0.1-proposed",
+      "areaId": "A04",
+      "title": "Responsibility-folder mismatch",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved responsibility evidence, peer role folders, reference ownership",
+      "predicate": "Role classification passes threshold and margin but file path violates established peer role convention",
+      "exceptions": "Mixed roles, sparse peers, deliberate project exception",
+      "recommendation": "Suggest existing role folder within owner feature; collision and boundary review",
+      "fixtures": {
+        "positive": "HTTP service in widgets/",
+        "negative": "service in data/services",
+        "edgeOrUnknown": "unknown role"
+      },
+      "commandTags": [
+        "structure",
+        "architecture"
+      ],
+      "sourceIds": [
+        "S01",
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A05-01",
+      "version": "0.1-proposed",
+      "areaId": "A05",
+      "title": "Generic filename candidate",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Basename, primary declarations, role evidence, configurable generic name set",
+      "predicate": "Generic basename and one clearly dominant named responsibility",
+      "exceptions": "Intentional aggregators, exports, multi-role utilities",
+      "recommendation": "Derive descriptive name from resolved primary symbol; review public references",
+      "fixtures": {
+        "positive": "common.dart with DateFormatter only",
+        "negative": "exports.dart barrel",
+        "edgeOrUnknown": "multiple roles"
+      },
+      "commandTags": [
+        "naming",
+        "structure"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A05-02",
+      "version": "0.1-proposed",
+      "areaId": "A05",
+      "title": "Folder casing inconsistency",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Relative folder components, documented path naming policy",
+      "predicate": "Handwritten folder component violates explicit lowercase snake_case policy",
+      "exceptions": "Platform folders, generated tool paths, excluded folders",
+      "recommendation": "Preview directory rename and all import/build references; handle case-insensitive FS",
+      "fixtures": {
+        "positive": "FeatureScreens/ under lib with policy",
+        "negative": "feature_screens/",
+        "edgeOrUnknown": "no declared policy"
+      },
+      "commandTags": [
+        "naming",
+        "structure"
+      ],
+      "sourceIds": [
+        "S01",
+        "S02"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A06-01",
+      "version": "0.1-proposed",
+      "areaId": "A06",
+      "title": "Mixed responsibility groups",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Methods grouped by resolved API roles and field usage",
+      "predicate": "Class has >=2 distinct supported role clusters each with >=2 methods and weak shared-state overlap",
+      "exceptions": "Facade/orchestrator, intentional cohesive workflow, unknown role",
+      "recommendation": "Review extracting cohesive groups; preserve public facade if useful",
+      "fixtures": {
+        "positive": "Storage + formatting independent groups",
+        "negative": "cohesive repository",
+        "edgeOrUnknown": "unknown calls"
+      },
+      "commandTags": [
+        "architecture",
+        "structure",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A06-02",
+      "version": "0.1-proposed",
+      "areaId": "A06",
+      "title": "Cross-feature utility ownership",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Incoming reference graph, feature labels, outgoing edges",
+      "predicate": "Shared file used by one feature only and depends on that feature's symbols",
+      "exceptions": "Public reusable package API, dynamic registration, incomplete references",
+      "recommendation": "Consider relocating inside owning feature; verify import closure",
+      "fixtures": {
+        "positive": "Shared EMI helper only loan feature and imports loan model",
+        "negative": "truly shared utility",
+        "edgeOrUnknown": "unresolved refs"
+      },
+      "commandTags": [
+        "architecture",
+        "structure",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A07-01",
+      "version": "0.1-proposed",
+      "areaId": "A07",
+      "title": "Cyclomatic complexity budget",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Parsed control-flow nodes, metric definition, configured threshold",
+      "predicate": "Function complexity 1 + counted branch decisions exceeds configured budget",
+      "exceptions": "Generated/test exclusions per policy; no claim of defect",
+      "recommendation": "Split cohesive decisions or simplify conditions; preserve tests",
+      "fixtures": {
+        "positive": "Complexity 13 vs budget 10",
+        "negative": "5",
+        "edgeOrUnknown": "parse failure"
+      },
+      "commandTags": [
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S22"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A07-02",
+      "version": "0.1-proposed",
+      "areaId": "A07",
+      "title": "Excessive outgoing dependency count",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Resolved unique module/class dependencies, project threshold",
+      "predicate": "Type/module fan-out exceeds configured role-specific budget",
+      "exceptions": "Composition roots, adapters, generated registries",
+      "recommendation": "Review dependency ownership and interface boundaries",
+      "fixtures": {
+        "positive": "Service imports 20 modules vs budget 12",
+        "negative": "4",
+        "edgeOrUnknown": "incomplete graph"
+      },
+      "commandTags": [
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S22"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A08-01",
+      "version": "0.1-proposed",
+      "areaId": "A08",
+      "title": "Analyzer unused private declaration",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Effective unused_element diagnostic and source span",
+      "predicate": "Import analyzer diagnostic for unused private declaration",
+      "exceptions": "Suppressions/generated policy; no claim public dead code",
+      "recommendation": "Review and remove only with validation; rerun tests",
+      "fixtures": {
+        "positive": "Unused private helper",
+        "negative": "referenced helper",
+        "edgeOrUnknown": "disabled diagnostic"
+      },
+      "commandTags": [
+        "unused",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S07",
+        "S24"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A08-02",
+      "version": "0.1-proposed",
+      "areaId": "A08",
+      "title": "Unreachable source-file candidate",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Entry points, imports/exports/parts, test and generated graph, external API policy",
+      "predicate": "File not reached from any known root and not a public entry point",
+      "exceptions": "Reflection/FFI, dynamic registries, unknown entry points, package public API",
+      "recommendation": "Review entry-point inventory before deletion; never auto-delete",
+      "fixtures": {
+        "positive": "Orphan app file",
+        "negative": "route imported from main",
+        "edgeOrUnknown": "unknown registration"
+      },
+      "commandTags": [
+        "unused",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S07",
+        "S24"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A09-01",
+      "version": "0.1-proposed",
+      "areaId": "A09",
+      "title": "Exact duplicate code block",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Token sequence excluding comments/whitespace, minimum token count",
+      "predicate": "Identical nontrivial token block in separate source locations",
+      "exceptions": "Generated/vendor files and repeated small idioms",
+      "recommendation": "Review extracting shared implementation or keeping deliberate duplication",
+      "fixtures": {
+        "positive": "Two identical 60-token bodies",
+        "negative": "unrelated methods",
+        "edgeOrUnknown": "tokenizer failure"
+      },
+      "commandTags": [
+        "duplicates",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S22"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A09-02",
+      "version": "0.1-proposed",
+      "areaId": "A09",
+      "title": "Parameterized clone candidate",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Normalized AST shape, identifier mapping, similarity and size policy",
+      "predicate": "Distinct blocks exceed configured similarity with consistent identifier mapping",
+      "exceptions": "Different control/side-effect semantics or generated code",
+      "recommendation": "Review common abstraction; require semantic tests before extraction",
+      "fixtures": {
+        "positive": "Same validation flow different names",
+        "negative": "different behavior",
+        "edgeOrUnknown": "insufficient parse"
+      },
+      "commandTags": [
+        "duplicates",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S22"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A10-01",
+      "version": "0.1-proposed",
+      "areaId": "A10",
+      "title": "State management adapter lifecycle gap",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved package version, registered controller/provider, adapter ownership contract",
+      "predicate": "Version-supported scoped state object lacks required cleanup according to known adapter contract",
+      "exceptions": "Framework-managed lifecycle or permanent instance; unknown adapter",
+      "recommendation": "Use appropriate lifecycle API and verify route cleanup",
+      "fixtures": {
+        "positive": "Manual scoped controller without required cleanup",
+        "negative": "managed provider",
+        "edgeOrUnknown": "unsupported version"
+      },
+      "commandTags": [
+        "state",
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "A10-02",
+      "version": "0.1-proposed",
+      "areaId": "A10",
+      "title": "Business policy embedded in widget",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Widget class, calculation/validation role evidence, explicit architecture rule",
+      "predicate": "Widget contains configured domain calculation/validation pattern outside permitted boundary",
+      "exceptions": "Presentation-only validation, small UI mapping, no domain policy",
+      "recommendation": "Extract into existing domain/service if appropriate; add business tests",
+      "fixtures": {
+        "positive": "EMI calculation inside widget under policy",
+        "negative": "display formatter",
+        "edgeOrUnknown": "unknown policy"
+      },
+      "commandTags": [
+        "state",
+        "architecture",
+        "code"
+      ],
+      "sourceIds": [
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E01-01",
+      "version": "0.1-proposed",
+      "areaId": "E01",
+      "title": "Direct import missing declared dependency",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved package import URI, owning pubspec, dependency kind, source scope",
+      "predicate": "Production source imports third-party package not declared as normal dependency",
+      "exceptions": "Workspace internal package still needs applicable declaration; SDK/self imports; test/dev-only scope",
+      "recommendation": "Declare appropriate dependency or remove unintended import; verify solver",
+      "fixtures": {
+        "positive": "lib imports undeclared transitive dio",
+        "negative": "declared dio",
+        "edgeOrUnknown": "unresolved URI"
+      },
+      "commandTags": [
+        "packages",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S07",
+        "S08",
+        "S24",
+        "S25"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E01-02",
+      "version": "0.1-proposed",
+      "areaId": "E01",
+      "title": "Declared/resolved dependency inventory gap",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Pubspec, lock, package_config, workspace context",
+      "predicate": "Current lock/config disagree on identifiable package version or location beyond accepted SDK/path representation",
+      "exceptions": "Path/git with no reliable version identity; stale config flagged as coverage gap",
+      "recommendation": "Inspect resolution and regenerate with authorized pub get",
+      "fixtures": {
+        "positive": "Hosted lock 2.0 vs resolved metadata 1.0",
+        "negative": "agree",
+        "edgeOrUnknown": "absent metadata"
+      },
+      "commandTags": [
+        "packages",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S07",
+        "S08",
+        "S24",
+        "S25"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E01-03",
+      "version": "0.1-proposed",
+      "areaId": "E01",
+      "title": "Declared dependency override",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "pubspec and pubspec_overrides YAML, workspace owner, lock identity",
+      "predicate": "dependency_overrides contains entry in effective workspace configuration",
+      "exceptions": "Documented override still inventoried; unknown effective owner flagged",
+      "recommendation": "Review why override exists and whether constraint can be restored; test solver",
+      "fixtures": {
+        "positive": "Override pins path package",
+        "negative": "no override",
+        "edgeOrUnknown": "invalid YAML"
+      },
+      "commandTags": [
+        "packages",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S07",
+        "S08",
+        "S24",
+        "S25"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E02-01",
+      "version": "0.1-proposed",
+      "areaId": "E02",
+      "title": "Potentially unused direct dependency",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Direct deps, resolved imports/exports, assets, generator/plugin/native/CLI usage index",
+      "predicate": "No known usage in complete supported evidence channels for ordinary direct package",
+      "exceptions": "Build generators, hooks, executables, platform registrants, assets, dynamic use; incomplete inventory",
+      "recommendation": "Review purpose and remove only on branch with solver/tests/build approval",
+      "fixtures": {
+        "positive": "Ordinary unused HTTP lib",
+        "negative": "generator dependency",
+        "edgeOrUnknown": "unsupported native reference"
+      },
+      "commandTags": [
+        "packages",
+        "unused"
+      ],
+      "sourceIds": [
+        "S07",
+        "S24",
+        "S26"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E02-02",
+      "version": "0.1-proposed",
+      "areaId": "E02",
+      "title": "Dev-only dependency in production section",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Dependency usage scopes and package role metadata",
+      "predicate": "All supported references in test/tool/build-only sources and no runtime obligations",
+      "exceptions": "Package hooks, generated runtime imports, plugin metadata or uncertain use",
+      "recommendation": "Consider moving to dev_dependencies; verify release build",
+      "fixtures": {
+        "positive": "Test matcher only in test but regular dep",
+        "negative": "runtime import",
+        "edgeOrUnknown": "unknown hook"
+      },
+      "commandTags": [
+        "packages",
+        "unused"
+      ],
+      "sourceIds": [
+        "S07",
+        "S24",
+        "S26"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E03-01",
+      "version": "0.1-proposed",
+      "areaId": "E03",
+      "title": "Overlapping package capability",
+      "evidenceModes": [
+        "C",
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Versioned package capability taxonomy, actual imported APIs",
+      "predicate": "Two direct packages implement same configured capability and both are used for equivalent role",
+      "exceptions": "Distinct requirements, transitive-only dependencies or platform specialization",
+      "recommendation": "Review consolidation with migration effort and regression tests",
+      "fixtures": {
+        "positive": "Two HTTP clients for same endpoint role",
+        "negative": "HTTP vs image codec",
+        "edgeOrUnknown": "unknown catalog entry"
+      },
+      "commandTags": [
+        "packages"
+      ],
+      "sourceIds": [
+        "S07",
+        "S24",
+        "S26"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E03-02",
+      "version": "0.1-proposed",
+      "areaId": "E03",
+      "title": "Same library from multiple source roots",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved URIs, canonical paths, package graph, source identities",
+      "predicate": "Same declared library identity resolves to distinct roots in analyzed contexts; report per context",
+      "exceptions": "Legitimate separate workspaces/version contexts; case/symlink equivalent",
+      "recommendation": "Review workspace overrides and resolution; avoid forcing single version across separate projects",
+      "fixtures": {
+        "positive": "Same workspace contradictory resolution",
+        "negative": "independent projects",
+        "edgeOrUnknown": "missing root metadata"
+      },
+      "commandTags": [
+        "packages",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S07",
+        "S24",
+        "S26"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E04-01",
+      "version": "0.1-proposed",
+      "areaId": "E04",
+      "title": "Newer compatible-range release available",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Current resolved semver, direct constraint, fresh authorized registry metadata",
+      "predicate": "Stable non-retracted newer release satisfies direct constraint and declared SDK range",
+      "exceptions": "Git/path dependency, stale metadata, prerelease policy; not proof full solver succeeds",
+      "recommendation": "Offer current/available versions; run solver dry run and migration tests if approved",
+      "fixtures": {
+        "positive": "1.1 within ^1.0",
+        "negative": "latest 2.0 outside",
+        "edgeOrUnknown": "metadata stale"
+      },
+      "commandTags": [
+        "packages",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S07",
+        "S27"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E04-02",
+      "version": "0.1-proposed",
+      "areaId": "E04",
+      "title": "Major migration opportunity",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Resolved version, fresh releases, changelog provenance, constraints",
+      "predicate": "New stable release exceeds current allowed major range",
+      "exceptions": "No supported SDK compatibility or no reliable changelog; not an automatic recommendation",
+      "recommendation": "Show candidate migration and relevant release notes; require solver and tests",
+      "fixtures": {
+        "positive": "1.x resolved, 2.x available",
+        "negative": "already latest",
+        "edgeOrUnknown": "registry unavailable"
+      },
+      "commandTags": [
+        "packages",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S07",
+        "S27"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E05-01",
+      "version": "0.1-proposed",
+      "areaId": "E05",
+      "title": "Version matches published advisory",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Package ecosystem/name/version, advisory ID, affected ranges, freshness",
+      "predicate": "Resolved version matches active advisory affected range",
+      "exceptions": "Withdrawn advisory, unconfirmed version or source identity; severity derived from advisory and reachability review",
+      "recommendation": "Review patched release or mitigation; verify solver; distinguish affected version from exploitability",
+      "fixtures": {
+        "positive": "Version inside advisory range",
+        "negative": "patched version",
+        "edgeOrUnknown": "stale advisory feed"
+      },
+      "commandTags": [
+        "packages",
+        "security"
+      ],
+      "sourceIds": [
+        "S07",
+        "S28",
+        "S29"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E05-02",
+      "version": "0.1-proposed",
+      "areaId": "E05",
+      "title": "Dependency license policy conflict",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Identified license expression, package version, explicit project policy",
+      "predicate": "Known license expression violates declared policy after OR/AND evaluation",
+      "exceptions": "Unknown/custom license requires review; no legal conclusion",
+      "recommendation": "Review license with owner, seek approved alternative or exception",
+      "fixtures": {
+        "positive": "GPL-only with explicit deny policy",
+        "negative": "MIT allowed",
+        "edgeOrUnknown": "missing license evidence"
+      },
+      "commandTags": [
+        "packages",
+        "security"
+      ],
+      "sourceIds": [
+        "S07",
+        "S28",
+        "S29"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E06-01",
+      "version": "0.1-proposed",
+      "areaId": "E06",
+      "title": "Plugin target declaration absent",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Plugin pubspec platforms, target list, federated implementation metadata",
+      "predicate": "Project targets platform and plugin has no known implementation or conditional fallback",
+      "exceptions": "Dart-only package, external federated implementation, guarded platform call",
+      "recommendation": "Review supported platform and conditional behavior; test target",
+      "fixtures": {
+        "positive": "Android-only plugin used on iOS",
+        "negative": "federated iOS implementation",
+        "edgeOrUnknown": "unknown metadata"
+      },
+      "commandTags": [
+        "plugins",
+        "native",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S26",
+        "S30"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E06-02",
+      "version": "0.1-proposed",
+      "areaId": "E06",
+      "title": "Plugin lifecycle detach gap",
+      "evidenceModes": [
+        "S",
+        "T"
+      ],
+      "priority": "P2",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Supported native plugin adapter, attach/detach handlers, registered resources",
+      "predicate": "Known resource registration on attach lacks symmetric cleanup in supported detach path",
+      "exceptions": "Engine-lifetime resource, external owner, dynamic native dispatch",
+      "recommendation": "Release resources and handler at correct lifecycle boundary; integration test",
+      "fixtures": {
+        "positive": "Channel handler attached no detach cleanup",
+        "negative": "removed on detach",
+        "edgeOrUnknown": "unsupported native syntax"
+      },
+      "commandTags": [
+        "plugins",
+        "native",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S26",
+        "S30"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E07-01",
+      "version": "0.1-proposed",
+      "areaId": "E07",
+      "title": "Platform-channel contract mismatch",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "high",
+      "requiredFacts": "Dart/native channel kind/name, literal method, platform/flavor, reachability",
+      "predicate": "Dart literal invocation has no matching handler in complete supported target contract index",
+      "exceptions": "External plugin handler, computed name, unsupported native branch, optional feature",
+      "recommendation": "Align channel/method/codec contract and test success/error/notImplemented",
+      "fixtures": {
+        "positive": "Dart getDeviceId vs native getDeviceID",
+        "negative": "matching handler",
+        "edgeOrUnknown": "dynamic name"
+      },
+      "commandTags": [
+        "native",
+        "plugins"
+      ],
+      "sourceIds": [
+        "S30",
+        "S31"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E07-02",
+      "version": "0.1-proposed",
+      "areaId": "E07",
+      "title": "Native result completion gap",
+      "evidenceModes": [
+        "S",
+        "T"
+      ],
+      "priority": "P2",
+      "classification": "candidate",
+      "defaultSeverity": "high",
+      "requiredFacts": "Supported Kotlin/Java/Swift parser, result callback, control-flow exits",
+      "predicate": "Known handler branch exits without exactly one result completion or documented async transfer",
+      "exceptions": "Async callback ownership or unsupported control flow",
+      "recommendation": "Complete result once or delegate explicitly; test all branches/timeouts",
+      "fixtures": {
+        "positive": "Handler error branch returns without result",
+        "negative": "each branch completes",
+        "edgeOrUnknown": "unknown async transfer"
+      },
+      "commandTags": [
+        "native",
+        "plugins"
+      ],
+      "sourceIds": [
+        "S30",
+        "S31"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E08-01",
+      "version": "0.1-proposed",
+      "areaId": "E08",
+      "title": "Android release debuggable setting",
+      "evidenceModes": [
+        "C",
+        "T"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Merged release manifest or trusted effective build artifact, flavor",
+      "predicate": "Effective release manifest sets android:debuggable=true",
+      "exceptions": "Debug variant; source manifest alone may be overridden",
+      "recommendation": "Disable debug in release and verify merged manifest",
+      "fixtures": {
+        "positive": "Release effective true",
+        "negative": "false",
+        "edgeOrUnknown": "only source manifest available"
+      },
+      "commandTags": [
+        "native",
+        "android",
+        "compatibility",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S32",
+        "S33",
+        "S34"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E08-02",
+      "version": "0.1-proposed",
+      "areaId": "E08",
+      "title": "Android min SDK requirement conflict",
+      "evidenceModes": [
+        "C",
+        "T"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Effective app minSdk, plugin/library minSdk metadata, variant",
+      "predicate": "Dependency minimum exceeds app effective minSdk for target variant",
+      "exceptions": "Manifest tools override requires explicit review; unresolved Gradle expressions",
+      "recommendation": "Align supported minimum or use compatible library; verify merger/build",
+      "fixtures": {
+        "positive": "Plugin min 26 app min 23",
+        "negative": "app 28",
+        "edgeOrUnknown": "unresolved variable"
+      },
+      "commandTags": [
+        "native",
+        "android",
+        "compatibility",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S32",
+        "S33",
+        "S34"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E09-01",
+      "version": "0.1-proposed",
+      "areaId": "E09",
+      "title": "iOS usage description missing",
+      "evidenceModes": [
+        "C",
+        "S",
+        "T"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "high",
+      "requiredFacts": "Known protected API use, effective target plist, SDK/OS requirement mapping",
+      "predicate": "Recognized protected API use and required purpose key absent/empty in effective plist",
+      "exceptions": "Feature unreachable or protected API not actually called; unsupported target",
+      "recommendation": "Add accurate localized purpose string where required; device test",
+      "fixtures": {
+        "positive": "Camera call missing NSCameraUsageDescription",
+        "negative": "present",
+        "edgeOrUnknown": "no effective plist"
+      },
+      "commandTags": [
+        "native",
+        "ios",
+        "compatibility",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S35",
+        "S36",
+        "S37"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E09-02",
+      "version": "0.1-proposed",
+      "areaId": "E09",
+      "title": "iOS deployment target conflict",
+      "evidenceModes": [
+        "C",
+        "T"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Effective deployment target, resolved pod/plugin minimum, target configuration",
+      "predicate": "Known dependency minimum exceeds effective app deployment target",
+      "exceptions": "Conditional pod excluded from target; unresolved build variables",
+      "recommendation": "Choose compatible dependency or raise target after product approval; build on macOS",
+      "fixtures": {
+        "positive": "Pod minimum 15 app 13",
+        "negative": "app 16",
+        "edgeOrUnknown": "only template target known"
+      },
+      "commandTags": [
+        "native",
+        "ios",
+        "compatibility",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S35",
+        "S36",
+        "S37"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E10-01",
+      "version": "0.1-proposed",
+      "areaId": "E10",
+      "title": "Permission declaration required for known API",
+      "evidenceModes": [
+        "S",
+        "C",
+        "T"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Versioned API-to-permission mapping, effective manifest, SDK, target path",
+      "predicate": "Known reachable API requires declaration absent in effective target config",
+      "exceptions": "Permission conditional on SDK or API mode; dynamic or plugin-managed flow",
+      "recommendation": "Declare only required permission and implement correct runtime request where applicable",
+      "fixtures": {
+        "positive": "Known camera API with missing manifest permission",
+        "negative": "declared",
+        "edgeOrUnknown": "SDK unknown"
+      },
+      "commandTags": [
+        "permissions",
+        "native",
+        "security"
+      ],
+      "sourceIds": [
+        "S30",
+        "S32",
+        "S35"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "E10-02",
+      "version": "0.1-proposed",
+      "areaId": "E10",
+      "title": "Potentially excessive sensitive permission",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Effective merged permission set, known use index, transitive origin",
+      "predicate": "Sensitive permission exists without recognized use in supported source/plugin inventory",
+      "exceptions": "SDK requirements, plugin use, dynamic/reflection use or incomplete analysis",
+      "recommendation": "Review originating dependency and feature need; remove only after device tests",
+      "fixtures": {
+        "positive": "Location permission no known location use",
+        "negative": "documented location feature",
+        "edgeOrUnknown": "incomplete manifest"
+      },
+      "commandTags": [
+        "permissions",
+        "native",
+        "security"
+      ],
+      "sourceIds": [
+        "S30",
+        "S32",
+        "S35"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q01-01",
+      "version": "0.1-proposed",
+      "areaId": "Q01",
+      "title": "Design token bypass",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Explicit token policy, resolved widget/style calls, literal color/spacing values",
+      "predicate": "Value in token-controlled location uses disallowed literal rather than permitted token",
+      "exceptions": "Brand illustrations, dynamic data colors, policy exceptions",
+      "recommendation": "Replace with existing token matching semantic role, not nearest color alone",
+      "fixtures": {
+        "positive": "Literal primary button color under policy",
+        "negative": "theme token",
+        "edgeOrUnknown": "no policy"
+      },
+      "commandTags": [
+        "design",
+        "flutter"
+      ],
+      "sourceIds": [
+        "S21",
+        "S38"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q01-02",
+      "version": "0.1-proposed",
+      "areaId": "Q01",
+      "title": "Repeated component style divergence",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Component role, normalized style facts, peer group, threshold",
+      "predicate": "Equivalent component role has conflicting style values across established same-theme peers",
+      "exceptions": "Intentional variants, disabled/error states, different themes",
+      "recommendation": "Review shared component or token; validate variants visually",
+      "fixtures": {
+        "positive": "Three primary buttons inconsistent padding",
+        "negative": "different variants",
+        "edgeOrUnknown": "role unknown"
+      },
+      "commandTags": [
+        "design",
+        "flutter"
+      ],
+      "sourceIds": [
+        "S21",
+        "S38"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q02-01",
+      "version": "0.1-proposed",
+      "areaId": "Q02",
+      "title": "Typography outside approved scale",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Explicit allowed type scale, literal resolved font size, component policy",
+      "predicate": "Known text style value outside declared allowed scale",
+      "exceptions": "Dynamic text scaling, display/brand exceptions, inherited unknown styles",
+      "recommendation": "Choose semantic text style from theme; preserve readability and text scaling",
+      "fixtures": {
+        "positive": "15 under allowed 12/14/16 scale",
+        "negative": "14",
+        "edgeOrUnknown": "no scale policy"
+      },
+      "commandTags": [
+        "design",
+        "accessibility"
+      ],
+      "sourceIds": [
+        "S21",
+        "S38",
+        "S39",
+        "S61"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q02-02",
+      "version": "0.1-proposed",
+      "areaId": "Q02",
+      "title": "Measured contrast below policy",
+      "evidenceModes": [
+        "V",
+        "T"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Actual composited foreground/background, text size/weight, policy and state",
+      "predicate": "Calculated contrast below applicable threshold for measured element",
+      "exceptions": "Gradients/images without sampled evidence, disabled controls or policy exceptions",
+      "recommendation": "Choose accessible foreground/background and retest states; use actual composition",
+      "fixtures": {
+        "positive": "3:1 normal text vs 4.5:1",
+        "negative": "5:1",
+        "edgeOrUnknown": "alpha background unknown"
+      },
+      "commandTags": [
+        "design",
+        "accessibility"
+      ],
+      "sourceIds": [
+        "S21",
+        "S38",
+        "S39",
+        "S61"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q03-01",
+      "version": "0.1-proposed",
+      "areaId": "Q03",
+      "title": "Hardcoded viewport layout risk",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Widget dimensions, viewport context, responsive constraint evidence",
+      "predicate": "Fixed width exceeds configured narrow viewport target with no known adaptive branch",
+      "exceptions": "Intentional horizontal scrolling or bounded parent; unknown composition",
+      "recommendation": "Use constraints/adaptive breakpoints as appropriate; test widths",
+      "fixtures": {
+        "positive": "Width 500 on 360dp target",
+        "negative": "responsive width",
+        "edgeOrUnknown": "unknown parent"
+      },
+      "commandTags": [
+        "design",
+        "flutter"
+      ],
+      "sourceIds": [
+        "S20",
+        "S21"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q03-02",
+      "version": "0.1-proposed",
+      "areaId": "Q03",
+      "title": "Responsive scenario failure",
+      "evidenceModes": [
+        "T",
+        "V"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Widget/device test artifact, viewport/text scale, scenario assertion",
+      "predicate": "Matching test reports explicit clipping/overflow/responsive failure",
+      "exceptions": "Stale artifact, scenario unsupported or unknown test expectation",
+      "recommendation": "Fix layout in observed viewport; rerun matrix across supported sizes",
+      "fixtures": {
+        "positive": "Landscape overflow assertion fails",
+        "negative": "passes",
+        "edgeOrUnknown": "no landscape test"
+      },
+      "commandTags": [
+        "design",
+        "flutter"
+      ],
+      "sourceIds": [
+        "S20",
+        "S21"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q04-01",
+      "version": "0.1-proposed",
+      "areaId": "Q04",
+      "title": "Unlabeled icon-only action candidate",
+      "evidenceModes": [
+        "S",
+        "T",
+        "V"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved interactive icon widget, tooltip/semantics facts, ancestor context",
+      "predicate": "Known icon-only action has no visible label/tooltip or known semantics label in bounded tree",
+      "exceptions": "Ancestor or custom semantics may supply label; semantics evidence needed for certainty",
+      "recommendation": "Add localized semantic label/tooltip; inspect actual accessibility tree",
+      "fixtures": {
+        "positive": "IconButton no tooltip/label",
+        "negative": "labeled action",
+        "edgeOrUnknown": "unknown custom wrapper"
+      },
+      "commandTags": [
+        "accessibility",
+        "design"
+      ],
+      "sourceIds": [
+        "S38",
+        "S39"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q04-02",
+      "version": "0.1-proposed",
+      "areaId": "Q04",
+      "title": "Semantics accessibility test failure",
+      "evidenceModes": [
+        "T",
+        "V"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Current accessibility test report, rule assertion, platform and scenario",
+      "predicate": "Recognized accessibility assertion fails for supported target",
+      "exceptions": "Nonrepresentative device or stale test; only evaluated nodes covered",
+      "recommendation": "Fix reported semantics/target/contrast issue; rerun relevant accessibility test",
+      "fixtures": {
+        "positive": "Tap target guideline test fails",
+        "negative": "pass",
+        "edgeOrUnknown": "absent test artifact"
+      },
+      "commandTags": [
+        "accessibility",
+        "design"
+      ],
+      "sourceIds": [
+        "S38",
+        "S39"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q05-01",
+      "version": "0.1-proposed",
+      "areaId": "Q05",
+      "title": "Duplicate route registration",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Supported router adapter, route scope, literal route key/path, conditional branches",
+      "predicate": "Same route key appears twice in same known map/registry and simultaneously active scope",
+      "exceptions": "Nested routers, mutually exclusive flavors, dynamic builder unknown",
+      "recommendation": "Resolve duplicate and test navigation/deep link mapping",
+      "fixtures": {
+        "positive": "Same '/login' twice same map",
+        "negative": "same path nested scopes",
+        "edgeOrUnknown": "dynamic key"
+      },
+      "commandTags": [
+        "flutter",
+        "code"
+      ],
+      "sourceIds": [
+        "S40",
+        "S41"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q05-02",
+      "version": "0.1-proposed",
+      "areaId": "Q05",
+      "title": "Deep-link target missing test evidence",
+      "evidenceModes": [
+        "C",
+        "T"
+      ],
+      "priority": "P2",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Declared link patterns, route registry, test inventory and imported results",
+      "predicate": "Declared supported link has no matching executed validation scenario in supplied evidence",
+      "exceptions": "No deep links declared; cannot infer absence of external test suite",
+      "recommendation": "Add representative cold/warm link tests and validate platform association",
+      "fixtures": {
+        "positive": "Declared app link no matching test",
+        "negative": "successful matching test",
+        "edgeOrUnknown": "no test inventory"
+      },
+      "commandTags": [
+        "native",
+        "testing",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S40",
+        "S41"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q06-01",
+      "version": "0.1-proposed",
+      "areaId": "Q06",
+      "title": "Cleartext URL transport candidate",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "high",
+      "requiredFacts": "Resolved HTTP client target URL, release reachability, environment",
+      "predicate": "Literal http URL passed to network client on potentially release-reachable path",
+      "exceptions": "Loopback dev endpoints, documented local network protocol, dynamic URL unknown",
+      "recommendation": "Use HTTPS for sensitive remote traffic; verify release network policy",
+      "fixtures": {
+        "positive": "http external API",
+        "negative": "https external API",
+        "edgeOrUnknown": "dynamic environment"
+      },
+      "commandTags": [
+        "network",
+        "security"
+      ],
+      "sourceIds": [
+        "S28",
+        "S33"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q06-02",
+      "version": "0.1-proposed",
+      "areaId": "Q06",
+      "title": "Missing network timeout policy",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Supported client adapter, timeout configuration and per-request overrides",
+      "predicate": "Known remote client has no configured finite timeout where explicit project policy requires it",
+      "exceptions": "Inherited defaults, streams/long polling, external wrapper; unknown adapter",
+      "recommendation": "Configure appropriate timeouts/cancellation and test slow networks",
+      "fixtures": {
+        "positive": "Client without finite timeout under policy",
+        "negative": "configured timeout",
+        "edgeOrUnknown": "unknown inherited setting"
+      },
+      "commandTags": [
+        "network",
+        "security"
+      ],
+      "sourceIds": [
+        "S28",
+        "S33"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q07-01",
+      "version": "0.1-proposed",
+      "areaId": "Q07",
+      "title": "Sensitive data written to unapproved storage",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "high",
+      "requiredFacts": "Resolved storage API, value provenance/classification, explicit security policy",
+      "predicate": "Known sensitive value flows to storage forbidden by policy within bounded flow",
+      "exceptions": "Encrypted wrapper or non-sensitive same name, unknown taint flow",
+      "recommendation": "Use approved secure storage or avoid persistence; test migration and deletion",
+      "fixtures": {
+        "positive": "Token into plain prefs",
+        "negative": "approved secure store",
+        "edgeOrUnknown": "unknown value origin"
+      },
+      "commandTags": [
+        "storage",
+        "security"
+      ],
+      "sourceIds": [
+        "S28",
+        "S42",
+        "S55"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q07-02",
+      "version": "0.1-proposed",
+      "areaId": "Q07",
+      "title": "Storage schema migration evidence gap",
+      "evidenceModes": [
+        "S",
+        "C",
+        "T"
+      ],
+      "priority": "P2",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Supported DB adapter, schema version change, migration registration, prior snapshot",
+      "predicate": "Schema version increased but no supported migration path from previous supported version found",
+      "exceptions": "Destructive migration intentionally approved, external migration mechanism",
+      "recommendation": "Implement tested migration or documented reset; preserve customer data",
+      "fixtures": {
+        "positive": "v2 schema no v1 migration",
+        "negative": "explicit migration",
+        "edgeOrUnknown": "missing prior schema"
+      },
+      "commandTags": [
+        "storage",
+        "security"
+      ],
+      "sourceIds": [
+        "S28",
+        "S42",
+        "S55"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q08-01",
+      "version": "0.1-proposed",
+      "areaId": "Q08",
+      "title": "Embedded secret pattern candidate",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "candidate",
+      "defaultSeverity": "high",
+      "requiredFacts": "Secret pattern/type, literal context, redacted fingerprint, scope",
+      "predicate": "High-specificity credential pattern in handwritten non-example source; no credential verification call",
+      "exceptions": "Test placeholders, public identifiers, fixtures and generated examples; never print value",
+      "recommendation": "Remove from source, rotate if real, use approved secret handling",
+      "fixtures": {
+        "positive": "Private-key header in lib",
+        "negative": "placeholder test token",
+        "edgeOrUnknown": "unreadable file"
+      },
+      "commandTags": [
+        "security",
+        "code"
+      ],
+      "sourceIds": [
+        "S28",
+        "S29",
+        "S33",
+        "S35"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q08-02",
+      "version": "0.1-proposed",
+      "areaId": "Q08",
+      "title": "Certificate validation disabled",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Resolved HTTP client callback, literal true return, release path",
+      "predicate": "Known badCertificateCallback unconditionally accepts certificates on established release path",
+      "exceptions": "Debug-only conditional or test fixture; dynamic callback remains candidate",
+      "recommendation": "Remove trust bypass; use valid certificates and test TLS failure",
+      "fixtures": {
+        "positive": "Release callback => true",
+        "negative": "no override",
+        "edgeOrUnknown": "unknown reachability"
+      },
+      "commandTags": [
+        "security",
+        "code"
+      ],
+      "sourceIds": [
+        "S28",
+        "S29",
+        "S33",
+        "S35"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q09-01",
+      "version": "0.1-proposed",
+      "areaId": "Q09",
+      "title": "Empty catch block swallows error candidate",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Parsed try/catch, body, exception and return contract",
+      "predicate": "Catch body empty or only no-op comment; no rethrow/explicit handling in same clause",
+      "exceptions": "Documented best-effort cleanup, expected exception intentionally ignored",
+      "recommendation": "Log safely, propagate or handle according to contract; test failure",
+      "fixtures": {
+        "positive": "catch (_) {}",
+        "negative": "rethrow",
+        "edgeOrUnknown": "parse incomplete"
+      },
+      "commandTags": [
+        "dart",
+        "code"
+      ],
+      "sourceIds": [
+        "S02",
+        "S22",
+        "S42"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q09-02",
+      "version": "0.1-proposed",
+      "areaId": "Q09",
+      "title": "Offline recovery policy evidence gap",
+      "evidenceModes": [
+        "S",
+        "T",
+        "H"
+      ],
+      "priority": "P2",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Explicit offline workflow requirements, test scenario manifest/results",
+      "predicate": "Required offline transition scenario has no current matching passing evidence",
+      "exceptions": "No offline requirement or unknown business spec; not a defect claim",
+      "recommendation": "Add offline/reconnect/duplicate submission tests as applicable",
+      "fixtures": {
+        "positive": "Policy requires queued recovery no evidence",
+        "negative": "tested recovery",
+        "edgeOrUnknown": "policy absent"
+      },
+      "commandTags": [
+        "network",
+        "testing"
+      ],
+      "sourceIds": [
+        "S02",
+        "S22",
+        "S42"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q10-01",
+      "version": "0.1-proposed",
+      "areaId": "Q10",
+      "title": "Missing localization key",
+      "evidenceModes": [
+        "C",
+        "S"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "ARB or supported resource adapter, base keys, locale set, required parity policy",
+      "predicate": "Required base key missing in a configured fully translated locale",
+      "exceptions": "Intentional fallback or optional locale, unsupported parser",
+      "recommendation": "Add translation and verify placeholders/plurals",
+      "fixtures": {
+        "positive": "en key absent in required ta",
+        "negative": "present",
+        "edgeOrUnknown": "locale not configured"
+      },
+      "commandTags": [
+        "design",
+        "flutter",
+        "code"
+      ],
+      "sourceIds": [
+        "S43",
+        "S38"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "Q10-02",
+      "version": "0.1-proposed",
+      "areaId": "Q10",
+      "title": "Hardcoded user-facing text candidate",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Resolved text widget/semantics API, string literal, localization policy",
+      "predicate": "User-facing literal in localized scope not using approved translation accessor",
+      "exceptions": "Technical codes, brand names, debug logs, intentional literal policy",
+      "recommendation": "Move to existing localization resource and test locale switching",
+      "fixtures": {
+        "positive": "Text('Submit') under l10n policy",
+        "negative": "translated getter",
+        "edgeOrUnknown": "no policy"
+      },
+      "commandTags": [
+        "design",
+        "flutter",
+        "code"
+      ],
+      "sourceIds": [
+        "S43",
+        "S38"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P01-01",
+      "version": "0.1-proposed",
+      "areaId": "P01",
+      "title": "Measured CPU hotspot",
+      "evidenceModes": [
+        "R"
+      ],
+      "priority": "P2",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Profile samples, symbol mapping, sample duration/scenario, mode",
+      "predicate": "Known symbol exceeds configured inclusive/exclusive sample share threshold",
+      "exceptions": "Too few samples, unmatched symbols, debug profile for production claim",
+      "recommendation": "Investigate dominant hot path and benchmark changes",
+      "fixtures": {
+        "positive": "40% exclusive samples vs 20% threshold",
+        "negative": "4%",
+        "edgeOrUnknown": "unknown symbols"
+      },
+      "commandTags": [
+        "performance",
+        "dart"
+      ],
+      "sourceIds": [
+        "S11",
+        "S12",
+        "S14",
+        "S44"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P01-02",
+      "version": "0.1-proposed",
+      "areaId": "P01",
+      "title": "Synchronous disk I/O on UI path",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Resolved dart:io sync calls, UI-reachable call graph",
+      "predicate": "Known sync file I/O reached from UI event/build on main isolate",
+      "exceptions": "Worker isolate or startup before UI; unknown dispatch",
+      "recommendation": "Consider async API or worker where appropriate; profile latency",
+      "fixtures": {
+        "positive": "readAsBytesSync in tap callback",
+        "negative": "worker",
+        "edgeOrUnknown": "unknown call graph"
+      },
+      "commandTags": [
+        "performance",
+        "dart"
+      ],
+      "sourceIds": [
+        "S11",
+        "S12",
+        "S14",
+        "S44"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P02-01",
+      "version": "0.1-proposed",
+      "areaId": "P02",
+      "title": "Owned timer not canceled",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Timer allocation, repeating flag, ownership, cancel/escape facts",
+      "predicate": "Scoped owner has active periodic timer with no proven cancel path",
+      "exceptions": "One-shot completed timer, external scheduler, process-lifetime timer",
+      "recommendation": "Cancel at lifecycle end; test owner recreation",
+      "fixtures": {
+        "positive": "Timer.periodic in State without cancel",
+        "negative": "canceled",
+        "edgeOrUnknown": "escaped timer"
+      },
+      "commandTags": [
+        "memory",
+        "performance"
+      ],
+      "sourceIds": [
+        "S15",
+        "S16",
+        "S17"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P02-02",
+      "version": "0.1-proposed",
+      "areaId": "P02",
+      "title": "Retained heap growth trend",
+      "evidenceModes": [
+        "R"
+      ],
+      "priority": "P2",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Comparable repeated post-cleanup heap snapshots, workload, GC context",
+      "predicate": "Retained heap trend exceeds configured slope/absolute threshold across repetitions",
+      "exceptions": "Warmup/caching, different workload, no GC observation; not proof of leak",
+      "recommendation": "Inspect retaining paths and compare controlled repeat; distinguish native memory",
+      "fixtures": {
+        "positive": "Growing retained heap across same scenario",
+        "negative": "stable plateau",
+        "edgeOrUnknown": "unmatched workload"
+      },
+      "commandTags": [
+        "memory",
+        "performance"
+      ],
+      "sourceIds": [
+        "S15",
+        "S16",
+        "S17"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P03-01",
+      "version": "0.1-proposed",
+      "areaId": "P03",
+      "title": "Eager list materialization candidate",
+      "evidenceModes": [
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Resolved ListView children construction, input bound, laziness facts",
+      "predicate": "ListView children built eagerly from input-dependent collection without known bound",
+      "exceptions": "Small fixed children, custom virtualization or deliberate design",
+      "recommendation": "Consider builder/slivers for large lists; preserve state and measure",
+      "fixtures": {
+        "positive": "Large dynamic list via map.toList",
+        "negative": "builder",
+        "edgeOrUnknown": "unknown size"
+      },
+      "commandTags": [
+        "performance",
+        "flutter"
+      ],
+      "sourceIds": [
+        "S09",
+        "S11",
+        "S14"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P03-02",
+      "version": "0.1-proposed",
+      "areaId": "P03",
+      "title": "Measured UI frame budget breach",
+      "evidenceModes": [
+        "R"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "UI frame duration, device refresh/budget, profile scenario",
+      "predicate": "UI thread frame duration exceeds configured budget; report fraction and sample count",
+      "exceptions": "Debug artifacts, missing display refresh or unsupported trace format",
+      "recommendation": "Investigate slow frames and rebuild/layout work; compare matched traces",
+      "fixtures": {
+        "positive": "20ms UI frame at 60Hz",
+        "negative": "5ms",
+        "edgeOrUnknown": "missing mode"
+      },
+      "commandTags": [
+        "performance",
+        "flutter"
+      ],
+      "sourceIds": [
+        "S09",
+        "S11",
+        "S14"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P04-01",
+      "version": "0.1-proposed",
+      "areaId": "P04",
+      "title": "Background periodic work review",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Known scheduled/background task adapter, period, target policy",
+      "predicate": "Recurring task period violates explicit configured minimum or lacks defined stop condition",
+      "exceptions": "Foreground live tracking or OS-controlled scheduler policy; unknown interval",
+      "recommendation": "Review duty cycle, cancellation and platform constraints; measure power",
+      "fixtures": {
+        "positive": "5s recurring task vs policy min 60s",
+        "negative": "allowed interval",
+        "edgeOrUnknown": "dynamic period"
+      },
+      "commandTags": [
+        "performance",
+        "native"
+      ],
+      "sourceIds": [
+        "S12",
+        "S32",
+        "S35"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P04-02",
+      "version": "0.1-proposed",
+      "areaId": "P04",
+      "title": "Measured energy budget exceedance",
+      "evidenceModes": [
+        "R"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Device power/energy artifact, units, duration, workload, explicit budget",
+      "predicate": "Comparable measured energy metric exceeds approved scenario threshold",
+      "exceptions": "Missing baseline, incomparable hardware or instrumentation limitations",
+      "recommendation": "Investigate wakeups/network/background activity and rerun workload",
+      "fixtures": {
+        "positive": "10mWh vs 8mWh budget",
+        "negative": "6mWh",
+        "edgeOrUnknown": "unknown units"
+      },
+      "commandTags": [
+        "performance",
+        "native"
+      ],
+      "sourceIds": [
+        "S12",
+        "S32",
+        "S35"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P05-01",
+      "version": "0.1-proposed",
+      "areaId": "P05",
+      "title": "Declared asset path missing",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Parsed pubspec assets/fonts, normalized project paths, file inventory",
+      "predicate": "Literal declared file/directory absent in current project snapshot",
+      "exceptions": "Generated asset declared with not-yet-run prerequisite; unsupported package syntax",
+      "recommendation": "Correct declaration or restore asset; verify build and resolution variants",
+      "fixtures": {
+        "positive": "assets/logo.png missing",
+        "negative": "exists",
+        "edgeOrUnknown": "generated prebuild asset unknown"
+      },
+      "commandTags": [
+        "assets",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S45",
+        "S46"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P05-02",
+      "version": "0.1-proposed",
+      "areaId": "P05",
+      "title": "Build artifact size exceeds budget",
+      "evidenceModes": [
+        "T",
+        "C"
+      ],
+      "priority": "P2",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Current build size artifact, target/ABI, mode, units, configured budget",
+      "predicate": "Measured comparable artifact size exceeds explicit limit",
+      "exceptions": "Compressed vs installed size mismatch, flavor differences, stale artifact",
+      "recommendation": "Inspect size attribution and optimize highest contributors; rebuild same variant",
+      "fixtures": {
+        "positive": "APK 65MB vs 50MB budget",
+        "negative": "40MB",
+        "edgeOrUnknown": "unrelated ABI"
+      },
+      "commandTags": [
+        "size",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S45",
+        "S46"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P06-01",
+      "version": "0.1-proposed",
+      "areaId": "P06",
+      "title": "Coverage threshold miss",
+      "evidenceModes": [
+        "T",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Matching LCOV line coverage, source scope, configured threshold",
+      "predicate": "Covered executable lines / instrumented executable lines below policy minimum",
+      "exceptions": "Zero instrumented lines, stale coverage, exclusions; no claim of branch coverage",
+      "recommendation": "Add meaningful tests for untested behavior; rerun coverage",
+      "fixtures": {
+        "positive": "65/100 vs 80% budget",
+        "negative": "90/100",
+        "edgeOrUnknown": "stale report"
+      },
+      "commandTags": [
+        "testing",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S47"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P06-02",
+      "version": "0.1-proposed",
+      "areaId": "P06",
+      "title": "Required test suite failure",
+      "evidenceModes": [
+        "T",
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "confirmed",
+      "defaultSeverity": "high",
+      "requiredFacts": "Machine-readable test results, snapshot and required suite policy",
+      "predicate": "Required executed test case reports failed status in matching artifact",
+      "exceptions": "Skipped/not executed is not assessed; flaky quarantine explicit",
+      "recommendation": "Fix regression or test under approved policy; rerun affected suite",
+      "fixtures": {
+        "positive": "Failed required login test",
+        "negative": "pass",
+        "edgeOrUnknown": "skipped suite"
+      },
+      "commandTags": [
+        "testing",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S47"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P06-03",
+      "version": "0.1-proposed",
+      "areaId": "P06",
+      "title": "Current coverage artifact unavailable",
+      "evidenceModes": [
+        "C",
+        "T"
+      ],
+      "priority": "P0",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Expected coverage artifact path, fingerprint, parser state",
+      "predicate": "No valid current coverage artifact supplied for selected test scope",
+      "exceptions": "No test target applicable; absence is a coverage gap, not zero coverage",
+      "recommendation": "Collect authorized test coverage and import with snapshot metadata",
+      "fixtures": {
+        "positive": "Missing/stale LCOV",
+        "negative": "matching valid LCOV",
+        "edgeOrUnknown": "scope undetermined"
+      },
+      "commandTags": [
+        "testing",
+        "release-check"
+      ],
+      "sourceIds": [
+        "S47"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P07-01",
+      "version": "0.1-proposed",
+      "areaId": "P07",
+      "title": "Release signing evidence absent",
+      "evidenceModes": [
+        "C",
+        "T"
+      ],
+      "priority": "P2",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Target/flavor, release artifact signature validation, release policy",
+      "predicate": "Required release signing evidence not supplied or not current",
+      "exceptions": "Unsigned internal variant explicitly permitted",
+      "recommendation": "Validate signing in controlled release pipeline; never expose signing credentials",
+      "fixtures": {
+        "positive": "Production APK no signature evidence",
+        "negative": "verified signature",
+        "edgeOrUnknown": "no release target"
+      },
+      "commandTags": [
+        "release-check",
+        "native",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S13",
+        "S32",
+        "S35",
+        "S48"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P07-02",
+      "version": "0.1-proposed",
+      "areaId": "P07",
+      "title": "Flavor environment endpoint mismatch",
+      "evidenceModes": [
+        "C",
+        "S"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "high",
+      "requiredFacts": "Explicit environment policy, variant config, resolved endpoint source",
+      "predicate": "Release flavor maps to endpoint forbidden by explicit environment policy",
+      "exceptions": "Dynamic remote configuration or approved shared endpoint",
+      "recommendation": "Correct environment mapping; verify actual release artifact and request destination",
+      "fixtures": {
+        "positive": "Prod flavor points to test host",
+        "negative": "approved prod host",
+        "edgeOrUnknown": "unresolved variable"
+      },
+      "commandTags": [
+        "release-check",
+        "native",
+        "compatibility"
+      ],
+      "sourceIds": [
+        "S13",
+        "S32",
+        "S35",
+        "S48"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P08-01",
+      "version": "0.1-proposed",
+      "areaId": "P08",
+      "title": "CI policy command absent",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "candidate",
+      "defaultSeverity": "low",
+      "requiredFacts": "Supported YAML/Jenkins adapter, declared required check, job definitions",
+      "predicate": "Required validation command not present in known relevant pipeline steps",
+      "exceptions": "Shared pipeline library/external CI may provide check; unsupported scripts",
+      "recommendation": "Add required test/audit gate or document external enforcement",
+      "fixtures": {
+        "positive": "Policy requires flutter test but job lacks it",
+        "negative": "present",
+        "edgeOrUnknown": "shared library unresolved"
+      },
+      "commandTags": [
+        "release-check",
+        "code"
+      ],
+      "sourceIds": [
+        "S03",
+        "S47",
+        "S48",
+        "S53"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P08-02",
+      "version": "0.1-proposed",
+      "areaId": "P08",
+      "title": "Sensitive report tracking candidate",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "candidate",
+      "defaultSeverity": "medium",
+      "requiredFacts": "Git tracked-path inventory or authorized baseline, Refino output patterns",
+      "predicate": "Local Refino report/cache file appears in tracked list contrary to policy",
+      "exceptions": "Sanitized explicitly allowed report artifact",
+      "recommendation": "Review remove-from-index and ignore policy; never delete history automatically",
+      "fixtures": {
+        "positive": "Refino/cache tracked",
+        "negative": "ignored output",
+        "edgeOrUnknown": "no Git metadata"
+      },
+      "commandTags": [
+        "release-check",
+        "code"
+      ],
+      "sourceIds": [
+        "S03",
+        "S47",
+        "S48",
+        "S53"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P09-01",
+      "version": "0.1-proposed",
+      "areaId": "P09",
+      "title": "Production crash reporting evidence gap",
+      "evidenceModes": [
+        "C",
+        "S",
+        "T"
+      ],
+      "priority": "P2",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Explicit monitoring requirement, integration inventory, validation artifact",
+      "predicate": "Required crash reporting workflow has no matching verified test/config evidence",
+      "exceptions": "No monitoring requirement, external SDK unknown; no claim absence",
+      "recommendation": "Verify initialization, privacy and test crash in approved environment",
+      "fixtures": {
+        "positive": "Monitoring required but unverified",
+        "negative": "matching test",
+        "edgeOrUnknown": "no policy"
+      },
+      "commandTags": [
+        "release-check",
+        "testing"
+      ],
+      "sourceIds": [
+        "S28",
+        "S47",
+        "S48"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P09-02",
+      "version": "0.1-proposed",
+      "areaId": "P09",
+      "title": "Required release evidence missing",
+      "evidenceModes": [
+        "C",
+        "T"
+      ],
+      "priority": "P1",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Release checklist policy, artifact manifest, gate evidence",
+      "predicate": "One or more required release validation artifacts missing/stale",
+      "exceptions": "Nonrelease audit displays gap only; explicitly waived item",
+      "recommendation": "Collect required build/test/security evidence; block only configured gate",
+      "fixtures": {
+        "positive": "Required signed release result missing",
+        "negative": "complete",
+        "edgeOrUnknown": "no release policy"
+      },
+      "commandTags": [
+        "release-check",
+        "testing"
+      ],
+      "sourceIds": [
+        "S28",
+        "S47",
+        "S48"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P10-01",
+      "version": "0.1-proposed",
+      "areaId": "P10",
+      "title": "Repeated unresolved confirmed findings",
+      "evidenceModes": [
+        "C"
+      ],
+      "priority": "P1",
+      "classification": "observation",
+      "defaultSeverity": "info",
+      "requiredFacts": "Compatible historic reports, stable fingerprint, rule/policy version",
+      "predicate": "Same confirmed fingerprint persists across configured number of comparable audits",
+      "exceptions": "Rule version migration, renamed semantic anchor unknown, scope differences",
+      "recommendation": "Prioritize persistent finding and assign owner; avoid fabricated effort",
+      "fixtures": {
+        "positive": "Same finding in 3 comparable runs",
+        "negative": "fixed",
+        "edgeOrUnknown": "incompatible baseline"
+      },
+      "commandTags": [
+        "code",
+        "architecture"
+      ],
+      "sourceIds": [
+        "S01",
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    },
+    {
+      "id": "P10-02",
+      "version": "0.1-proposed",
+      "areaId": "P10",
+      "title": "Long method budget violation",
+      "evidenceModes": [
+        "S",
+        "C"
+      ],
+      "priority": "P0",
+      "classification": "confirmed",
+      "defaultSeverity": "low",
+      "requiredFacts": "Parsed method range, logical LOC counting definition, explicit threshold",
+      "predicate": "Handwritten method exceeds configured logical LOC budget",
+      "exceptions": "Generated code, test exceptions, policy disabled; metric not defect",
+      "recommendation": "Review cohesive extraction and add tests; do not split arbitrarily",
+      "fixtures": {
+        "positive": "90 logical LOC vs 50",
+        "negative": "20",
+        "edgeOrUnknown": "incomplete parse"
+      },
+      "commandTags": [
+        "code",
+        "architecture"
+      ],
+      "sourceIds": [
+        "S01",
+        "S22",
+        "S23"
+      ],
+      "status": "specified_not_implemented"
+    }
+  ]
+}
