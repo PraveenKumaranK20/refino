@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0-alpha.7.1",
-  "status": "bounded_source_unverified",
+  "version": "0.1.0-alpha.8.0",
+  "status": "sdk_verified_bounded_dart_3_13",
   "rules": [
     {
       "id": "A01-01",
@@ -190,6 +190,136 @@
       "status": "partial",
       "mode": "Opt-in resolved sensitive source/sink keys, bounded assignments and helper summaries.",
       "verified": false
+    },
+    {
+      "id": "A01-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Multi-signal architecture classification combining resolved roles, graph, and paths."
+    },
+    {
+      "id": "A02-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved concrete constructor parameter dependency cycle detection (SCC)."
+    },
+    {
+      "id": "A02-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved static/top-level mutable writes across distinct feature folders."
+    },
+    {
+      "id": "A03-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Identifier-normalized semantic clone detection (mutually exclusive with A09-01/A09-02)."
+    },
+    {
+      "id": "A06-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved single-feature exclusive reference analysis for shared/common/core files."
+    },
+    {
+      "id": "A07-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Complete AST/CFG cyclomatic complexity including switch/pattern cases and null-coalescing."
+    },
+    {
+      "id": "A07-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved efferent symbol coupling count against configured threshold."
+    },
+    {
+      "id": "A09-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Exact body clone detection on resolved production units."
+    },
+    {
+      "id": "A09-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Literal-parameterized semantic clone detection (mutually exclusive with A03-02)."
+    },
+    {
+      "id": "D08-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved Map field writes without remove/clear/eviction in declaring class."
+    },
+    {
+      "id": "E01-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved external package reference check catching undeclared direct dependencies including re-exports."
+    },
+    {
+      "id": "E02-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved dev-only package usage confined to development scopes while declared in dependencies."
+    },
+    {
+      "id": "F02-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved GlobalKey subtype variable reused across sibling children."
+    },
+    {
+      "id": "F02-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved ValueKey(index) inside resolved State mutating a resolved List field."
+    },
+    {
+      "id": "F05-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved Flutter Expanded/Flexible directly under resolved non-Flex widget."
+    },
+    {
+      "id": "P03-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved Flutter ListView eager Iterable.toList() / collection-for materialization."
+    },
+    {
+      "id": "P04-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved dart:async Timer.periodic Duration interval check below minimum budget."
+    },
+    {
+      "id": "Q01-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved dart:ui Color constructor bypass under explicit design_token_policy."
+    },
+    {
+      "id": "Q01-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved widget class style divergence for configured component_style_roles."
+    },
+    {
+      "id": "Q02-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved Flutter TextStyle fontSize check against configured typography scale."
+    },
+    {
+      "id": "Q03-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved Flutter Container/SizedBox/ConstrainedBox width vs narrow viewport budget."
+    },
+    {
+      "id": "Q04-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved Flutter IconButton lacking tooltip and enclosing Semantics/Tooltip ancestor."
+    },
+    {
+      "id": "Q06-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved package:dio BaseOptions and dart:io HttpClient timeout checks."
+    },
+    {
+      "id": "Q08-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved dart:io HttpClient.badCertificateCallback unconditional true assignment."
+    },
+    {
+      "id": "Q09-01",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved empty catch clause with exception type context and comment exclusion."
+    },
+    {
+      "id": "Q10-02",
+      "mode": "semantic_enriched_bounded",
+      "summary": "Resolved Flutter Text hardcoded alphabetic string literal inside localized_paths."
     }
   ]
 }

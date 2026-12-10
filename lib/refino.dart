@@ -17,3 +17,19 @@ export 'src/semantic/semantic_engine.dart'
         SemanticReference,
         SemanticCall,
         SemanticIssue;
+
+export 'src/capture/runtime_capture.dart'
+    show
+        CaptureOptions,
+        CaptureEvent,
+        CaptureSummary,
+        runAuthorizedCapture,
+        redactVmUri;
+export 'src/storage/cache_and_lock.dart'
+    show
+        ScopeLock,
+        CachedAudit,
+        computeCacheKey,
+        readOutcomeCache,
+        writeOutcomeCache,
+        changedFilesClosure;

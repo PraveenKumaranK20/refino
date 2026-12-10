@@ -39,19 +39,13 @@ Future<DiagnosticScan> embeddedDiagnostics(Snapshot s) async {
       false,
       false,
     );
-  if (s.manifest['resolution'] == 'workspace' ||
-      s.manifest.containsKey('workspace'))
-    return const DiagnosticScan(
-      [],
-      'Workspace semantic analysis deferred.',
-      false,
-      false,
-    );
   final facts = <DiagnosticFact>[];
   AnalysisContextCollection? collection;
   var skipped = 0;
   try {
-    collection = AnalysisContextCollection(includedPaths: [s.root]);
+    collection = AnalysisContextCollection(
+      includedPaths: [s.workspaceRoot ?? s.root],
+    );
     final allowed = s.units
         .where((u) => u.handwritten)
         .map((u) => p.normalize(p.join(s.root, u.path)))

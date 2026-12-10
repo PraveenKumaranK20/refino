@@ -76,3 +76,12 @@ design_token_policy: false
 #   semantic_taint_sinks: ['package:my_app/storage.dart#Storage.write']
 #   semantic_persistence_calls: ['package:my_app/storage.dart#Storage.write']
 #   semantic_business_calls: ['package:my_app/domain.dart#calculate']
+
+# Optional formal suppressions (suppressed findings remain visible in reports
+# and never receive pass credit in boundedConformance).
+# suppressions:
+#   - rule: Q08-02
+#     path: lib/dev/local_proxy.dart
+#     owner: security-lead
+#     reason: Local development TLS proxy only; excluded from release builds.
+#     expires: '2027-06-30T00:00:00Z'

@@ -433,6 +433,7 @@ void _extendSemantics(_Index index) {
     if (source != null && source.handwritten)
       entry.value.accept(_ExtendedVisitor(index, source));
   }
+  _runSemanticGapChecks(index);
   for (final entry in index.classRoles.entries) {
     if (entry.value.length < 2 || !index.resolved.contains(entry.key)) continue;
     final u =
@@ -629,9 +630,10 @@ void _extendSemantics(_Index index) {
       for (final e in index.classRoles.entries)
         if (index.resolved.contains(e.key)) e.key: e.value.toList()..sort(),
     },
+    'architectureSignals': index.architectureSignals,
     'semanticPolicyConfigured':
         policyCalls.values.any((x) => x.isNotEmpty) ||
         _policyStrings(index.snapshot, 'semantic_taint_sources').isNotEmpty,
-    'extendedLimitations': 'Bounded structured path traces, not a compiler CFG; loops zero/one iteration, exception edges approximate, switch members approximate, patterns unsupported; local hierarchy candidates only; bounded single-expression forwarding, sink and cleanup summaries only; no general points-to, dynamic dispatch closure, taint sanitization proof or dead-code deletion.',
+    'extendedLimitations': 'Bounded structured CFG/path traces with fixed-point loops (3 rounds), switch expressions, and try/catch propagation; local hierarchy candidates only; bounded single-expression forwarding, sink and cleanup summaries; no general points-to, dynamic dispatch closure, taint sanitization proof or dead-code deletion.',
   };
 }

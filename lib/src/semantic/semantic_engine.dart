@@ -1,5 +1,6 @@
 // Embedded Analyzer (^14.0.0) semantic adapter using the modern Element API.
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/analysis_context.dart';
@@ -8,36 +9,65 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:yaml/yaml.dart';
 
+import '../diagnostics.dart';
 import '../discovery.dart';
 
 part 'extended_flow.dart';
 part 'extended_semantics.dart';
+part 'semantic_gaps.dart';
 
 const semanticIds = {
   'D05-01',
   'D06-01',
   'D06-02',
+  'D08-02',
+  'F02-01',
+  'F02-02',
   'F03-01',
   'F03-02',
   'F03-03',
   'F04-02',
+  'F05-01',
   'F06-01',
   'F08-01',
   'F09-02',
   'P01-02',
+  'P03-01',
+  'P04-01',
   'A01-01',
+  'A01-02',
+  'A02-01',
+  'A02-02',
+  'A03-02',
   'A04-02',
+  'A06-02',
+  'A07-01',
+  'A07-02',
   'A08-02',
+  'A09-01',
+  'A09-02',
   'A03-01',
   'A10-02',
   'A10-01',
   'A06-01',
+  'Q01-01',
+  'Q01-02',
+  'Q02-01',
+  'Q03-01',
+  'Q04-01',
+  'Q06-02',
   'Q07-01',
+  'Q08-02',
+  'Q09-01',
+  'Q10-02',
   'P02-01',
+  'E01-01',
   'E02-01',
+  'E02-02',
   'D02-01',
   'D02-02',
   'D04-01',
@@ -49,13 +79,31 @@ const semanticIds = {
 // other existing rules, including analyzer diagnostics, unchanged.
 const semanticReplacementIds = {
   'D06-01',
+  'D08-02',
+  'F02-01',
+  'F02-02',
   'F03-01',
   'F03-02',
   'F03-03',
   'F04-02',
+  'F05-01',
   'F06-01',
   'F08-01',
   'P01-02',
+  'P03-01',
+  'P04-01',
+  'A03-02',
+  'A07-01',
+  'A09-01',
+  'A09-02',
+  'Q01-01',
+  'Q01-02',
+  'Q02-01',
+  'Q03-01',
+  'Q04-01',
+  'Q08-02',
+  'Q09-01',
+  'Q10-02',
 };
 const _maxUnits = 2500, _maxFacts = 100000, _maxWalk = 5000;
 
@@ -136,6 +184,7 @@ class SemanticScan {
   final int unresolvedReferences, resolvedExpressions, widgetClasses;
   final bool truncated;
   final Map<String, dynamic> extended;
+  final DiagnosticScan? embeddedDiagnostics;
   const SemanticScan({
     required this.status,
     required this.detail,
@@ -152,6 +201,7 @@ class SemanticScan {
     this.widgetClasses = 0,
     this.truncated = false,
     this.extended = const {},
+    this.embeddedDiagnostics,
   });
   bool replaces(String id, String path) =>
       semanticReplacementIds.contains(id) &&
@@ -333,6 +383,10 @@ class _Index {
   final List<Map<String, dynamic>> flowGraphs = [];
   final Map<String, Set<String>> stateWrites = {};
   final Map<String, Set<String>> classRoles = {};
+  final Map<String, Set<String>> sharedMutableWrites = {};
+  final Map<String, ({SourceUnit source, String pkg, bool inDev})>
+  missingDirectPkgRefs = {};
+  Map<String, dynamic> architectureSignals = const {};
   late final Map<String, dynamic> semanticLockedPackages = () {
     try {
       final raw = snapshot.files['pubspec.lock'];
@@ -904,20 +958,21 @@ Future<SemanticScan> scanSemantics(Snapshot s, {bool enabled = true}) async {
       status: 'not_assessed',
       detail: 'Local package configuration missing; syntax checks retained.',
     );
-  if (s.manifest.containsKey('workspace') ||
-      s.manifest['resolution'] == 'workspace')
-    return const SemanticScan(
-      status: 'not_assessed',
-      detail: 'Workspace semantic resolution not supported in this adapter.',
-    );
   final index = _Index(s);
+  final diagFacts = <DiagnosticFact>[];
+  var diagSkipped = 0;
   AnalysisContextCollection? collection;
   var failed = 0, excluded = 0;
   final units = s.units.where((u) => u.parseOk).toList()
     ..sort((a, b) => a.path.compareTo(b.path));
+  final unparsedHandwritten = s.units
+      .where((u) => !u.parseOk && u.handwritten)
+      .toList();
   final clock = Stopwatch()..start();
   try {
-    collection = AnalysisContextCollection(includedPaths: [s.root]);
+    collection = AnalysisContextCollection(
+      includedPaths: [s.workspaceRoot ?? s.root],
+    );
     final contexts = <String, AnalysisContext>{};
     // Build a context ownership map; only analyzer-included inventoried files.
     for (final c in collection.contexts) {
@@ -926,6 +981,24 @@ Future<SemanticScan> scanSemantics(Snapshot s, {bool enabled = true}) async {
         if (index.allowed.containsKey(key)) contexts[key] = c;
       }
     }
+    void recordDiags(String rel, ResolvedUnitResult result) {
+      for (final e in result.diagnostics) {
+        final loc = result.lineInfo.getLocation(e.offset);
+        final code = e.diagnosticCode.lowerCaseName;
+        if (!RegExp(r'^[a-z0-9_]+$').hasMatch(code)) continue;
+        diagFacts.add(
+          DiagnosticFact(
+            rel,
+            code,
+            e.severity.name.toLowerCase(),
+            loc.lineNumber,
+            loc.columnNumber,
+            false,
+          ),
+        );
+      }
+    }
+
     for (final u in units) {
       if (index.resolved.length + failed + excluded >= _maxUnits ||
           index.truncated ||
@@ -943,8 +1016,13 @@ Future<SemanticScan> scanSemantics(Snapshot s, {bool enabled = true}) async {
         final result = await context.currentSession
             .getResolvedUnit(path)
             .timeout(const Duration(seconds: 45));
-        if (result is! ResolvedUnitResult ||
-            result.content != u.text ||
+        if (result is! ResolvedUnitResult) {
+          failed++;
+          diagSkipped++;
+          continue;
+        }
+        if (u.handwritten) recordDiags(u.path, result);
+        if (result.content != u.text ||
             result.diagnostics.any((e) => e.severity.name == 'error')) {
           failed++;
           continue;
@@ -956,10 +1034,43 @@ Future<SemanticScan> scanSemantics(Snapshot s, {bool enabled = true}) async {
         }
       } on TimeoutException {
         failed++;
+        diagSkipped++;
         index.truncated = true;
         break;
       } catch (_) {
         failed++;
+        diagSkipped++;
+      }
+    }
+    for (final u in unparsedHandwritten) {
+      final path = p.normalize(p.join(s.root, u.path));
+      final context = contexts[path];
+      if (context == null) continue;
+      try {
+        final result = await context.currentSession
+            .getErrors(path)
+            .timeout(const Duration(seconds: 15));
+        if (result is ErrorsResult) {
+          for (final e in result.diagnostics) {
+            final loc = result.lineInfo.getLocation(e.offset);
+            final code = e.diagnosticCode.lowerCaseName;
+            if (!RegExp(r'^[a-z0-9_]+$').hasMatch(code)) continue;
+            diagFacts.add(
+              DiagnosticFact(
+                u.path,
+                code,
+                e.severity.name.toLowerCase(),
+                loc.lineNumber,
+                loc.columnNumber,
+                false,
+              ),
+            );
+          }
+        } else {
+          diagSkipped++;
+        }
+      } catch (_) {
+        diagSkipped++;
       }
     }
     final beforeExtended = index.issues.length;
@@ -1017,9 +1128,15 @@ Future<SemanticScan> scanSemantics(Snapshot s, {bool enabled = true}) async {
   }
   // Do not consume findings from units whose visit failed or was truncated.
   final issues = index.issues
-      .where((x) => index.resolved.contains(x.path))
+      .where((x) => x.path == 'pubspec.yaml' || index.resolved.contains(x.path))
       .toList();
   final status = index.resolved.isEmpty ? 'not_assessed' : 'partial';
+  final unifiedDiag = DiagnosticScan(
+    diagFacts,
+    'Unified single-pass embedded analyzer diagnostics; host SDK severity/options and lint/plugin equivalence not established. Failed units: $diagSkipped.',
+    false,
+    false,
+  );
   return SemanticScan(
     status: status,
     detail:
@@ -1049,5 +1166,6 @@ Future<SemanticScan> scanSemantics(Snapshot s, {bool enabled = true}) async {
     widgetClasses: index.widgets,
     truncated: index.truncated,
     extended: index.extendedFacts,
+    embeddedDiagnostics: unifiedDiag,
   );
 }

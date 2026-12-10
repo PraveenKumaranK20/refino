@@ -1,6 +1,6 @@
 name: refino
 description: Local-first Dart and Flutter engineering audit and reporting tool.
-version: 0.1.0-alpha.7.2
+version: 0.1.0-beta.1
 publish_to: none
 environment:
   sdk: ^3.13.0

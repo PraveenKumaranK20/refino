@@ -5,7 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'catalog.dart';
 import 'recommendations/recommendation_model.dart';
 
-const version = '0.1.0-alpha.7.2';
+const version = '0.1.0-beta.1';
 const schemaVersion = 2;
 
 class Finding {
@@ -42,14 +42,35 @@ class Finding {
   };
 }
 
+class SuppressedFinding {
+  final Finding finding;
+  final String reason, owner;
+  final String? expiresUtc;
+  const SuppressedFinding(
+    this.finding, {
+    required this.reason,
+    required this.owner,
+    this.expiresUtc,
+  });
+  Map<String, dynamic> toJson() => {
+    ...finding.toJson(),
+    'suppressed': true,
+    'suppressionReason': reason,
+    'suppressionOwner': owner,
+    if (expiresUtc != null) 'suppressionExpiresUtc': expiresUtc,
+  };
+}
+
 class RuleOutcome {
   final String id, status, detail;
   final List<Finding> findings;
+  final List<SuppressedFinding> suppressed;
   const RuleOutcome(
     this.id,
     this.status,
     this.detail, [
     this.findings = const [],
+    this.suppressed = const [],
   ]);
   Map<String, dynamic> toJson() => {
     'ruleId': id,
@@ -57,6 +78,7 @@ class RuleOutcome {
     'status': status,
     'detail': detail,
     'findingCount': findings.length,
+    if (suppressed.isNotEmpty) 'suppressedCount': suppressed.length,
   };
 }
 
@@ -83,6 +105,8 @@ class AuditReport {
     this.reportFacts = const {},
   });
   List<Finding> get findings => outcomes.expand((o) => o.findings).toList();
+  List<SuppressedFinding> get suppressedFindings =>
+      outcomes.expand((o) => o.suppressed).toList();
   Map<String, dynamic> toJson() => {
     'schemaVersion': schemaVersion,
     'refinoVersion': version,
@@ -102,6 +126,8 @@ class AuditReport {
           .where((o) => o.status == 'not_applicable')
           .length,
       'error': outcomes.where((o) => o.status == 'error').length,
+      if (suppressedFindings.isNotEmpty)
+        'suppressedFindings': suppressedFindings.length,
     },
     'healthScore': null,
     'healthScoreReason':
@@ -111,6 +137,8 @@ class AuditReport {
     'reportFacts': reportFacts,
     'outcomes': outcomes.map((o) => o.toJson()).toList(),
     'findings': findings.map((f) => f.toJson()).toList(),
+    if (suppressedFindings.isNotEmpty)
+      'suppressedFindings': suppressedFindings.map((s) => s.toJson()).toList(),
     if (recommendations != null)
       'recommendationPlan': recommendations!.toJson(),
   };

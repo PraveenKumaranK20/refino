@@ -44,6 +44,9 @@ String renderPlan(AuditReport r, {ReportView? view}) {
   );
   out.writeln('\n## Audit summary\n');
   out.writeln('- Emitted findings: ${r.findings.length}');
+  if (r.suppressedFindings.isNotEmpty) {
+    out.writeln('- Suppressed findings: ${r.suppressedFindings.length}');
+  }
   final semantic = objectOf(r.reportFacts['semanticAnalysis']);
   if (semantic.isNotEmpty) {
     out.writeln('- Semantic analysis: ${md(semantic['detail'].toString())}');
@@ -154,11 +157,21 @@ String renderPlan(AuditReport r, {ReportView? view}) {
       );
     }
   }
+  if (r.suppressedFindings.isNotEmpty) {
+    out.writeln('\n## Suppressed findings\n');
+    for (final sf in r.suppressedFindings) {
+      out.writeln(
+        '- ${sf.finding.rule} (${md(sf.finding.path)}): owner=${md(sf.owner)}; reason=${md(sf.reason)}${sf.expiresUtc == null ? '' : '; expires=${md(sf.expiresUtc!)}'}',
+      );
+    }
+  }
   out.writeln('\n## Coverage gaps\n');
   for (final o in r.outcomes.where((o) => o.status != 'evaluated'))
     out.writeln('- ${o.id}: ${o.status} — ${md(o.detail)}');
   return out.toString();
 }
+
+const _maxPdfDetailedItems = 400;
 
 Future<List<int>> renderPdf(AuditReport r, {ReportView? view}) async {
   final v = view ?? ReportView(r);
@@ -244,6 +257,9 @@ Future<List<int>> renderPdf(AuditReport r, {ReportView? view}) async {
     body('No AI. No calibrated health score. Unknown checks are not passes.'),
   );
   addChunks('Findings', r.findings.length.toString());
+  if (r.suppressedFindings.isNotEmpty) {
+    addChunks('Suppressed findings', r.suppressedFindings.length.toString());
+  }
   addChunks('Confirmed critical', metrics['confirmedCritical'].toString());
   addChunks(
     'Fully evaluated coverage',
@@ -419,7 +435,7 @@ Future<List<int>> renderPdf(AuditReport r, {ReportView? view}) async {
     children.add(
       body('No findings emitted. Review coverage before drawing conclusions.'),
     );
-  for (final f in r.findings) {
+  for (final f in r.findings.take(_maxPdfDetailedItems)) {
     addChunks('Finding', '${f.rule} | ${byId[f.rule]?['title'] ?? ''}');
     addChunks(
       'Location',
@@ -430,6 +446,21 @@ Future<List<int>> renderPdf(AuditReport r, {ReportView? view}) async {
     addChunks('Recommendation', f.recommendation);
     children.add(pw.Divider(color: PdfColors.grey300));
   }
+  if (r.findings.length > _maxPdfDetailedItems) {
+    addChunks(
+      'PDF pagination cap',
+      'Showing first $_maxPdfDetailedItems of ${r.findings.length} findings to keep PDF rendering bounded. See findings.json and index.html for the complete list.',
+    );
+  }
+  if (r.suppressedFindings.isNotEmpty) {
+    children.add(heading('Suppressed findings'));
+    for (final sf in r.suppressedFindings.take(_maxPdfDetailedItems)) {
+      addChunks(
+        'Suppressed',
+        '${sf.finding.rule} | ${sf.finding.path} | owner=${sf.owner} | reason=${sf.reason}${sf.expiresUtc == null ? '' : ' | expires=${sf.expiresUtc}'}',
+      );
+    }
+  }
   final plan = r.recommendations;
   if (plan != null) {
     children.add(heading('Prioritized improvement plan'));
@@ -438,7 +469,7 @@ Future<List<int>> renderPdf(AuditReport r, {ReportView? view}) async {
         'Review only: no executable patches, automatic edits or calibrated effort estimates.',
       ),
     );
-    for (final a in plan.actions) {
+    for (final a in plan.actions.take(_maxPdfDetailedItems)) {
       addChunks('Action', '${a.id} | ${a.title}');
       addChunks('Rules', a.rules.join(', '));
       addChunks('Status', '${a.status} / ${a.severity} / ${a.level}');
@@ -461,6 +492,12 @@ Future<List<int>> renderPdf(AuditReport r, {ReportView? view}) async {
       for (final item in a.proposal.entries)
         addChunks(item.key, jsonEncode(item.value));
       children.add(pw.Divider(color: PdfColors.grey300));
+    }
+    if (plan.actions.length > _maxPdfDetailedItems) {
+      addChunks(
+        'PDF pagination cap',
+        'Showing first $_maxPdfDetailedItems of ${plan.actions.length} actions. See recommendations.json and index.html for all actions.',
+      );
     }
     children.add(heading('Evidence and coverage tasks'));
     for (final t in plan.evidenceTasks) {

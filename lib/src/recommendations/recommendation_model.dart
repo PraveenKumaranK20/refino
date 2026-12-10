@@ -72,6 +72,34 @@ class Recommendation {
     'fixAvailability': 'review_only',
     'automaticEdits': false,
   };
+  static List<String> _strings(Object? v) =>
+      v is List ? v.map((e) => e.toString()).toList() : const [];
+  factory Recommendation.fromJson(Map<String, dynamic> j) => Recommendation(
+    id: j['id'] as String,
+    title: j['title'] as String,
+    path: j['path'] as String,
+    severity: j['severity'] as String,
+    classification: j['classification'] as String,
+    level: j['level'] as String,
+    status: j['status'] as String,
+    confidence: j['confidence'] as String,
+    risk: j['risk'] as String,
+    effort: j['effort'] as String,
+    rootCause: j['rootCause'] as String,
+    guidance: j['guidance'] as String,
+    rules: _strings(j['ruleIds']),
+    evidence: _strings(j['evidence']),
+    affectedFiles: _strings(j['affectedFiles']),
+    validation: _strings(j['validation']),
+    prerequisites: _strings(j['prerequisites']),
+    alternatives: _strings(j['alternatives']),
+    limitations: _strings(j['limitations']),
+    references: _strings(j['references']),
+    dependsOn: _strings(j['dependsOn']),
+    proposal: j['proposal'] is Map
+        ? Map<String, dynamic>.from(j['proposal'] as Map)
+        : const {},
+  );
 }
 
 class EvidenceTask {
@@ -95,6 +123,15 @@ class EvidenceTask {
     'validation': validation,
     'references': references,
   };
+  factory EvidenceTask.fromJson(Map<String, dynamic> j) => EvidenceTask(
+    j['ruleId'] as String,
+    j['title'] as String,
+    j['status'] as String,
+    j['reason'] as String,
+    j['requiredFacts'] as String,
+    Recommendation._strings(j['validation']),
+    Recommendation._strings(j['references']),
+  );
 }
 
 class RecommendationPlan {
@@ -111,4 +148,18 @@ class RecommendationPlan {
     'evidenceTaskCount': evidenceTasks.length,
     'policy': 'Review-only; ordinal ordering, no calibrated confidence or effort prediction. No source edits.',
   };
+  factory RecommendationPlan.fromJson(Map<String, dynamic> j) =>
+      RecommendationPlan(
+        [
+          for (final a in (j['actions'] as List? ?? const []))
+            Recommendation.fromJson(Map<String, dynamic>.from(a as Map)),
+        ],
+        [
+          for (final t in (j['evidenceTasks'] as List? ?? const []))
+            EvidenceTask.fromJson(Map<String, dynamic>.from(t as Map)),
+        ],
+        j['context'] is Map
+            ? Map<String, dynamic>.from(j['context'] as Map)
+            : const {},
+      );
 }

@@ -199,6 +199,25 @@ class EvidenceCollection {
       return false;
     }
   }
+
+  /// Deterministic digest of all consumed evidence inputs for snapshot-safe caching.
+  String evidenceDigest() {
+    final keys = _hashes.keys.toList()..sort();
+    return sha256
+        .convert(
+          utf8.encode(
+            jsonEncode({
+              'networkEnabled': networkEnabled,
+              'hashes': [for (final k in keys) '$k:${_hashes[k]}'],
+              'recordCounts': {
+                for (final k in (records.keys.toList()..sort()))
+                  k: records[k]!.length,
+              },
+            }),
+          ),
+        )
+        .toString();
+  }
 }
 
 String hashSync(File f) {
@@ -284,6 +303,7 @@ Future<EvidenceCollection> collectEvidence(
   Snapshot s,
   Set<String> selected, {
   bool allowNetwork = false,
+  bool useSystemProxy = false,
 }) async {
   final c = EvidenceCollection(networkEnabled: allowNetwork);
   if (!selected.any(extendedCollectorRule)) return c;
@@ -298,7 +318,7 @@ Future<EvidenceCollection> collectEvidence(
   await _artifacts(s, selected, lock, c);
   if (selected.any({'E04-01', 'E04-02', 'E05-01'}.contains)) {
     if (allowNetwork) {
-      await _registry(s, selected, lock, c);
+      await _registry(s, selected, lock, c, useSystemProxy: useSystemProxy);
     } else {
       c.note(
         'public-registry',
@@ -466,11 +486,13 @@ Future<void> _registry(
   Snapshot s,
   Set<String> selected,
   Map<String, Map<String, dynamic>> lock,
-  EvidenceCollection c,
-) async {
-  final client = HttpClient()
-    ..connectionTimeout = const Duration(seconds: 5)
-    ..findProxy = ((_) => 'DIRECT');
+  EvidenceCollection c, {
+  bool useSystemProxy = false,
+}) async {
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+  if (!useSystemProxy) {
+    client.findProxy = (_) => 'DIRECT';
+  }
   final clock = Stopwatch()..start();
   var queries = 0;
   final names = lock.keys.where((n) => _name(n) && _hosted(lock[n]!)).toList()

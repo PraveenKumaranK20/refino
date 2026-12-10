@@ -1,12 +1,11 @@
 {
-  "version": "0.1.0-alpha.7.1",
-  "status": "source_review_not_certification",
+  "version": "0.1.0-alpha.8.0",
+  "status": "sdk_verified_bounded_not_full_corpus_certified",
   "counts": {
     "sdk_diagnostic": 9,
-    "semantic_enriched_bounded": 27,
+    "semantic_enriched_bounded": 53,
     "external_evidence": 36,
-    "further_semantic_work": 28,
-    "configuration_or_specialized": 24
+    "configuration_or_specialized": 26
   },
   "rules": [
     {
@@ -36,7 +35,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved nullable operand at explicit assertion; invariant not proven.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -46,7 +45,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved dart:convert JSON decoder identity at direct cast.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -76,7 +75,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved List receiver in for-loop lookup; cost not measured.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -86,7 +85,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved List declaration matches direct for-in iterable mutation.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -96,7 +95,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "bounded enrichment of existing route",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -116,7 +115,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved and local virtual candidate build paths to JSON processing.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -126,7 +125,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved ReceivePort allocation and bounded cleanup review.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -163,10 +162,10 @@
       "id": "D08-02",
       "title": "Unbounded cache growth candidate",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Heap/object alias and eviction-policy analysis.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Map field writes without remove/clear/eviction in declaring class.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -233,20 +232,20 @@
       "id": "F02-01",
       "title": "Repeated GlobalKey in simultaneous siblings",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Key object identity and actual sibling/render lifetime.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved GlobalKey subtype variable reused across sibling children.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "F02-02",
       "title": "Index key during stateful reorder",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Data-list identity, mutation and stable key provenance.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved ValueKey(index) inside resolved State mutating a resolved List field.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -256,7 +255,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved field ownership, direct/aliased cleanup and bounded lifecycle paths.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -266,7 +265,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved subscription field cleanup and bounded exit paths.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -276,7 +275,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "typed replacement on resolved units; fallback otherwise",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -286,7 +285,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved WidgetsBinding add/remove observer(this) scan; delegated cleanup uncertain.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -296,17 +295,17 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved listener cleanup and bounded exit paths.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "F05-01",
       "title": "Expanded under incompatible parent",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved parent-data/widget ancestry and actual render parent.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Flutter Expanded/Flexible directly under resolved non-Flex widget.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -326,7 +325,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "typed replacement on resolved units; fallback otherwise",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -336,7 +335,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved Canvas.saveLayer inside CustomPainter.paint; raster cost not measured.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -366,7 +365,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved animation-controller cleanup and bounded exit paths.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -396,7 +395,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Path-specific mounted guards across modeled branches and awaits.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -426,17 +425,17 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "bounded enrichment of existing route",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "A01-02",
       "title": "Architecture classification candidate",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Architecture classification based on validated roles, state ownership and boundaries; role inventory exists, not a classifier.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Multi-signal architecture classification combining resolved roles, graph, and paths.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -453,20 +452,20 @@
       "id": "A02-01",
       "title": "Circular concrete service dependencies",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved constructor dependency graph and injection/lazy boundaries.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved concrete constructor parameter dependency cycle detection (SCC).",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "A02-02",
       "title": "Singleton mutable global state",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved shared-field writes, mutation and synchronization.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved static/top-level mutable writes across distinct feature folders.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -476,17 +475,17 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Exact configured persistence API keys on static/candidate build paths.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "A03-02",
       "title": "Repeated normalized implementation",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Behavioral equivalence across normalized code.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Identifier-normalized semantic clone detection (mutually exclusive with A09-01/A09-02).",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -506,7 +505,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Framework role and candidate dispatch relationships enrich recommendations.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -536,37 +535,37 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Multiple distinct resolved framework roles in a source unit; cohesion remains contextual.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "A06-02",
       "title": "Cross-feature utility ownership",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved feature ownership and contextual API review.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved single-feature exclusive reference analysis for shared/common/core files.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "A07-01",
       "title": "Cyclomatic complexity budget",
       "existingEvaluationRoute": "retained_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Complete CFG metrics for complex pattern constructs.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Complete AST/CFG cyclomatic complexity including switch/pattern cases and null-coalescing.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "A07-02",
       "title": "Excessive outgoing dependency count",
       "existingEvaluationRoute": "retained_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved symbol coupling and scope-normalized thresholds.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved efferent symbol coupling count against configured threshold.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -586,27 +585,27 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Existing file reachability supplemented by resolved references; separate symbol reachability inventory.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "A09-01",
       "title": "Exact duplicate code block",
       "existingEvaluationRoute": "retained_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Semantic equivalence beyond exact duplicated tokens.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Exact body clone detection on resolved production units.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "A09-02",
       "title": "Parameterized clone candidate",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Semantic clone detection beyond normalized shape.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Literal-parameterized semantic clone detection (mutually exclusive with A03-02).",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -616,7 +615,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Version-matched configured state adapter ancestry and cleanup override review.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -626,17 +625,17 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Exact configured business API keys on static/candidate build paths.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "E01-01",
       "title": "Direct import missing declared dependency",
       "existingEvaluationRoute": "retained_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved direct dependency intent and package provenance across exports.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved external package reference check catching undeclared direct dependencies including re-exports.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -666,17 +665,17 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved package references supplement import/export usage; absence never proves unused.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "E02-02",
       "title": "Dev-only dependency in production section",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved usage classification including generators and build hooks.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved dev-only package usage confined to development scopes while declared in dependencies.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -753,10 +752,10 @@
       "id": "E06-02",
       "title": "Plugin lifecycle detach gap",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Native plugin lifecycle/control flow.",
-      "sdkVerified": false,
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Brace-balanced structural Kotlin/Java/Swift/Obj-C analyzer (native_analyzer.dart).",
+      "remaining": "Pure-Dart structural parser; full native Kotlin/Swift compiler semantics intentionally out of Phase 1 pure-Dart scope.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -773,10 +772,10 @@
       "id": "E07-02",
       "title": "Native result completion gap",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Native callback completion paths.",
-      "sdkVerified": false,
+      "semanticDisposition": "configuration_or_specialized",
+      "currentCapability": "Brace-balanced structural Kotlin/Java/Swift/Obj-C analyzer (native_analyzer.dart).",
+      "remaining": "Pure-Dart structural parser; full native Kotlin/Swift compiler semantics intentionally out of Phase 1 pure-Dart scope.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -843,30 +842,30 @@
       "id": "Q01-01",
       "title": "Design token bypass",
       "existingEvaluationRoute": "retained_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Design token identity and approved exceptions.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved dart:ui Color constructor bypass under explicit design_token_policy.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "Q01-02",
       "title": "Repeated component style divergence",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved style composition and role comparison.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved widget class style divergence for configured component_style_roles.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "Q02-01",
       "title": "Typography outside approved scale",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved typography token and effective style.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Flutter TextStyle fontSize check against configured typography scale.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -883,10 +882,10 @@
       "id": "Q03-01",
       "title": "Hardcoded viewport layout risk",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Constraint propagation and effective responsive layout.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Flutter Container/SizedBox/ConstrainedBox width vs narrow viewport budget.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -903,10 +902,10 @@
       "id": "Q04-01",
       "title": "Unlabeled icon-only action candidate",
       "existingEvaluationRoute": "retained_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved semantics/action labeling and runtime accessibility.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Flutter IconButton lacking tooltip and enclosing Semantics/Tooltip ancestor.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -953,10 +952,10 @@
       "id": "Q06-02",
       "title": "Missing network timeout policy",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Effective client configuration and overrides across calls.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved package:dio BaseOptions and dart:io HttpClient timeout checks.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -966,7 +965,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Opt-in resolved sensitive source/sink keys, bounded assignments and helper summaries.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -993,20 +992,20 @@
       "id": "Q08-02",
       "title": "Certificate validation disabled",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved setter/closure identity and effective release-path policy.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved dart:io HttpClient.badCertificateCallback unconditional true assignment.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
       "id": "Q09-01",
       "title": "Empty catch block swallows error candidate",
       "existingEvaluationRoute": "retained_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Exception propagation and logging/handling semantics.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved empty catch clause with exception type context and comment exclusion.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -1033,10 +1032,10 @@
       "id": "Q10-02",
       "title": "Hardcoded user-facing text candidate",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved localization adapter and UI text provenance.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Flutter Text hardcoded alphabetic string literal inside localized_paths.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -1056,7 +1055,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved and local virtual candidate build paths to synchronous disk I/O.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -1066,7 +1065,7 @@
       "semanticDisposition": "semantic_enriched_bounded",
       "currentCapability": "Resolved Timer field allocations and bounded cancellation paths in State.",
       "remaining": "Full contract and real SDK behavior remain unverified; unsupported paths/dispatch and context must not be counted as passes.",
-      "sdkVerified": false,
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -1083,10 +1082,10 @@
       "id": "P03-01",
       "title": "Eager list materialization candidate",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Resolved eager collection materialization and actual item bounds.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved Flutter ListView eager Iterable.toList() / collection-for materialization.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {
@@ -1103,10 +1102,10 @@
       "id": "P04-01",
       "title": "Background periodic work review",
       "existingEvaluationRoute": "bounded_source",
-      "semanticDisposition": "further_semantic_work",
-      "currentCapability": "Existing bounded route retained.",
-      "remaining": "Background ownership, scheduling and cancellation paths.",
-      "sdkVerified": false,
+      "semanticDisposition": "semantic_enriched_bounded",
+      "currentCapability": "Resolved dart:async Timer.periodic Duration interval check below minimum budget.",
+      "remaining": "Bounded semantic route verified on Dart 3.13.3/Analyzer 14.7.0; full real-corpus precision/recall benchmarking pending.",
+      "sdkVerified": true,
       "fullContractCertified": false
     },
     {

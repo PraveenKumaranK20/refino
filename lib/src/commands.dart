@@ -31,26 +31,29 @@ const domains = {
   'testing',
   'release-check',
 };
-const reserved = {
-  'deep',
-  'configure',
-  'status',
-  'changed',
-  'report',
-  'open-report',
-  'rename-preview',
-  'cleanup-preview',
-  'upgrade-preview',
-  'migrate-preview',
+const reserved = {'deep', 'configure', 'status'};
+const infoCommands = {
+  'help',
+  'commands',
+  'version',
+  'doctor',
+  'rules',
+  'evidence',
   'validate',
   'compare',
-  'baseline',
-  'evidence',
+  'report',
+  'open-report',
 };
-const infoCommands = {'help', 'commands', 'version', 'doctor', 'rules'};
+const previewShortcuts = {
+  'rename-preview': 'naming',
+  'cleanup-preview': 'unused',
+  'upgrade-preview': 'packages',
+  'migrate-preview': 'compatibility',
+};
 const boolFlags = {
   'full',
   'quick',
+  'changed',
   'offline',
   'ci',
   'no-open',
@@ -58,8 +61,20 @@ const boolFlags = {
   'skip-sdk',
   'fix-preview',
   'allow-network',
+  'no-cache',
+  'verbose',
+  'use-system-proxy',
+  'capture-git',
+  'capture-flutter-sdk',
+  'capture-devices',
+  'capture-tests',
+  'capture-coverage',
+  'rename-preview',
+  'cleanup-preview',
+  'upgrade-preview',
+  'migrate-preview',
 };
-const valueFlags = {'project', 'fail-on'};
+const valueFlags = {'project', 'fail-on', 'baseline', 'capture-vm-uri'};
 const severities = {'critical': 4, 'high': 3, 'medium': 2, 'low': 1, 'info': 0};
 
 class CommandError implements Exception {
@@ -72,7 +87,7 @@ class CommandError implements Exception {
 class RunPlan {
   final Set<String> flags, selected, domain;
   final String project, scope;
-  final String? info, failOn;
+  final String? info, failOn, baseline, captureVmUri;
   RunPlan(
     this.flags,
     this.selected,
@@ -80,13 +95,19 @@ class RunPlan {
     this.project,
     this.scope,
     this.info,
-    this.failOn,
-  );
+    this.failOn, {
+    this.baseline,
+    this.captureVmUri,
+  });
   bool get ci => flags.contains('ci');
   bool get allowExecution => flags.contains('allow-execution');
   bool get allowNetwork => flags.contains('allow-network');
   bool get skipSdk => flags.contains('skip-sdk');
   bool get open => !ci && !flags.contains('no-open');
+  bool get changed => flags.contains('changed');
+  bool get useCache => !flags.contains('no-cache');
+  bool get verbose => flags.contains('verbose');
+  bool get useSystemProxy => flags.contains('use-system-proxy');
 }
 
 RunPlan parseArgs(List<String> args) {
@@ -103,7 +124,9 @@ RunPlan parseArgs(List<String> args) {
         eq = raw.indexOf('='),
         key = eq < 0 ? raw : raw.substring(0, eq);
     if (reserved.contains(key))
-      throw CommandError('--$key is reserved/not available in this alpha.');
+      throw CommandError(
+        '--$key is reserved for Phase 2 and unavailable in Phase 1.',
+      );
     if (valueFlags.contains(key)) {
       if (values.containsKey(key)) throw CommandError('Duplicate --$key.');
       final value = eq >= 0
@@ -118,18 +141,34 @@ RunPlan parseArgs(List<String> args) {
       throw CommandError('Unknown or invalid flag --$key.');
     flags.add(key);
   }
+  // Expand preview shortcuts cleanly into read-only domain + fix-preview.
+  for (final entry in previewShortcuts.entries) {
+    if (flags.contains(entry.key)) {
+      flags.add(entry.value);
+      flags.add('fix-preview');
+    }
+  }
   final info = flags.intersection(infoCommands),
       domain = flags.intersection(domains);
+  final nonInfoFlags = flags.difference(infoCommands);
+  final allowedInfoFlags = {'no-open', 'verbose'};
   if (info.length > 1 ||
       info.isNotEmpty &&
-          (flags.length > 1 || values.keys.any((x) => x != 'project')))
+          (nonInfoFlags.any((x) => !allowedInfoFlags.contains(x)) ||
+              values.keys.any((x) => x != 'project' && x != 'baseline')))
     throw const CommandError(
-      'Information commands must be used alone (except --project).',
+      'Information commands must be used alone (except --project/--baseline).',
     );
-  if (flags.contains('full') && flags.contains('quick') ||
-      domain.isNotEmpty && (flags.contains('full') || flags.contains('quick')))
+  final modes = [
+    if (flags.contains('full')) 'full',
+    if (flags.contains('quick')) 'quick',
+    if (flags.contains('changed')) 'changed',
+  ];
+  if (modes.length > 1 ||
+      (domain.isNotEmpty &&
+          (flags.contains('full') || flags.contains('quick'))))
     throw const CommandError(
-      'Choose full, quick, or one or more domain flags.',
+      'Choose full, quick, changed, or one or more domain flags.',
     );
   if (flags.contains('offline') && flags.contains('allow-network'))
     throw const CommandError(
@@ -138,6 +177,10 @@ RunPlan parseArgs(List<String> args) {
   if (flags.contains('offline') && flags.contains('allow-execution'))
     throw const CommandError(
       '--offline cannot guarantee external SDK/plugin network isolation; do not combine with --allow-execution.',
+    );
+  if (flags.contains('offline') && values.containsKey('capture-vm-uri'))
+    throw const CommandError(
+      '--offline cannot be combined with --capture-vm-uri.',
     );
   if (flags.contains('allow-execution') && flags.contains('skip-sdk'))
     throw const CommandError(
@@ -163,6 +206,10 @@ RunPlan parseArgs(List<String> args) {
   }
   final baseScope = flags.contains('quick')
       ? 'quick'
+      : flags.contains('changed')
+      ? (domain.isEmpty
+            ? 'changed'
+            : 'changed__${(domain.toList()..sort()).join('__')}')
       : domain.isEmpty
       ? 'full_audit'
       : (domain.toList()..sort()).join('__');
@@ -177,13 +224,15 @@ RunPlan parseArgs(List<String> args) {
     scope,
     info.isEmpty ? null : info.single,
     fail,
+    baseline: values['baseline'],
+    captureVmUri: values['capture-vm-uri'],
   );
 }
 
 String commandReference() {
   final out = StringBuffer('''# Refino — Command Reference
 
-Version: $version (development alpha; not published or Dart-runtime verified).
+Version: $version (Phase 1 deterministic engineering audit; SDK-verified on Dart 3.13.3 / Flutter 3.47.4).
 
 Run commands from a Dart or Flutter package containing Refino as a dev dependency. No AI, model, API key, Python, cloud backend or global activation is required.
 
@@ -194,15 +243,21 @@ Run commands from a Dart or Flutter package containing Refino as a dev dependenc
 | `dart run refino` | Full audit of all 124 catalog contracts; unavailable checks explicitly reported |
 | `dart run refino --full` | Same as default |
 | `dart run refino --quick` | P0 source/configuration checks without resolved semantic indexing or SDK diagnostics |
+| `dart run refino --changed` | Audit Git-changed files and their reverse import closure (use `--baseline <ref>` to pick ref) |
 | `dart run refino --help` | Print this reference |
 | `dart run refino --commands` | Write Refino/COMMANDS.md |
 | `dart run refino --version` | Print version |
 | `dart run refino --doctor` | Print environment/project prerequisites |
 | `dart run refino --rules` | List rule metadata and implementation status |
+| `dart run refino --evidence` | Inspect current Refino/evidence/manifest.json status |
+| `dart run refino --validate` | Validate refino.yaml, evidence manifest SHA-256 hashes, and stored report integrity |
+| `dart run refino --compare` | Compare stored full_audit report against latest history or `--baseline <path>` |
+| `dart run refino --report` | Print summary of latest stored report without re-running analysis |
+| `dart run refino --open-report` | Open latest stored index.html in the OS browser |
 
 ## Focused commands
 
-All flags below can be combined; selected rule IDs are deduplicated. Counts represent bounded source/config checks or normalized external-evidence evaluators, not validated rule accuracy. External measurements are never inferred.
+All flags below can be combined; selected rule IDs are deduplicated. Counts represent bounded source/config checks or normalized external-evidence evaluators. External measurements are never inferred.
 
 | Command | Catalog contracts | Evaluation paths |
 | --- | ---: | ---: |
@@ -216,30 +271,44 @@ All flags below can be combined; selected rule IDs are deduplicated. Counts repr
     );
   }
   out.write('''
-## Modifiers
+## Preview shortcuts & modifiers
 
 | Flag | Behavior |
 | --- | --- |
 | `--fix-preview` | Generate a separate read-only recommendation preview; no changes or executable patch |
+| `--rename-preview` | Read-only naming preview (`--naming --fix-preview`) |
+| `--cleanup-preview` | Read-only unused resource preview (`--unused --fix-preview`) |
+| `--upgrade-preview` | Read-only package upgrade preview (`--packages --fix-preview`) |
+| `--migrate-preview` | Read-only compatibility/migration preview (`--compatibility --fix-preview`) |
 | `--project <path>` | Select a project directory; resolve nearest pubspec |
-| `--offline` | No network requests or external SDK execution; local evidence collection permitted |
-| `--allow-network` | Opt in to public pub.dev version metadata and OSV exact-version advisory queries; sends public locked package names/versions only. |
+| `--baseline <ref\|path>` | Git ref for `--changed`, or baseline `findings.json` path for `--compare` |
+| `--offline` | No network requests, external SDK execution, or VM Service capture |
+| `--allow-network` | Opt in to public pub.dev version metadata and OSV exact-version advisory queries |
+| `--use-system-proxy` | Allow OS HTTP proxy settings when `--allow-network` is enabled |
 | `--ci` | No automatic report opening; collector errors cause exit 2 |
 | `--fail-on <severity>` | Gate only confirmed findings at or above threshold |
 | `--no-open` | Do not open browser automatically |
+| `--no-cache` | Bypass snapshot-safe local analysis cache under `Refino/cache/` |
+| `--verbose` | Print sanitized diagnostic details on unexpected errors |
 | `--skip-sdk` | Skip embedded and official SDK diagnostic collection and resolved semantic indexing |
-| `--allow-execution` | Explicitly run the host SDK `dart analyze --format=machine`; analyzer plugins may execute. Not compatible with --offline. |
+| `--allow-execution` | Explicitly run host SDK `dart analyze --format=machine` |
+| `--capture-git` | Opt-in: run `git ls-files -z` into `Refino/evidence/` (`P08-02`) |
+| `--capture-flutter-sdk` | Opt-in: run `flutter --version --machine` into `Refino/evidence/` (`D07-02`) |
+| `--capture-devices` | Opt-in: run `flutter devices --machine` and record connected targets |
+| `--capture-tests` | Opt-in: run Dart/Flutter machine test reporter into `Refino/evidence/` (`P06-02`) |
+| `--capture-coverage` | Opt-in: capture LCOV coverage into `Refino/evidence/` (`P06-01`) |
+| `--capture-vm-uri <ws>` | Opt-in: connect to loopback Dart/Flutter VM Service to capture CPU/heap (`P01-01`/`P02-02`) |
 
 Example: `dart run refino --architecture --structure --naming --no-open`
 
-Default audit is read-only for application source. Output is local under Refino/. No builds, tests, package updates or source modifications are initiated. Local package metadata and snapshot-matched artifacts under Refino/evidence/ are collected automatically. Optional project-root refino_evidence.json supplies additional normalized facts. No builds, tests or profiler sessions are started. All 36 external IDs have bounded collection/import routes (23 artifact kinds); specialized capture descriptors and live evidence still require producers. See docs/EVIDENCE_COLLECTION.md. The host `dart run` command can perform dependency resolution before Refino starts; use the SDK's offline options if necessary.
+Default audit is read-only for application source. Output is local under Refino/. No builds, tests, package updates or source modifications are initiated unless explicitly requested with `--capture-*`.
 
-## Reserved / unavailable commands
+## Reserved commands (Phase 2)
 
 ''');
   for (final flag in (reserved.toList()..sort()))
     out.writeln(
-      '- `--$flag`: ${flag == 'deep' || flag == 'configure' || flag == 'status' ? 'Phase 2' : 'Not implemented in this alpha'}.',
+      '- `--$flag`: Phase 2 (intentionally deferred until Phase 1 release).',
     );
   out.write('''
 ## Report and exit contract

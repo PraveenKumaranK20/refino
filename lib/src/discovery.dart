@@ -72,6 +72,8 @@ class Snapshot {
   final Set<String> directories;
   final Set<String> packageNames;
   final bool packageConfigPresent, complete;
+  final String? workspaceRoot;
+  final List<String> workspaceMembers;
   Snapshot({
     required this.root,
     required this.name,
@@ -86,6 +88,8 @@ class Snapshot {
     required this.packageNames,
     required this.packageConfigPresent,
     required this.complete,
+    this.workspaceRoot,
+    this.workspaceMembers = const [],
   });
   bool get flutter =>
       mapOf(manifest['dependencies']).values
@@ -140,6 +144,11 @@ Snapshot discover(String start) {
   final name = manifest['name'];
   if (name is! String || !RegExp(r'^[a-z][a-z0-9_]*$').hasMatch(name))
     throw StateError('Invalid package name in pubspec.yaml.');
+  final declaredWorkspaceMembers = <String>{
+    if (manifest['workspace'] is List)
+      for (final m in (manifest['workspace'] as List).whereType<String>())
+        slash(p.posix.normalize(m)),
+  };
   final files = <String, String>{},
       entries = <String>{},
       dirs = <String>{},
@@ -178,6 +187,7 @@ Snapshot discover(String start) {
       if (entity is Directory) {
         dirs.add(rel);
         if (rel != '.' &&
+            !declaredWorkspaceMembers.contains(rel) &&
             FileSystemEntity.typeSync(
                   p.join(entity.path, 'pubspec.yaml'),
                   followLinks: false,
@@ -249,7 +259,39 @@ Snapshot discover(String start) {
   }
   final names = <String>{};
   var config = false;
-  final configPath = p.join(root, '.dart_tool', 'package_config.json');
+  String? workspaceRoot;
+  if (manifest.containsKey('workspace')) {
+    workspaceRoot = root;
+  } else if (manifest['resolution'] == 'workspace') {
+    var cur = p.dirname(root);
+    for (var depth = 0; depth < 12; depth++) {
+      final candidate = p.join(cur, 'pubspec.yaml');
+      if (FileSystemEntity.typeSync(candidate, followLinks: false) ==
+          FileSystemEntityType.file) {
+        try {
+          final parentSpec = mapOf(
+            loadYaml(File(candidate).readAsStringSync()),
+          );
+          if (parentSpec['workspace'] is List) {
+            final members = (parentSpec['workspace'] as List)
+                .whereType<String>()
+                .map((m) => p.normalize(p.join(cur, m)))
+                .toSet();
+            if (members.contains(p.normalize(root))) {
+              workspaceRoot = cur;
+              break;
+            }
+          }
+        } catch (_) {}
+      }
+      final next = p.dirname(cur);
+      if (next == cur) break;
+      cur = next;
+    }
+  }
+
+  final configBase = workspaceRoot ?? root;
+  final configPath = p.join(configBase, '.dart_tool', 'package_config.json');
   // Do not follow a linked .dart_tool directory or package config.
   if (FileSystemEntity.typeSync(p.dirname(configPath), followLinks: false) ==
           FileSystemEntityType.directory &&
@@ -270,14 +312,23 @@ Snapshot discover(String start) {
     }
   } else {
     limitations.add(
-      'Local package configuration absent; workspace root resolution not implemented.',
+      'Local package configuration absent; run pub get to enable resolved semantic analysis.',
     );
   }
-  if (manifest.containsKey('workspace') ||
-      manifest['resolution'] == 'workspace')
-    warn(
-      'Workspace semantics not implemented; only the selected package is inventoried.',
-    );
+  if (workspaceRoot != null &&
+      workspaceRoot != root &&
+      !files.containsKey('pubspec.lock')) {
+    final wsLock = p.join(workspaceRoot, 'pubspec.lock');
+    if (FileSystemEntity.typeSync(wsLock, followLinks: false) ==
+        FileSystemEntityType.file) {
+      try {
+        final lf = File(wsLock);
+        if (lf.lengthSync() <= _maxFile) {
+          files['pubspec.lock'] = lf.readAsStringSync();
+        }
+      } catch (_) {}
+    }
+  }
   final keys = files.keys.toList()..sort();
   final dig = sha256
       .convert(
@@ -324,5 +375,7 @@ Snapshot discover(String start) {
     packageNames: names,
     packageConfigPresent: config,
     complete: complete,
+    workspaceRoot: workspaceRoot,
+    workspaceMembers: declaredWorkspaceMembers.toList()..sort(),
   );
 }

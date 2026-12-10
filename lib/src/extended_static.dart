@@ -1082,35 +1082,22 @@ void extendedEcosystem(
       needed(e, id, 'No supported native source files inventoried.');
       continue;
     }
-    bounded(e, id, 'Bounded native source patterns; comments, dispatch, asynchronous transfer and variant reachability are not semantically resolved.', () {
+    bounded(e, id, 'Brace-balanced structural native source analysis (Kotlin/Java/Swift/Obj-C); full native compiler semantics and async callback transfer are not resolved.', () {
       for (final x in native) {
-        final src = stripNativeComments(x.value);
-        if (id == 'E06-02' &&
-            RegExp(r'\bonAttachedToEngine\b').hasMatch(src) &&
-            RegExp(r'\.setMethodCallHandler\s*\(\s*this\s*\)').hasMatch(src) &&
-            !RegExp(r'\bonDetachedFromEngine\b').hasMatch(src))
+        for (final nf in analyzeNativeSource(
+          x.key,
+          x.value,
+          checkDetach: id == 'E06-02',
+          checkResultCompletion: id == 'E07-02',
+        )) {
           e.emit(
-            id,
-            x.key,
-            'Engine-attach handler registration with no visible detach override in this source file.',
+            nf.rule,
+            nf.path,
+            nf.evidence,
             kind: 'candidate',
             severity: 'medium',
+            recommendation: nf.recommendation,
           );
-        if (id == 'E07-02') {
-          final empty = RegExp(
-            r'\b(?:else|default)\s*(?::|\{)\s*(?:return\s*;?)?\s*\}',
-          );
-          if (RegExp(r'\bonMethodCall\s*\(').hasMatch(src) &&
-              RegExp(r'\bresult\s*\.\s*(?:success|error|notImplemented)\s*\(')
-                  .hasMatch(src) &&
-              empty.hasMatch(src))
-            e.emit(
-              id,
-              x.key,
-              'Native method handler has an empty/default-return-like branch alongside result completion calls; review whether every dispatch completes exactly once.',
-              kind: 'candidate',
-              severity: 'medium',
-            );
         }
       }
     });

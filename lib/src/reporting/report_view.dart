@@ -26,9 +26,15 @@ Map<String, dynamic> metricsFor(List<RuleOutcome> outcomes) {
   };
   final severity = {for (final s in weights.keys) s: 0};
   final kinds = {'confirmed': 0, 'candidate': 0, 'observation': 0};
-  var passWeight = 0, eligibleWeight = 0, scored = 0, passed = 0, failed = 0;
+  var passWeight = 0,
+      eligibleWeight = 0,
+      scored = 0,
+      passed = 0,
+      failed = 0,
+      suppressedCount = 0;
   for (final o in outcomes) {
     statuses.update(o.status, (v) => v + 1, ifAbsent: () => 1);
+    suppressedCount += o.suppressed.length;
     for (final f in o.findings) {
       severity.update(f.severity, (v) => v + 1, ifAbsent: () => 1);
       kinds.update(f.kind, (v) => v + 1, ifAbsent: () => 1);
@@ -39,7 +45,10 @@ Map<String, dynamic> metricsFor(List<RuleOutcome> outcomes) {
     final w = weights[rule?['defaultSeverity']] ?? 0;
     if (w == 0) continue;
     final hasViolation = o.findings.any((f) => f.kind == 'confirmed');
-    if (!hasViolation && o.findings.isNotEmpty) continue;
+    // Suppressed findings never earn pass credit in bounded conformance.
+    if (!hasViolation && (o.findings.isNotEmpty || o.suppressed.isNotEmpty)) {
+      continue;
+    }
     scored++;
     eligibleWeight += w;
     if (hasViolation) {
@@ -59,6 +68,7 @@ Map<String, dynamic> metricsFor(List<RuleOutcome> outcomes) {
     'applicableOrUnknown': applicable,
     'fullyEvaluatedPercent': ratio(statuses['evaluated']!, applicable),
     'findingCount': severity.values.fold<int>(0, (a, b) => a + b),
+    'suppressedCount': suppressedCount,
     'confirmedCritical': outcomes
         .expand((o) => o.findings)
         .where((f) => f.kind == 'confirmed' && f.severity == 'critical')

@@ -68,3 +68,29 @@ Alpha 3 host checks completed: JSON and YAML parsed; original catalog matched Al
   - `bash tool/verify.sh`: **PASS** (`example/consumer` resolved `2/2` semantic units; generated verified `index.html`, `full_audit.pdf`, `findings.json` schema v2, `recommendations.json`, `improvement_plan.md` with Evidence/Coverage sections, and `COMMANDS.md`).
   - Real **Flutter 3.47.4** consumer smoke (`flutter pub get` + `dart run refino --no-open`): **PASS** (resolved `1/1` unit against real `package:flutter/material.dart`, detected leaked `TextEditingController` on line 10 while suppressing disposed controller).
 - **Remaining unverified / open items:** 28 remaining semantic contract gaps (`REF-007`), unified single-pass `AnalysisContextCollection` + full CFG (`REF-006`), Pub workspace support & formal suppressions (`REF-008`), Alpha 8 autonomous runtime/device capture (`REF-009`), Alpha 9 remaining CLI commands / caching / security hardening (`REF-010`, `REF-011`), multi-app precision/recall & scale benchmarks (`REF-012`), and Windows/Linux validation + licensing/pub.dev release gates (`REF-013`).
+
+## Beta 1 — Complete Phase 1 Verification, Benchmarks & Release Dry-Run (`0.1.0-beta.1`)
+
+- **Environment:** macOS (`macos_arm64`), Dart SDK `3.13.3 (stable)`, Flutter `3.47.4 (stable)`.
+- **Full Verification Gate (`0.1.0-beta.1`):**
+  - `dart format --output=none --set-exit-if-changed bin lib test tool`: **PASS** (45 Dart files, 0 changes).
+  - `dart analyze`: **PASS** (`No issues found!` — 0 errors, 0 warnings, 0 infos).
+  - `dart test`: **PASS** (**486 / 486 tests passed**; 414 inherited + 37 negative static fixtures + 12 regression/CLI + 11 Stage 2 semantic/workspace/suppression + 4 Stage 3 runtime/VM Service capture + 8 Stage 4 CLI/cache/lock/security tests).
+  - `bash tool/verify.sh`: **PASS** (`Refino verification script completed.`; `example/consumer` resolved `2/2` semantic units cleanly across `full_audit`, `architecture__naming__structure`, and `fix_preview__structure`).
+- **Completed milestones in `0.1.0-beta.1`:**
+  - `REF-006`: Unified single-pass `AnalysisContextCollection` (`SemanticScan.embeddedDiagnostics`) + fixed-point bounded loop iteration, `SwitchExpression`, and `TryStatement` exception-edge flow.
+  - `REF-007`: All 28 remaining semantic contract gaps closed (`semanticIds` expanded 27 → **53** in `lib/src/semantic/semantic_gaps.dart` & `knowledge/semantic_routes.json`; structural Kotlin/Java/Swift/Obj-C analyzer in `lib/src/native_analyzer.dart` for `E06-02`/`E07-02`; `0` remaining `further_semantic_work` entries in `knowledge/semantic_review.json`).
+  - `REF-008`: Dart 3.5+ Pub Workspace resolution (`workspace:` / `resolution: workspace`) and formal expiring `suppressions:` in `refino.yaml` (rendered across JSON/HTML/MD/PDF, excluded from pass credit).
+  - `REF-009`: Opt-in authorized runtime, Git, Flutter SDK, device, test, LCOV coverage, and loopback-only token-redacted WebSocket JSON-RPC VM Service capture (`lib/src/capture/runtime_capture.dart`).
+  - `REF-010` / `REF-011`: Activated all remaining Phase 1 CLI commands (`--changed`, `--baseline`, `--compare`, `--report`, `--open-report`, `--evidence`, `--validate`, `--*-preview`, `--no-cache`, `--verbose`, `--use-system-proxy`), exclusive `ScopeLock` with `SIGINT` cleanup, snapshot-safe local analysis cache (`Refino/cache/`), bounded PDF pagination cap (400 detailed items), and adversarial security tests.
+- **Measured Scale Benchmarks (full 124-rule audit + semantic indexing + 4-format report generation):**
+  - 50 Dart files: cold `2,517 ms` (`338.8 MB` peak RSS) → warm `1,138 ms` (`230.7 MB`, cache hit = `true`, `2.21×` faster).
+  - 300 Dart files: cold `3,132 ms` (`349.0 MB` peak RSS) → warm `1,305 ms` (`255.5 MB`, cache hit = `true`, `2.40×` faster).
+  - 1,000 Dart files: cold `4,620 ms` (`408.7 MB` peak RSS) → warm `1,605 ms` (`301.1 MB`, cache hit = `true`, `2.88×` faster).
+- **Real Flutter 3.47.4 Consumer Validation (`flutter pub get` + `dart run refino --capture-flutter-sdk --no-open`):**
+  - Exit `0`, elapsed `6,978 ms`, peak RSS `930.5 MB`, `0` rule errors across all 124 contracts, all 5 report files generated cleanly.
+  - Seeded violations (`lib/BadWidget.dart`): detected `A04-01`, `A08-01`, `D09-01`, `F03-01` (undisposed `TextEditingController`), `F09-02` (`setState` after `await` without `mounted`), and `Q09-01` (empty catch).
+  - Clean Flutter control (`lib/clean_screen.dart`): `0` false positives.
+- **`dart pub publish --dry-run` Audit (kept `publish_to: none`):**
+  - Compressed archive size: `305 KB` (with `.pubignore` excluding IDE files).
+  - Remaining pre-publish user decisions: choose & add root `LICENSE` (replaces `docs/LICENSE_PENDING.md`), set public `repository`/`homepage` in `pubspec.yaml`, optionally rename `docs/` → `doc/`, verify `refino` package-name availability on pub.dev, and run cross-platform CI on Windows/Linux.

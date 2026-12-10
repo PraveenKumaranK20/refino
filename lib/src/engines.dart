@@ -14,6 +14,7 @@ import 'catalog.dart';
 import 'diagnostics.dart';
 import 'discovery.dart';
 import 'model.dart';
+import 'native_analyzer.dart';
 import 'semantic/semantic_engine.dart';
 
 part 'extended_static.dart';
@@ -226,18 +227,107 @@ class Evaluation {
     }
   }
 
-  List<RuleOutcome> finish() => [
-    for (final id in (selected.toList()..sort()))
-      RuleOutcome(
-        id,
-        _statuses[id] ?? 'not_assessed',
-        _details[id] ??
-            (implementedIds.contains(id)
-                ? 'Prerequisite evidence unavailable.'
-                : 'Specified in catalog; executable rule not implemented in this alpha.'),
-        _findings[id] ?? [],
+  List<RuleOutcome> finish() {
+    final suppressions = _parseSuppressions(s.policy['suppressions']);
+    return [
+      for (final id in (selected.toList()..sort()))
+        () {
+          final rawFindings = _findings[id] ?? const <Finding>[];
+          final active = <Finding>[];
+          final suppressed = <SuppressedFinding>[];
+          for (final f in rawFindings) {
+            final match = _matchSuppression(suppressions, f);
+            if (match != null) {
+              suppressed.add(
+                SuppressedFinding(
+                  f,
+                  reason: match.reason,
+                  owner: match.owner,
+                  expiresUtc: match.expiresUtc,
+                ),
+              );
+            } else {
+              active.add(f);
+            }
+          }
+          return RuleOutcome(
+            id,
+            _statuses[id] ?? 'not_assessed',
+            _details[id] ??
+                (implementedIds.contains(id)
+                    ? 'Prerequisite evidence unavailable.'
+                    : 'Specified in catalog; executable rule not implemented in this alpha.'),
+            active,
+            suppressed,
+          );
+        }(),
+    ];
+  }
+}
+
+class _SuppressionRule {
+  final String ruleId, reason, owner;
+  final String? path, expiresUtc;
+  const _SuppressionRule({
+    required this.ruleId,
+    required this.reason,
+    required this.owner,
+    this.path,
+    this.expiresUtc,
+  });
+}
+
+List<_SuppressionRule> _parseSuppressions(dynamic raw) {
+  if (raw is! List) return const [];
+  final now = DateTime.now().toUtc();
+  final out = <_SuppressionRule>[];
+  for (final item in raw) {
+    final m = mapOf(item);
+    final ruleId = m['ruleId'], reason = m['reason'], owner = m['owner'];
+    final path = m['path'], expires = m['expiresUtc'];
+    if (ruleId is! String ||
+        ruleId.trim().isEmpty ||
+        reason is! String ||
+        reason.trim().isEmpty ||
+        owner is! String ||
+        owner.trim().isEmpty) {
+      continue;
+    }
+    if (expires is String && expires.trim().isNotEmpty) {
+      final parsed = DateTime.tryParse(expires);
+      if (parsed == null || parsed.toUtc().isBefore(now)) continue;
+    }
+    out.add(
+      _SuppressionRule(
+        ruleId: ruleId.trim(),
+        reason: reason.trim(),
+        owner: owner.trim(),
+        path: path is String && path.trim().isNotEmpty
+            ? slash(path.trim())
+            : null,
+        expiresUtc: expires is String && expires.trim().isNotEmpty
+            ? expires.trim()
+            : null,
       ),
-  ];
+    );
+  }
+  return out;
+}
+
+_SuppressionRule? _matchSuppression(List<_SuppressionRule> rules, Finding f) {
+  for (final r in rules) {
+    if (r.ruleId != f.rule) continue;
+    if (r.path != null) {
+      final pattern = r.path!;
+      if (pattern.endsWith('/')) {
+        if (!f.path.startsWith(pattern)) continue;
+      } else if (f.path != pattern) {
+        continue;
+      }
+    }
+    return r;
+  }
+  return null;
 }
 
 Future<List<RuleOutcome>> evaluate(
@@ -265,7 +355,7 @@ Future<List<RuleOutcome>> evaluate(
           )
         : allowExecution
         ? await officialDiagnostics(s)
-        : await embeddedDiagnostics(s);
+        : sem.embeddedDiagnostics ?? await embeddedDiagnostics(s);
     for (final id in diagnosticIds.where(selected.contains)) {
       if (flutterIds.contains(id) && !s.flutter) {
         e.set(id, 'not_applicable', 'Flutter dependency not detected.');
@@ -317,10 +407,10 @@ Future<List<RuleOutcome>> evaluate(
           e._statuses[issue.rule] == 'not_applicable')
         continue;
       final unit = units[issue.path];
-      if (unit == null) continue;
+      if (unit == null && issue.path != 'pubspec.yaml') continue;
       // Keep distinct semantic evidence; deduplicate against an existing
       // finding at the identical rule/location (e.g. analyzer lint).
-      final line = unit.line(issue.offset), col = unit.column(issue.offset);
+      final line = unit?.line(issue.offset), col = unit?.column(issue.offset);
       final prior = e._findings[issue.rule];
       if (prior != null) {
         final at = prior.indexWhere(
@@ -338,7 +428,7 @@ Future<List<RuleOutcome>> evaluate(
         issue.path,
         issue.evidence,
         source: unit,
-        offset: issue.offset,
+        offset: unit == null ? null : issue.offset,
         kind: 'candidate',
         severity: 'medium',
         recommendation: issue.recommendation,
@@ -946,8 +1036,29 @@ class _Branches extends RecursiveAstVisitor<void> {
   }
 
   @override
+  void visitSwitchCase(SwitchCase n) {
+    count++;
+    super.visitSwitchCase(n);
+  }
+
+  @override
+  void visitSwitchPatternCase(SwitchPatternCase n) {
+    count++;
+    super.visitSwitchPatternCase(n);
+  }
+
+  @override
+  void visitSwitchExpressionCase(SwitchExpressionCase n) {
+    count++;
+    super.visitSwitchExpressionCase(n);
+  }
+
+  @override
   void visitBinaryExpression(BinaryExpression n) {
-    if (n.operator.lexeme == '&&' || n.operator.lexeme == '||') count++;
+    if (n.operator.lexeme == '&&' ||
+        n.operator.lexeme == '||' ||
+        n.operator.lexeme == '??')
+      count++;
     super.visitBinaryExpression(n);
   }
 

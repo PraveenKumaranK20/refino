@@ -367,6 +367,25 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
           b.write(
             '<p>No findings emitted by the executed checks. Review coverage before drawing conclusions.</p>',
           );
+        if (r.suppressedFindings.isNotEmpty) {
+          b.write(
+            _details(
+              'Suppressed findings (${r.suppressedFindings.length}; excluded from pass credit)',
+              _table(
+                ['Rule', 'Path', 'Owner', 'Reason', 'Expires UTC'],
+                r.suppressedFindings.map(
+                  (sf) => [
+                    sf.finding.rule,
+                    sf.finding.path,
+                    sf.owner,
+                    sf.reason,
+                    sf.expiresUtc ?? 'none',
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
         break;
       case 'recommendations':
         b.write(

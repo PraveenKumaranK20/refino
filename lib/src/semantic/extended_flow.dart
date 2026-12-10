@@ -213,6 +213,14 @@ class _FlowAnalysis {
       s.guarded = false;
       return;
     }
+    if (e is SwitchExpression) {
+      expression(e.expression, s);
+      for (final c in e.cases) {
+        expression(c.expression, s);
+      }
+      s.unknown = true;
+      return;
+    }
     if (e is InstanceCreationExpression) {
       for (final a in e.argumentList.arguments) {
         final argExpr = a.argumentExpression;
@@ -365,34 +373,91 @@ class _FlowAnalysis {
         if (st.elseStatement != null) ...statement(st.elseStatement!, b) else b,
       ];
     }
+    if (st is EmptyStatement) return [s];
+    if (st is AssertStatement) {
+      expression(st.condition, s);
+      if (st.message != null) expression(st.message!, s);
+      return [s];
+    }
     if (st is WhileStatement || st is DoStatement || st is ForStatement) {
-      // Zero/one iteration approximation: do loops omit zero; initializer,
-      // update and arbitrary iterations not proven. Never certify cleanup.
+      // Bounded fixed-point loop iteration (up to 3 rounds) modeling loop
+      // initializers, condition, and back-edge taint/escape/await propagation.
+      final entry = s.copy();
+      if (st is ForStatement) {
+        final parts = st.forLoopParts;
+        if (parts is ForPartsWithDeclarations) {
+          for (final v in parts.variables.variables) {
+            if (v.initializer != null) expression(v.initializer!, entry);
+            assign(
+              _canonical(v.declaredFragment?.element),
+              v.initializer,
+              entry,
+            );
+          }
+          if (parts.condition != null) expression(parts.condition!, entry);
+        } else if (parts is ForPartsWithExpression) {
+          if (parts.initialization != null) {
+            expression(parts.initialization!, entry);
+          }
+          if (parts.condition != null) expression(parts.condition!, entry);
+        } else if (parts is ForEachParts) {
+          expression(parts.iterable, entry);
+        }
+      }
       final body = st is WhileStatement
           ? st.body
           : st is DoStatement
           ? st.body
           : (st as ForStatement).body;
-      final one = s.copy()
-        ..unknown = true
-        ..guarded = false;
-      if (st is WhileStatement) expression(st.condition, one);
       edge(st.offset, body.offset, 'loop_body_candidate');
       edge(body.offset, st.offset, 'back_edge_candidate');
       edge(st.offset, st.end, 'loop_exit_candidate');
-      final out = statement(body, one);
-      for (final p in out) {
-        if (p.exit == 'break' || p.exit == 'continue') p.exit = 'normal';
-        p.unknown = true;
-        p.guarded = false;
-      }
-      return [
+      var frontier = <_FlowState>[
+        entry.copy()
+          ..unknown = true
+          ..guarded = false,
+      ];
+      final exits = <_FlowState>[
         if (st is! DoStatement)
-          (s.copy()
+          (entry.copy()
             ..unknown = true
             ..guarded = false),
-        ...out,
       ];
+      final seenSigs = <String>{};
+      for (var iter = 0; iter < 3 && frontier.isNotEmpty; iter++) {
+        final nextFrontier = <_FlowState>[];
+        for (final cur in frontier) {
+          final runState = cur.copy();
+          if (st is WhileStatement) expression(st.condition, runState);
+          for (final p in statement(body, runState)) {
+            if (st is DoStatement) expression(st.condition, p);
+            if (p.exit == 'break') {
+              exits.add(
+                p
+                  ..exit = 'normal'
+                  ..unknown = true
+                  ..guarded = false,
+              );
+              continue;
+            }
+            if (p.exit == 'return' || p.exit == 'throw') {
+              exits.add(p..unknown = true);
+              continue;
+            }
+            p.exit = 'normal';
+            p.unknown = true;
+            p.guarded = false;
+            final sig =
+                '${p.awaited}:${p.tainted.length}:${p.cleaned.length}:${p.escaped.length}';
+            exits.add(p.copy());
+            if (seenSigs.add(sig) && nextFrontier.length < 16) {
+              nextFrontier.add(p);
+            }
+          }
+        }
+        frontier = nextFrontier;
+      }
+      return exits.take(64).toList();
     }
     if (st is SwitchStatement) {
       expression(st.expression, s);
@@ -441,15 +506,19 @@ class _FlowAnalysis {
       edge(st.offset, st.body.offset, 'try');
       final body = block(st.body, [s.copy()..unknown = true]);
       final paths = <_FlowState>[...body];
+      // Merge awaited/tainted/escaped effects observed inside try body so catch
+      // blocks see suspension or taint that occurred before an exception.
+      final catchBase = s.copy()
+        ..unknown = true
+        ..guarded = false;
+      for (final bp in body) {
+        if (bp.awaited) catchBase.awaited = true;
+        catchBase.tainted.addAll(bp.tainted);
+        catchBase.escaped.addAll(bp.escaped);
+      }
       for (final c in st.catchClauses) {
         edge(st.offset, c.body.offset, 'exception_candidate');
-        paths.addAll(
-          block(c.body, [
-            s.copy()
-              ..unknown = true
-              ..guarded = false,
-          ]),
-        );
+        paths.addAll(block(c.body, [catchBase.copy()]));
       }
       final fin = st.finallyBlock;
       if (fin == null) return paths;

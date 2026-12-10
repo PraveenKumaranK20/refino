@@ -1,8 +1,10 @@
 # refino.
 
-**Engineer Better.** — Dart & Flutter engineering intelligence.
+**Engineer Better.** — Standalone, deterministic Dart & Flutter engineering intelligence platform.
 
-Development alpha `0.1.0-alpha.7.1` (Phase 1 only). Alpha 7 adds bounded resolved semantic indexing, local symbol/reference/call and inheritance graphs, typed lifecycle and async candidates, framework role hints, resolved dependency evidence and recommendation impact enrichment. Revision 1 extends the same Alpha 7 milestone with bounded structured flow, assignment/taint paths, helper summaries, local dispatch candidates and a review of all 124 contracts. See [Extended Semantic Analysis](docs/SEMANTIC_EXTENSION.md) and [Contract Review](docs/SEMANTIC_CONTRACT_REVIEW.md). The original [Semantic Analysis](docs/SEMANTIC_ANALYSIS.md) describes the foundation. This is actual Dart source, not a published or verified binary. All 124 catalog IDs now have bounded evaluation paths: 88 source/configuration/SDK checks (41 retained and 47 added), and 36 normalized external-evidence evaluators. This is route coverage, not complete contract fulfillment. Some source checks are policy-dependent or heuristic; All 36 evidence paths now have bounded local, opt-in public-registry, artifact-normalization or derived inventory routes. This does not mean all 36 are automatically captured. All newly added checks are partial or not assessed, never verified passes. No AI, Python, model, provider, cloud backend, global install or production imports.
+Beta `0.1.0-beta.1` (Phase 1 only — SDK-verified on Dart `3.13.3` / Flutter `3.47.4`, zero AI dependencies).
+
+Refino unifies single-pass resolved Dart Analyzer 14.x semantic indexing, 124 catalog engineering rule contracts (53 semantically enhanced Dart/Flutter routes, structural Kotlin/Java/Swift/Obj-C native channel analysis, and 36 bounded external-evidence routes across 23 artifact kinds), 124 recommendation entries, opt-in authorized runtime/VM Service capture (`--capture-*`), Pub workspace support, formal expiring suppressions, snapshot-safe local analysis caching, Git `--changed` reverse-import closure auditing, and offline 4-format reporting (HTML, PDF, JSON schema v2, Markdown). No AI, Python, Node.js, cloud backend, global activation, or source modification is required.
 
 ## Alpha 6 — Extended evidence intelligence
 
@@ -18,20 +20,17 @@ All 124 rule contracts have inherited solution knowledge, exception handling gui
 
 The report includes an ordered `recommendations.json` alongside the four existing report formats. Run `dart run refino --fix-preview` or `dart run refino --structure --fix-preview` for a separate read-only preview report. See `docs/RECOMMENDATION_ENGINE.md` for supported behavior and remaining limitations.
 
-## Start with a safe test project (Windows)
+## Quick verification (Dart 3.13+ / Flutter 3.47+)
 
-1. Extract the ZIP into `E:\Tools\refino_alpha7` (adjust the path to yours).
-2. Open PowerShell in that package. Ensure the Dart SDK from your Flutter installation is on PATH.
-
-```powershell
-cd E:\Tools\refino_alpha7
+```bash
 dart --version
 dart pub get
 dart analyze
 dart test
+bash tool/verify.sh
 ```
 
-The environment that authored this source had no Dart or Flutter SDK and no working SDK download access. These are the first required verification commands, not commands already executed. The analyzer is pinned to 7.7.1 (minimum Dart 3.5) as a provisional API target. Current Flutter/test/code-generator constraints may conflict, and newer syntax may be unsupported. Do not bypass dependency resolution using overrides in a production project.
+`0.1.0-beta.1` targets `analyzer ^14.0.0` (modern Element2/Fragment API, minimum Dart SDK `^3.13.0`), `pdf ^3.13.1`, and `xml ^7.0.0` with zero `dependency_overrides`. See `docs/VERIFICATION.md` for full local SDK verification, scale benchmarks (50 / 300 / 1,000 files), and real Flutter consumer validation records.
 
 ## Test through the actual consumer workflow
 
@@ -63,20 +62,28 @@ dart run refino
 
 No imports or changes to main.dart. `flutter pub add --dev refino` is the intended future pub.dev installation, not a usable release instruction today. The package is explicitly unpublished (`publish_to: none`). Standard audits do not invoke builds/tests/upgrades or external AI. Refino writes local reports only; the host `dart run` command may resolve dependencies before launching the program.
 
-## Full, focused and combined commands
+## Full, focused, utility and capture commands
 
-```powershell
+```bash
 dart run refino
 dart run refino --structure
 dart run refino --architecture --structure --naming
 dart run refino --packages --plugins
 dart run refino --security
 dart run refino --quick
+dart run refino --changed --baseline HEAD
+dart run refino --rename-preview
+dart run refino --report
+dart run refino --compare
+dart run refino --validate
+dart run refino --evidence
 dart run refino --commands
 dart run refino --help
 ```
 
-Every catalog domain is selectable. Missing policy, data or compatible evidence produces partial or not-assessed status, never a false pass. `--deep` is reserved for Phase 2 and rejects execution. Use `--no-open` on headless or sensitive machines. The default embedded analyzer can differ from the installed SDK; its diagnostics are candidates, not guaranteed equivalent to `dart analyze`. If you trust the project and explicitly permit SDK/plugin execution, add `--allow-execution` to invoke the installed SDK analyzer; analyzer plugins can execute code. `--offline` forbids that opt-in. `--skip-sdk` bypasses diagnostic collection and resolved semantic indexing.
+Opt-in authorized capture flags (`--capture-git`, `--capture-flutter-sdk`, `--capture-devices`, `--capture-tests`, `--capture-coverage`, `--capture-vm-uri <ws>`) remain strictly off unless explicitly passed by the developer.
+
+Every catalog domain is selectable. Missing policy, data or compatible evidence produces partial or not-assessed status, never a false pass. `--deep`, `--configure`, and `--status` remain reserved for Phase 2 and reject execution. Use `--no-open` on headless or sensitive machines. Local analysis results are cached snapshot-safely under `Refino/cache/` (bypass with `--no-cache`) and guarded by an exclusive per-scope lock file. Use `--use-system-proxy` alongside `--allow-network` in corporate proxy environments, and `--verbose` for sanitized diagnostic error details.
 
 ## Reports
 
@@ -111,11 +118,11 @@ After a baseline audit, `findings.json` contains the source snapshot digest. Sup
 
 ## Coverage and limitations
 
-- Parsed AST plus limited literal graph, not a comprehensive resolved symbol graph. Heuristics are candidate findings, not proven defects.
-- No automatic runtime/device capture, native execution, business logic proof, or AI. 36 bounded collector/normalizer routes support selected raw or producer-attested artifact inputs and opt-in registry metadata. Specialized descriptors require real capture producers; no live device/VM, signing or semantic export is performed. All 36 retain manual evidence support.
-- No full workspace support, advanced analyzer adapter compatibility or calibrated health score. Source limits, unreadable files and symlinks are reported as gaps. Analyzer option parity has not been validated.
-- No automatic fixes or package removal. Read-only application inspection; output directories checked for symlinks, staging and snapshot check used; not hardened against adversarial concurrent filesystem modification.
-- The full 124-rule specification remains the validation target. Full contract semantics, collectors, evidence adapters and benchmark accuracy are not certified. `docs/IMPLEMENTATION_STATUS.md` lists each contract and its source status.
+- All 124 catalog contracts have bounded evaluation paths: 53 semantically enhanced Dart/Flutter routes (`knowledge/semantic_routes.json`, `0` remaining `further_semantic_work` items in `knowledge/semantic_review.json`), structural brace-balanced Kotlin/Java/Swift/Obj-C native channel analysis (`E06-02`, `E07-02`), configuration/SDK routes, and 36 bounded external-evidence routes (23 artifact kinds). Bounded static and semantic heuristics remain review candidates, not mathematical whole-program proof.
+- No automatic runtime/device capture, native execution, business logic proof, or AI. Opt-in `--capture-*` flags execute only when explicitly requested and record loopback-only, token-redacted, SHA-256-verified evidence under `Refino/evidence/`.
+- Pub workspace roots (`workspace:` / `resolution: workspace`) and formal expiring `suppressions:` in `refino.yaml` are supported; suppressed findings are reported visibly and never receive pass credit in `boundedConformance`. No calibrated application health score is emitted (`healthScore: null`).
+- No automatic source edits, package removals, or Git mutations. Output directories and cache/lock paths reject symlinks; HTML escapes all untrusted strings and enforces a strict offline CSP; PDF detailed sections cap at 400 items with an explicit truncation notice pointing to `findings.json`/`index.html`.
+- Package remains `publish_to: none` pending final open-source license selection (`docs/LICENSE_PENDING.md`), public repository URL, and pub.dev package-name clearance. See `docs/VERIFICATION.md` for measured SDK verification and benchmark evidence.
 
 ## Project structure
 
