@@ -95,3 +95,14 @@ Alpha 3 host checks completed: JSON and YAML parsed; original catalog matched Al
   - Root `LICENSE` added (MIT License, replacing `LICENSE_PENDING.md`), `publish_to: none` removed, `homepage` / `repository` / `issue_tracker` / `topics` added to `pubspec.yaml`, `docs/` renamed to `doc/`, and `.github/workflows/ci.yml` added for Ubuntu Linux / macOS / Windows CI verification.
   - Verified live via `https://pub.dev/api/packages/refino` (`HTTP/2 404 NoSuchKey`): package name **`refino`** is available on pub.dev.
   - `dart pub publish --dry-run`: **0 errors, 0 warnings** (ready for user-triggered `dart pub publish`).
+- **Option C — Complete Engineering Workspace Integration & Live HMS Parity Verification:**
+  - `dart format --output=none --set-exit-if-changed bin lib test tool`: **PASS** (49 files, 0 changes).
+  - `dart analyze --fatal-infos`: **PASS** (`No issues found!`).
+  - `dart test`: **PASS** (**490 / 490 tests passed**, including `test/workspace_consolidation_test.dart` covering all 11 consolidation checks, 10,000-occurrence conservation, dynamic 5-controller `F03-01` batching, Flutter/Dart palette & no-animation checks, and 4 layout fixtures).
+  - `bash tool/verify.sh`: **PASS** (`example/consumer` 2/2 units resolved across all 3 scopes).
+  - **Live Fresh HMS Audit Comparison (unchanged HMS copy vs. approved Option C workspace):**
+    - Raw findings: `52` (`48` candidates + `4` observations) — **exact match** (`52 == 52`, `100%` fingerprint parity).
+    - Consolidated review batches: `25` (`HMS-01`..`HMS-25`) — **exact match** (`25 == 25`), occurrence conservation `52 == 52`.
+    - `F03-01` (`GuestFormPageState`): all 5 `TextEditingController` fields (`name`, `email`, `phone`, `country`, `notes`) merged into `HMS-01` with exact locations `197:9`–`201:9` and merged conditional cleanup snippet.
+    - Coverage: `3` evaluated / `58` partial / `63` not assessed (`124` total, `0` errors) — **exact match**.
+    - Artifacts: HTML `358 KB` (`node --check` exit `0`, zero gradients/animations), PDF `29.6 KB` (`6` pages, all `25` batches & all `48` candidate locations retained), Markdown `717` lines (down from `3,696` lines in original baseline).

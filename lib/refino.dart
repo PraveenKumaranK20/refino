@@ -33,3 +33,14 @@ export 'src/storage/cache_and_lock.dart'
         readOutcomeCache,
         writeOutcomeCache,
         changedFilesClosure;
+export 'src/reporting/workspace_consolidation.dart'
+    show
+        WorkspaceOccurrence,
+        WorkspaceBatch,
+        WorkspaceResult,
+        WorkspaceReviewTask,
+        ReviewAreaSummary,
+        WorkspaceModel,
+        consolidateWorkspace,
+        workspaceEscape,
+        buildWorkspaceModel;

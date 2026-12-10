@@ -1,5 +1,6 @@
 import '../catalog.dart';
 import '../model.dart';
+import 'workspace_consolidation.dart';
 
 const divisions = {
   'D': 'Dart Language & Runtime',
@@ -310,6 +311,7 @@ class ReportView {
   late final List<Map<String, dynamic>> sectionSummaries = [
     for (final s in visibleSections) _section(s),
   ];
+  late final WorkspaceModel workspace = buildWorkspaceModel(report);
   ReportView(
     this.report, {
     this.comparison = const {
@@ -359,6 +361,7 @@ class ReportView {
     'metrics': metrics,
     'divisionMetrics': divisionMetrics,
     'sections': sectionSummaries,
+    'workspace': workspace.toJson(),
     'relocations': relocations,
     'comparison': comparison,
     'references': references,

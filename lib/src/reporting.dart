@@ -5,7 +5,6 @@ import 'package:path/path.dart' as p;
 
 import 'commands.dart';
 import 'model.dart';
-import 'catalog.dart';
 import 'reporting/report_view.dart';
 import 'reporting/comparison.dart';
 import 'reporting/html_renderer.dart';
@@ -38,113 +37,78 @@ String renderHtml(AuditReport r, {ReportView? view}) =>
     renderInteractiveHtml(r, view ?? ReportView(r));
 String renderPlan(AuditReport r, {ReportView? view}) {
   final v = view ?? ReportView(r);
+  final ws = v.workspace;
+  final status = objectOf(v.metrics['statusCounts']);
+  final evaluated = status['evaluated'] as int? ?? 0;
+  final partial = status['partial'] as int? ?? 0;
+  final notAssessed = status['not_assessed'] as int? ?? 0;
+  final actionable = ws.candidateCount + ws.confirmedCount;
+
   final out = StringBuffer(
-    '# Refino improvement plan\n\nProject: ${md(r.project)} | ${md(r.scope)} | $version\n\nDevelopment alpha. Candidates require review; no automatic edits.\n',
+    '# ${md(r.project)} — Engineering improvement plan\n\n'
+    'Scope: ${md(r.scope)} | Refino $version | Host Dart ${md(r.sdk)}\n\n'
+    'All suggested changes are conditional review items. No application source has been modified.\n',
   );
-  out.writeln('\n## Audit summary\n');
-  out.writeln('- Emitted findings: ${r.findings.length}');
+  out.writeln('\n## Review sequence\n');
+  out.writeln(
+    '${ws.tasks.length} review batches · $actionable actionable occurrences · ${ws.observations.length} observations. '
+    '$evaluated/${r.outcomes.length} fully evaluated; $partial partial; $notAssessed not assessed.',
+  );
   if (r.suppressedFindings.isNotEmpty) {
     out.writeln('- Suppressed findings: ${r.suppressedFindings.length}');
   }
   final semantic = objectOf(r.reportFacts['semanticAnalysis']);
   if (semantic.isNotEmpty) {
     out.writeln('- Semantic analysis: ${md(semantic['detail'].toString())}');
-    out.writeln(
-      '- Indexed local symbols: ${semantic['localSymbols']}; local reference sites: ${semantic['localReferenceSites']}; static call sites: ${semantic['staticCallSites']}',
-    );
-    if (semantic.containsKey('flowFunctions'))
-      out.writeln(
-        '- Modeled flow functions: ${semantic['flowFunctions']}; incomplete: ${semantic['incompleteFlowFunctions']}; candidate dispatch sites: ${semantic['virtualDispatchSites']}.',
-      );
   }
-  out.writeln(
-    '- Fully evaluated coverage: ${v.metrics['fullyEvaluatedPercent'] ?? 'Not assessed'}',
-  );
-  final score = objectOf(v.metrics['boundedConformance']);
-  out.writeln(
-    '- Provisional bounded conformance: ${score['value'] ?? 'Not assessed'} (${score['eligibleRules']} eligible rules)',
-  );
-  out.writeln('- ${md(score['note'].toString())}');
   out.writeln(
     '- Comparison: ${md(v.comparison['status'].toString())}: ${md(v.comparison['reason'].toString())}',
   );
-  if (v.comparison['status'] == 'comparable_subset')
+  if (v.comparison['status'] == 'comparable_subset') {
     out.writeln(
       '- New: ${v.comparison['new']}; no longer observed: ${v.comparison['noLongerObserved']}; unchanged: ${v.comparison['unchanged']}',
     );
-  final plan = r.recommendations;
-  if (plan != null) {
-    out.writeln(
-      '\nReview-only action plan. Confirm ownership and evidence before implementing any proposal.',
-    );
-    for (final a in plan.actions) {
-      out.writeln('\n## ${a.id} — ${md(a.title)}');
-      out.writeln('\n- Rules: ${a.rules.join(', ')}');
-      out.writeln('- Path: ${md(a.path)}');
-      out.writeln(
-        '- Classification: ${a.classification}; severity: ${a.severity}; status: ${a.status}; level: ${a.level}',
-      );
-      out.writeln('- Root cause: ${md(a.rootCause)}');
-      out.writeln(
-        '- Confidence: ${md(a.confidence)}; risk: ${a.risk}; effort: ${a.effort}',
-      );
-      out.writeln('- Recommendation: ${md(a.guidance)}');
-      for (final section in <String, List<String>>{
-        'Evidence': a.evidence,
-        'Known affected files': a.affectedFiles,
-        'Prerequisites / conflicts': a.prerequisites,
-        'Alternatives': a.alternatives,
-        'Validation': a.validation,
-        'Limitations': a.limitations,
-        'References': a.references,
-        'Dependencies': a.dependsOn,
-      }.entries) {
-        if (section.value.isEmpty) continue;
-        out.writeln('\n**${section.key}**\n');
-        for (final v in section.value) out.writeln('- ${md(v)}');
-      }
-      if (a.proposal.isNotEmpty) {
-        out.writeln('\n**Structured preview (review only)**\n');
-        for (final item in a.proposal.entries)
-          out.writeln('- ${md(item.key)}: ${md(jsonEncode(item.value))}');
-      }
-    }
-    if (plan.actions.isEmpty)
-      out.writeln(
-        '\nNo recommendations for emitted findings; inspect rule coverage.',
-      );
-    out.writeln('\n## Evidence and coverage tasks\n');
-    for (final t in plan.evidenceTasks) {
-      out.writeln('\n### ${t.ruleId} — ${md(t.title)}');
-      out.writeln('- Status: ${t.status} — ${md(t.reason)}');
-      out.writeln('- Required facts: ${md(t.requiredFacts)}');
-      for (final v in t.validation) out.writeln('- Validation: ${md(v)}');
-      for (final v in t.references) out.writeln('- Reference: ${md(v)}');
-    }
-  } else {
-    final findings = r.findings.toList()
-      ..sort(
-        (a, b) => (severities[b.severity] ?? 0).compareTo(
-          severities[a.severity] ?? 0,
-        ),
-      );
-    for (final f in findings) {
-      final title = md((byId[f.rule]?['title'] ?? '').toString());
-      final location = md(f.path) + (f.line == null ? '' : ':${f.line}');
-      out.writeln('\n## ${f.rule} — $title');
-      out.writeln('\n- Location: `$location`');
-      out.writeln('- Classification: ${f.kind} / ${f.severity}');
-      out.writeln('- Evidence: ${md(f.evidence)}');
-      out.writeln('- Recommendation: ${md(f.recommendation)}');
-      out.writeln(
-        '- Validation: Review affected callers and run appropriate analyzer/test checks after approval.',
-      );
-    }
-    if (findings.isEmpty)
-      out.writeln(
-        '\nNo findings emitted; inspect coverage before concluding quality.',
-      );
   }
+  out.writeln(
+    '\nGrouped by rule, file and known owner where available — not presumed common cause.',
+  );
+
+  for (final t in ws.tasks) {
+    out.writeln('\n## ${t.id} — ${md(t.title)}');
+    out.writeln('\n**${md(t.group)} | ${t.rule} | ${t.severity} | ${t.kind}**');
+    out.writeln(
+      '\nFile: `${md(t.path)}`${t.owner == null ? '' : ' | Owner: `${md(t.owner!)}`'}',
+    );
+    out.writeln('\n${md(t.advice)}');
+    out.writeln('\n**Locations**\n');
+    for (final o in t.occurrences) {
+      final orig = o.recommendationId == null
+          ? ''
+          : ' (original ${o.recommendationId})';
+      out.writeln('- `${md(o.location)}` — ${md(o.evidence)}$orig');
+    }
+    out.writeln('\n**Acceptance / validation:** ${md(t.validation)}');
+    if (t.example != null) {
+      out.writeln('\n**Conditional example, not an applied patch:**');
+      out.writeln('```dart\n${t.example}\n```');
+    }
+  }
+  if (ws.tasks.isEmpty) {
+    out.writeln(
+      '\nNo candidate or confirmed review batches emitted; inspect coverage before concluding quality.',
+    );
+  }
+
+  if (ws.observations.isNotEmpty) {
+    out.writeln('\n## Observations (separate from defects)\n');
+    for (final o in ws.observations) {
+      final orig = o.recommendationId == null
+          ? ''
+          : ' (original ${o.recommendationId})';
+      out.writeln('- ${o.rule} (`${md(o.location)}`): ${md(o.evidence)}$orig');
+    }
+  }
+
   final collection = objectOf(r.reportFacts['evidenceCollection']);
   if (collection.isNotEmpty) {
     out.writeln('\n## Evidence collection\n');
@@ -165,8 +129,9 @@ String renderPlan(AuditReport r, {ReportView? view}) {
     }
   }
   out.writeln('\n## Coverage gaps\n');
-  for (final o in r.outcomes.where((o) => o.status != 'evaluated'))
+  for (final o in r.outcomes.where((o) => o.status != 'evaluated')) {
     out.writeln('- ${o.id}: ${o.status} — ${md(o.detail)}');
+  }
   return out.toString();
 }
 

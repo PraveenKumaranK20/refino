@@ -57,6 +57,14 @@ Map<String, dynamic> collectReportFacts(Snapshot s, RunPlan plan) {
   final counter = _Counter();
   for (final u in s.source) u.unit.accept(counter);
   final files = s.units.map((u) => u.path).toList()..sort();
+  final fileClasses = <String, List<String>>{};
+  for (final u in s.source) {
+    final names = <String>[
+      for (final d in u.unit.declarations.whereType<ClassDeclaration>())
+        className(d),
+    ];
+    if (names.isNotEmpty) fileClasses[u.path] = names;
+  }
   final modules = <String, int>{},
       relations = <String, Map<String, int>>{},
       usage = <String, Set<String>>{};
@@ -194,6 +202,12 @@ Map<String, dynamic> collectReportFacts(Snapshot s, RunPlan plan) {
           {'from': a, 'to': b, 'filePairs': relations[a]![b]},
     ],
     'localFileEdgeCount': edges.values.fold<int>(0, (n, x) => n + x.length),
+    'localFileEdges': [
+      for (final from in (edges.keys.toList()..sort()))
+        for (final to in (edges[from]!.toList()..sort()))
+          {'from': from, 'to': to},
+    ].take(2000).toList(),
+    'fileClasses': fileClasses,
     'relationshipLimit': 'Distinct literal local import/export file pairs, including conditional alternatives; not a call graph or confirmed architecture.',
     'packages': packages,
     'lockfileState': lockState,

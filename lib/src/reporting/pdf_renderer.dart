@@ -1,810 +1,336 @@
-import 'dart:math' as math;
-
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
-import '../catalog.dart';
 import '../model.dart';
 import '../reporting.dart' show ascii;
 import 'report_view.dart';
 
-const _maxPdfActions = 25;
-const _maxPdfFindings = 120;
+// Safety ceiling only for extreme synthetic stress tests (e.g. 10k occurrences);
+// normal project reports render every batch and every exact location without truncation.
+const _maxPdfBatches = 500;
+const _maxPdfLocationsPerBatch = 100;
 
-final _navy = PdfColor.fromHex('#0F172A');
-final _slate = PdfColor.fromHex('#334155');
-final _muted = PdfColor.fromHex('#64748B');
-final _border = PdfColor.fromHex('#CBD5E1');
-final _surface = PdfColor.fromHex('#F8FAFC');
-final _teal = PdfColor.fromHex('#0D9488');
-final _tealSoft = PdfColor.fromHex('#CCFBF1');
-final _sky = PdfColor.fromHex('#0284C7');
-final _indigo = PdfColor.fromHex('#4F46E5');
-final _crit = PdfColor.fromHex('#E11D48');
-final _high = PdfColor.fromHex('#EA580C');
-final _med = PdfColor.fromHex('#CA8A04');
-final _low = PdfColor.fromHex('#0284C7');
-final _info = PdfColor.fromHex('#0D9488');
+final _primary = PdfColor.fromHex('#02569B');
+final _active = PdfColor.fromHex('#027DFD');
+final _accent = PdfColor.fromHex('#13B9FD');
+final _bg = PdfColor.fromHex('#F5F8FC');
+final _heroBg = PdfColor.fromHex('#E8F4FF');
+final _ink = PdfColor.fromHex('#16314B');
+final _muted = PdfColor.fromHex('#53677D');
+final _border = PdfColor.fromHex('#DCE5EF');
+final _slateBar = PdfColor.fromHex('#CBD5E1');
+final _critColor = PdfColor.fromHex('#9F1239');
+final _highColor = PdfColor.fromHex('#9A3412');
 
 PdfColor _sevColor(String sev) {
   switch (sev) {
     case 'critical':
-      return _crit;
+      return _critColor;
     case 'high':
-      return _high;
+      return _highColor;
     case 'medium':
-      return _med;
+      return _primary;
     case 'low':
-      return _low;
+      return _active;
     default:
-      return _info;
+      return _muted;
   }
 }
 
-String _clip(String raw, [int max = 180]) {
+String _safe(String raw, [int max = 420]) {
   final clean = ascii(raw).replaceAll(RegExp(r'\s+'), ' ').trim();
   final clipped = clean.length <= max
       ? clean
       : '${clean.substring(0, max - 3)}...';
-  return clipped.replaceAllMapped(RegExp(r'[^\s]{44}'), (m) => '${m[0]} ');
+  return clipped.replaceAllMapped(RegExp(r'[^\s]{54}'), (m) => '${m[0]} ');
 }
 
-pw.Widget _sectionTitle(String eyebrow, String title) => pw.Padding(
-  padding: const pw.EdgeInsets.only(top: 12, bottom: 6),
+pw.Widget _heading(String title) => pw.Padding(
+  padding: const pw.EdgeInsets.only(top: 12, bottom: 5),
   child: pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
       pw.Text(
-        ascii(eyebrow).toUpperCase(),
+        ascii(title),
         style: pw.TextStyle(
-          fontSize: 7,
+          fontSize: 13,
           fontWeight: pw.FontWeight.bold,
-          color: _teal,
-          letterSpacing: 1.1,
+          color: _primary,
         ),
       ),
-      pw.SizedBox(height: 1),
-      pw.Row(
-        children: [
-          pw.Text(
-            ascii(title),
-            style: pw.TextStyle(
-              fontSize: 12.5,
-              fontWeight: pw.FontWeight.bold,
-              color: _navy,
-            ),
-          ),
-          pw.SizedBox(width: 8),
-          pw.Expanded(child: pw.Container(height: 0.7, color: _border)),
-        ],
-      ),
+      pw.SizedBox(height: 2),
+      pw.Container(height: 0.8, color: _border),
     ],
   ),
 );
 
-pw.Widget _kpiCard(String label, String value, String sub, PdfColor accent) =>
-    pw.Expanded(
-      child: pw.Container(
-        padding: const pw.EdgeInsets.fromLTRB(9, 8, 9, 8),
-        decoration: pw.BoxDecoration(
-          color: _surface,
-          borderRadius: pw.BorderRadius.circular(6),
-          border: pw.Border.all(color: _border, width: 0.6),
-        ),
-        child: pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Container(width: 24, height: 2.5, color: accent),
-            pw.SizedBox(height: 5),
-            pw.Text(
-              ascii(label).toUpperCase(),
-              style: pw.TextStyle(
-                fontSize: 6.5,
-                fontWeight: pw.FontWeight.bold,
-                color: _muted,
-              ),
-            ),
-            pw.SizedBox(height: 2),
-            pw.Text(
-              ascii(value),
-              style: pw.TextStyle(
-                fontSize: 16,
-                fontWeight: pw.FontWeight.bold,
-                color: _navy,
-              ),
-            ),
-            pw.Text(
-              _clip(sub, 34),
-              style: pw.TextStyle(fontSize: 6.8, color: _muted),
-            ),
-          ],
-        ),
-      ),
-    );
-
-pw.Widget _pill(String label, PdfColor color) => pw.Container(
-  padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-  decoration: pw.BoxDecoration(
-    color: color,
-    borderRadius: pw.BorderRadius.circular(3),
-  ),
-  child: pw.Text(
-    ascii(label).toUpperCase(),
-    style: pw.TextStyle(
-      fontSize: 6.2,
-      fontWeight: pw.FontWeight.bold,
+pw.Widget _metricBox(String label, String value, String note) => pw.Expanded(
+  child: pw.Container(
+    padding: const pw.EdgeInsets.fromLTRB(9, 8, 9, 8),
+    decoration: pw.BoxDecoration(
       color: PdfColors.white,
+      border: pw.Border.all(color: _border, width: 0.7),
+      borderRadius: pw.BorderRadius.circular(5),
+    ),
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          ascii(label),
+          style: pw.TextStyle(
+            fontSize: 7,
+            fontWeight: pw.FontWeight.bold,
+            color: _muted,
+          ),
+        ),
+        pw.SizedBox(height: 2),
+        pw.Text(
+          ascii(value),
+          style: pw.TextStyle(
+            fontSize: 18,
+            fontWeight: pw.FontWeight.bold,
+            color: _primary,
+          ),
+        ),
+        pw.Text(
+          _safe(note, 34),
+          style: pw.TextStyle(fontSize: 6.8, color: _muted),
+        ),
+      ],
     ),
   ),
 );
 
-/// Vector Severity Donut Chart drawn with crisp polyline wedges.
-pw.Widget _vectorSeverityDonut(Map<String, dynamic> counts, int total) {
-  final order = ['critical', 'high', 'medium', 'low', 'info'];
-  final denom = total > 0 ? total.toDouble() : 1.0;
-
-  return pw.Container(
-    padding: const pw.EdgeInsets.all(10),
-    decoration: pw.BoxDecoration(
-      color: _surface,
-      borderRadius: pw.BorderRadius.circular(7),
-      border: pw.Border.all(color: _border, width: 0.6),
-    ),
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
+pw.Widget _table(List<String> headers, List<List<String>> rows) => pw.Table(
+  border: pw.TableBorder.all(color: _border, width: 0.5),
+  children: [
+    pw.TableRow(
+      decoration: pw.BoxDecoration(color: _heroBg),
       children: [
-        pw.Text(
-          'SEVERITY DISTRIBUTION',
-          style: pw.TextStyle(
-            fontSize: 7.5,
-            fontWeight: pw.FontWeight.bold,
-            color: _slate,
-          ),
-        ),
-        pw.SizedBox(height: 8),
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.center,
-          children: [
-            pw.Stack(
-              alignment: pw.Alignment.center,
-              children: [
-                pw.CustomPaint(
-                  size: const PdfPoint(92, 92),
-                  painter: (PdfGraphics canvas, PdfPoint size) {
-                    final cx = size.x / 2, cy = size.y / 2;
-                    final rOut = 42.0, rIn = 25.0;
-                    void drawRing(double startA, double endA, PdfColor color) {
-                      final steps = math.max(
-                        6,
-                        ((endA - startA).abs() * 18).ceil(),
-                      );
-                      canvas.setFillColor(color);
-                      for (var i = 0; i <= steps; i++) {
-                        final a = startA + (endA - startA) * i / steps;
-                        final x = cx + rOut * math.cos(a);
-                        final y = cy + rOut * math.sin(a);
-                        if (i == 0) {
-                          canvas.moveTo(x, y);
-                        } else {
-                          canvas.lineTo(x, y);
-                        }
-                      }
-                      for (var i = steps; i >= 0; i--) {
-                        final a = startA + (endA - startA) * i / steps;
-                        canvas.lineTo(
-                          cx + rIn * math.cos(a),
-                          cy + rIn * math.sin(a),
-                        );
-                      }
-                      canvas.closePath();
-                      canvas.fillPath();
-                    }
-
-                    if (total == 0) {
-                      drawRing(0, 2 * math.pi, _border);
-                      return;
-                    }
-                    var angle = math.pi / 2;
-                    for (final k in order) {
-                      final v = (counts[k] is num)
-                          ? (counts[k] as num).toDouble()
-                          : 0.0;
-                      if (v <= 0) continue;
-                      final sweep = 2 * math.pi * (v / denom);
-                      drawRing(angle, angle - sweep, _sevColor(k));
-                      angle -= sweep;
-                    }
-                  },
-                ),
-                pw.Column(
-                  mainAxisSize: pw.MainAxisSize.min,
-                  children: [
-                    pw.Text(
-                      '$total',
-                      style: pw.TextStyle(
-                        fontSize: 13,
-                        fontWeight: pw.FontWeight.bold,
-                        color: _navy,
-                      ),
-                    ),
-                    pw.Text(
-                      'TOTAL',
-                      style: pw.TextStyle(fontSize: 5.5, color: _muted),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            pw.SizedBox(width: 12),
-            pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  for (final k in order)
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.only(bottom: 4),
-                      child: pw.Row(
-                        children: [
-                          pw.Container(
-                            width: 7,
-                            height: 7,
-                            decoration: pw.BoxDecoration(
-                              color: _sevColor(k),
-                              borderRadius: pw.BorderRadius.circular(2),
-                            ),
-                          ),
-                          pw.SizedBox(width: 5),
-                          pw.Expanded(
-                            child: pw.Text(
-                              k.toUpperCase(),
-                              style: pw.TextStyle(fontSize: 7, color: _slate),
-                            ),
-                          ),
-                          pw.Text(
-                            '${counts[k] ?? 0}',
-                            style: pw.TextStyle(
-                              fontSize: 7.5,
-                              fontWeight: pw.FontWeight.bold,
-                              color: _navy,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
+        for (final col in headers)
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: pw.Text(
+              ascii(col),
+              style: pw.TextStyle(
+                fontSize: 7.5,
+                fontWeight: pw.FontWeight.bold,
+                color: _primary,
               ),
             ),
-          ],
-        ),
+          ),
       ],
     ),
-  );
-}
-
-/// Vector 6-Division Hexagonal Radar Chart showing assessed rule coverage.
-pw.Widget _vectorDivisionRadar(Map<String, dynamic> divisionMetrics) {
-  final keys = ['D', 'F', 'A', 'E', 'Q', 'P'];
-  const labels = ['Dart', 'Flutter', 'Arch', 'Pkgs', 'Quality', 'Perf'];
-  final ratios = <double>[];
-  for (final k in keys) {
-    final m = objectOf(divisionMetrics[k]);
-    final c = objectOf(m['statusCounts']);
-    final sel = (m['selected'] is int && (m['selected'] as int) > 0)
-        ? m['selected'] as int
-        : 1;
-    final assessed =
-        (c['evaluated'] as int? ?? 0) + (c['partial'] as int? ?? 0);
-    ratios.add((assessed / sel).clamp(0.14, 1.0));
-  }
-
-  return pw.Container(
-    padding: const pw.EdgeInsets.all(10),
-    decoration: pw.BoxDecoration(
-      color: _surface,
-      borderRadius: pw.BorderRadius.circular(7),
-      border: pw.Border.all(color: _border, width: 0.6),
-    ),
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Text(
-          '6-DIVISION ASSESSED RADAR',
-          style: pw.TextStyle(
-            fontSize: 7.5,
-            fontWeight: pw.FontWeight.bold,
-            color: _slate,
-          ),
-        ),
-        pw.SizedBox(height: 6),
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.center,
-          children: [
-            pw.CustomPaint(
-              size: const PdfPoint(94, 94),
-              painter: (PdfGraphics canvas, PdfPoint size) {
-                final cx = size.x / 2, cy = size.y / 2, maxR = 40.0;
-                // Concentric hex guides
-                canvas
-                  ..setStrokeColor(_border)
-                  ..setLineWidth(0.5);
-                for (final ring in [0.33, 0.66, 1.0]) {
-                  for (var i = 0; i < 6; i++) {
-                    final a = math.pi / 2 - i * math.pi / 3;
-                    final x = cx + maxR * ring * math.cos(a);
-                    final y = cy + maxR * ring * math.sin(a);
-                    if (i == 0) {
-                      canvas.moveTo(x, y);
-                    } else {
-                      canvas.lineTo(x, y);
-                    }
-                  }
-                  canvas
-                    ..closePath()
-                    ..strokePath();
-                }
-                // Axes
-                for (var i = 0; i < 6; i++) {
-                  final a = math.pi / 2 - i * math.pi / 3;
-                  canvas
-                    ..moveTo(cx, cy)
-                    ..lineTo(cx + maxR * math.cos(a), cy + maxR * math.sin(a))
-                    ..strokePath();
-                }
-                // Data polygon fill + stroke
-                canvas.setFillColor(_tealSoft);
-                for (var i = 0; i < 6; i++) {
-                  final a = math.pi / 2 - i * math.pi / 3;
-                  final x = cx + maxR * ratios[i] * math.cos(a);
-                  final y = cy + maxR * ratios[i] * math.sin(a);
-                  if (i == 0) {
-                    canvas.moveTo(x, y);
-                  } else {
-                    canvas.lineTo(x, y);
-                  }
-                }
-                canvas
-                  ..closePath()
-                  ..fillPath();
-
-                canvas
-                  ..setStrokeColor(_teal)
-                  ..setLineWidth(1.4);
-                for (var i = 0; i < 6; i++) {
-                  final a = math.pi / 2 - i * math.pi / 3;
-                  final x = cx + maxR * ratios[i] * math.cos(a);
-                  final y = cy + maxR * ratios[i] * math.sin(a);
-                  if (i == 0) {
-                    canvas.moveTo(x, y);
-                  } else {
-                    canvas.lineTo(x, y);
-                  }
-                }
-                canvas
-                  ..closePath()
-                  ..strokePath();
-              },
-            ),
-            pw.SizedBox(width: 10),
-            pw.Expanded(
-              child: pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < 6; i++)
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.only(bottom: 3),
-                      child: pw.Row(
-                        children: [
-                          pw.Expanded(
-                            child: pw.Text(
-                              labels[i],
-                              style: pw.TextStyle(fontSize: 6.8, color: _slate),
-                            ),
-                          ),
-                          pw.Text(
-                            '${(ratios[i] * 100).round()}% | ${objectOf(divisionMetrics[keys[i]])['findingCount'] ?? 0} fnd',
-                            style: pw.TextStyle(
-                              fontSize: 6.8,
-                              fontWeight: pw.FontWeight.bold,
-                              color: _navy,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-    ),
-  );
-}
-
-pw.Widget _compactBarCard(
-  String title,
-  List<MapEntry<String, int>> entries,
-  PdfColor barColor,
-  String emptyText,
-) {
-  final maxVal = entries.isEmpty || entries.first.value <= 0
-      ? 1
-      : entries.first.value;
-  return pw.Container(
-    padding: const pw.EdgeInsets.all(10),
-    decoration: pw.BoxDecoration(
-      color: _surface,
-      borderRadius: pw.BorderRadius.circular(7),
-      border: pw.Border.all(color: _border, width: 0.6),
-    ),
-    child: pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Text(
-          ascii(title).toUpperCase(),
-          style: pw.TextStyle(
-            fontSize: 7.5,
-            fontWeight: pw.FontWeight.bold,
-            color: _slate,
-          ),
-        ),
-        pw.SizedBox(height: 7),
-        if (entries.isEmpty)
-          pw.Text(
-            ascii(emptyText),
-            style: pw.TextStyle(fontSize: 7.5, color: _muted),
-          )
-        else
-          for (final e in entries)
+    for (var i = 0; i < rows.length; i++)
+      pw.TableRow(
+        decoration: pw.BoxDecoration(color: i.isEven ? PdfColors.white : _bg),
+        children: [
+          for (final cell in rows[i])
             pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 4.5),
-              child: pw.Row(
-                children: [
-                  pw.SizedBox(
-                    width: 96,
-                    child: pw.Text(
-                      _clip(
-                        e.key.length > 22
-                            ? '...${e.key.substring(e.key.length - 19)}'
-                            : e.key,
-                        24,
-                      ),
-                      style: pw.TextStyle(fontSize: 6.8, color: _slate),
-                    ),
-                  ),
-                  pw.SizedBox(width: 4),
-                  pw.Expanded(
-                    child: pw.Container(
-                      height: 6,
-                      decoration: pw.BoxDecoration(
-                        color: PdfColors.grey200,
-                        borderRadius: pw.BorderRadius.circular(3),
-                      ),
-                      alignment: pw.Alignment.centerLeft,
-                      child: pw.Container(
-                        width: (102 * e.value / maxVal).clamp(4.0, 102.0),
-                        height: 6,
-                        decoration: pw.BoxDecoration(
-                          color: barColor,
-                          borderRadius: pw.BorderRadius.circular(3),
-                        ),
-                      ),
-                    ),
-                  ),
-                  pw.SizedBox(width: 6),
-                  pw.SizedBox(
-                    width: 18,
-                    child: pw.Text(
-                      '${e.value}',
-                      textAlign: pw.TextAlign.right,
-                      style: pw.TextStyle(
-                        fontSize: 7,
-                        fontWeight: pw.FontWeight.bold,
-                        color: _navy,
-                      ),
-                    ),
-                  ),
-                ],
+              padding: const pw.EdgeInsets.symmetric(
+                horizontal: 6,
+                vertical: 4,
+              ),
+              child: pw.Text(
+                _safe(cell, 160),
+                style: pw.TextStyle(fontSize: 7.3, color: _ink),
               ),
             ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+  ],
+);
 
 Future<List<int>> renderExecutivePdf(AuditReport r, ReportView v) async {
   final doc = pw.Document(
-    title: 'Refino Engineering Audit - ${ascii(r.project)}',
+    title: 'Refino Engineering Assessment - ${ascii(r.project)}',
     author: 'Refino',
   );
-  final metrics = v.metrics,
-      score = objectOf(metrics['boundedConformance']),
-      status = objectOf(metrics['statusCounts']),
-      sevCounts = objectOf(metrics['severityCounts']),
-      sem = objectOf(r.reportFacts['semanticAnalysis']),
-      plan = r.recommendations;
+  final facts = r.reportFacts,
+      status = objectOf(v.metrics['statusCounts']),
+      inv = objectOf(facts['inventory']).isEmpty
+          ? r.inventory
+          : objectOf(facts['inventory']),
+      env = objectOf(facts['environment']),
+      sem = objectOf(facts['semanticAnalysis']),
+      plan = r.recommendations,
+      ws = v.workspace;
 
-  final resolvedCount = (sem['resolvedUnits'] is int)
+  final evaluated = status['evaluated'] as int? ?? 0;
+  final partial = status['partial'] as int? ?? 0;
+  final notAssessed = status['not_assessed'] as int? ?? 0;
+  final notApplicable = status['not_applicable'] as int? ?? 0;
+  final totalRules = r.outcomes.isEmpty ? 1 : r.outcomes.length;
+  final evalW = (490.0 * evaluated / totalRules).clamp(0.0, 490.0);
+  final partialW = (490.0 * partial / totalRules).clamp(0.0, 490.0 - evalW);
+  final restW = (490.0 - evalW - partialW).clamp(0.0, 490.0);
+
+  final resolvedUnits = (sem['resolvedUnits'] is int)
       ? sem['resolvedUnits'] as int
       : 0;
-  final semText = r.sourceCount > 0
-      ? '${(100 * resolvedCount / r.sourceCount).round()}%'
-      : 'N/A';
+  final flowTotal = sem['flowFunctions'] as int? ?? 0;
+  final flowIncomplete = sem['incompleteFlowFunctions'] as int? ?? 0;
+  final projectType =
+      env['projectType']?.toString() ??
+      r.inventory['projectType']?.toString() ??
+      'Dart';
+  final createdDate = r.created.toUtc().toIso8601String().substring(0, 10);
+  final actionable = ws.candidateCount + ws.confirmedCount;
 
-  // Hotspot files & top triggered rules
-  final byFile = <String, int>{};
-  final byRule = <String, int>{};
-  for (final f in r.findings) {
-    byFile.update(f.path, (x) => x + 1, ifAbsent: () => 1);
-    byRule.update(f.rule, (x) => x + 1, ifAbsent: () => 1);
-  }
-  final topFiles =
-      (byFile.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
-          .take(5)
-          .toList();
-  final topRules =
-      (byRule.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
-          .take(5)
-          .toList();
+  final packages = listOf(facts['packages']).map(objectOf).toList();
+  final directPkgs = packages
+      .where(
+        (p) =>
+            p['relationship'] == 'direct' || p['relationship'] == 'development',
+      )
+      .toList();
 
   final children = <pw.Widget>[
-    // Executive Cover Banner
+    // Option C Flutter/Dart-blue Hero Banner
     pw.Container(
+      padding: const pw.EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: pw.BoxDecoration(
-        color: _navy,
-        borderRadius: pw.BorderRadius.circular(9),
+        color: _heroBg,
+        border: pw.Border(left: pw.BorderSide(color: _active, width: 4)),
       ),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Container(
-            height: 4,
-            decoration: pw.BoxDecoration(
-              color: _teal,
-              borderRadius: const pw.BorderRadius.only(
-                topLeft: pw.Radius.circular(9),
-                topRight: pw.Radius.circular(9),
-              ),
+          pw.Text(
+            'REFINO ENGINEERING ASSESSMENT / ${ascii(r.project).toUpperCase()}',
+            style: pw.TextStyle(
+              fontSize: 7.5,
+              fontWeight: pw.FontWeight.bold,
+              color: _primary,
+              letterSpacing: 1.0,
             ),
           ),
-          pw.Padding(
-            padding: const pw.EdgeInsets.fromLTRB(18, 14, 18, 14),
-            child: pw.Row(
-              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: pw.CrossAxisAlignment.end,
-              children: [
-                pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    pw.Text(
-                      'refino.',
-                      style: pw.TextStyle(
-                        fontSize: 22,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.white,
-                      ),
-                    ),
-                    pw.SizedBox(height: 2),
-                    pw.Text(
-                      'ENGINEERING INTELLIGENCE ASSESSMENT',
-                      style: pw.TextStyle(
-                        fontSize: 8,
-                        fontWeight: pw.FontWeight.bold,
-                        color: _tealSoft,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    pw.SizedBox(height: 6),
-                    pw.Text(
-                      _clip(r.project, 48),
-                      style: pw.TextStyle(
-                        fontSize: 15,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.white,
-                      ),
-                    ),
-                  ],
-                ),
-                pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.end,
-                  children: [
-                    pw.Text(
-                      'Scope: ${ascii(r.scope)}',
-                      style: const pw.TextStyle(
-                        fontSize: 8,
-                        color: PdfColors.white,
-                      ),
-                    ),
-                    pw.Text(
-                      'Refino $version | Dart ${ascii(r.sdk)}',
-                      style: pw.TextStyle(fontSize: 7.5, color: _tealSoft),
-                    ),
-                    pw.Text(
-                      'UTC: ${r.created.toUtc().toIso8601String().substring(0, 19)}Z',
-                      style: pw.TextStyle(fontSize: 7, color: _border),
-                    ),
-                    pw.Text(
-                      'Snapshot: ${ascii(r.snapshot.length > 14 ? r.snapshot.substring(0, 14) : r.snapshot)}',
-                      style: pw.TextStyle(fontSize: 7, color: _border),
-                    ),
-                  ],
-                ),
-              ],
+          pw.SizedBox(height: 3),
+          pw.Text(
+            '${_safe(r.project, 44)} engineering review',
+            style: pw.TextStyle(
+              fontSize: 17,
+              fontWeight: pw.FontWeight.bold,
+              color: _ink,
             ),
+          ),
+          pw.SizedBox(height: 4),
+          pw.Text(
+            '$projectType | Scope: ${ascii(r.scope)} | Refino $version | Host Dart ${ascii(r.sdk)} | $createdDate',
+            style: pw.TextStyle(fontSize: 8, color: _muted),
+          ),
+          pw.SizedBox(height: 4),
+          pw.Text(
+            'Assessment coverage: $evaluated of ${r.outcomes.length} rules fully evaluated ($partial partial, $notAssessed not assessed${notApplicable > 0 ? ', $notApplicable not applicable' : ''}). Deterministic Phase 1 audit; no AI and no automatic source modifications.',
+            style: pw.TextStyle(fontSize: 8, color: _ink),
           ),
         ],
       ),
     ),
     pw.SizedBox(height: 10),
-    // 4-Column Executive KPI Row
+    // 4 Metric Cards
     pw.Row(
       children: [
-        _kpiCard(
-          'Findings',
-          '${r.findings.length}',
-          '${metrics['confirmedCritical']} confirmed critical',
-          _crit,
+        _metricBox(
+          'Review candidates',
+          '$actionable',
+          '${ws.distinctIssueTypes} issue types',
         ),
         pw.SizedBox(width: 8),
-        _kpiCard(
-          'Conformance',
-          score['value'] == null ? 'N/A' : '${score['value']}/100',
-          '${score['eligibleRules']} eligible rules',
-          _teal,
+        _metricBox(
+          'Review batches',
+          '${ws.tasks.length}',
+          'Rule, file & known owner',
         ),
         pw.SizedBox(width: 8),
-        _kpiCard(
-          'Evaluated',
-          metrics['fullyEvaluatedPercent'] == null
-              ? 'N/A'
-              : '${metrics['fullyEvaluatedPercent']}%',
-          '${status['evaluated'] ?? 0} eval / ${status['partial'] ?? 0} partial',
-          _sky,
+        _metricBox(
+          'Observations',
+          '${ws.observations.length}',
+          'Separate from defects',
         ),
         pw.SizedBox(width: 8),
-        _kpiCard(
-          'Semantic Index',
-          semText,
-          '$resolvedCount/${r.sourceCount} Dart files',
-          _indigo,
-        ),
-      ],
-    ),
-    pw.SizedBox(height: 10),
-    // Side-by-Side Vector Charts (Severity Donut + 6-Division Radar)
-    pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Expanded(child: _vectorSeverityDonut(sevCounts, r.findings.length)),
-        pw.SizedBox(width: 10),
-        pw.Expanded(child: _vectorDivisionRadar(v.divisionMetrics)),
-      ],
-    ),
-    pw.SizedBox(height: 10),
-    // Side-by-Side Hotspot Files & Top Triggered Rules
-    pw.Row(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Expanded(
-          child: _compactBarCard(
-            'Top Hotspot Files',
-            topFiles,
-            _high,
-            'No file hotspots detected.',
-          ),
-        ),
-        pw.SizedBox(width: 10),
-        pw.Expanded(
-          child: _compactBarCard(
-            'Top Triggered Rules',
-            topRules,
-            _indigo,
-            'No rules triggered.',
-          ),
+        _metricBox(
+          'Source files',
+          '${r.sourceCount}',
+          '$resolvedUnits resolved units',
         ),
       ],
     ),
     pw.SizedBox(height: 8),
-    // Transparency Notice Box
-    pw.Container(
-      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: pw.BoxDecoration(
-        color: _tealSoft,
-        border: pw.Border(left: pw.BorderSide(color: _teal, width: 3)),
-      ),
-      child: pw.Text(
-        'Deterministic Phase 1 audit (zero AI, read-only). Unassessed checks are never treated as passes, and no calibrated application health score is emitted. Open index.html for interactive graphs and filters.',
-        style: pw.TextStyle(fontSize: 7.3, color: _navy),
+    // Coverage Bar & Confidence Note
+    pw.Text(
+      'Assessment confidence (no overall health score promoted)',
+      style: pw.TextStyle(
+        fontSize: 8.5,
+        fontWeight: pw.FontWeight.bold,
+        color: _primary,
       ),
     ),
-
-    // Section 1: 6-Division Engineering Scorecard
-    _sectionTitle('01 / Engineering Divisions', 'Division Scorecard'),
-    pw.Table(
-      border: pw.TableBorder.all(color: _border, width: 0.4),
-      columnWidths: const {
-        0: pw.FlexColumnWidth(3.2),
-        1: pw.FlexColumnWidth(1.2),
-        2: pw.FlexColumnWidth(1.0),
-        3: pw.FlexColumnWidth(1.0),
-        4: pw.FlexColumnWidth(1.2),
-      },
+    pw.SizedBox(height: 4),
+    pw.Row(
       children: [
-        pw.TableRow(
-          decoration: pw.BoxDecoration(color: _navy),
-          children: [
-            for (final col in [
-              'Division',
-              'Eval / Sel',
-              'Partial',
-              'Findings',
-              'Index',
-            ])
-              pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 4,
-                ),
-                child: pw.Text(
-                  col,
-                  style: pw.TextStyle(
-                    fontSize: 7,
-                    fontWeight: pw.FontWeight.bold,
-                    color: PdfColors.white,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        ...v.divisionMetrics.values.toList().asMap().entries.map((entry) {
-          final x = objectOf(entry.value),
-              c = objectOf(x['statusCounts']),
-              sc = objectOf(x['boundedConformance']);
-          return pw.TableRow(
-            decoration: pw.BoxDecoration(
-              color: entry.key.isEven ? PdfColors.white : _surface,
-            ),
-            children: [
-              for (final cell in [
-                _clip(x['title'].toString(), 40),
-                '${c['evaluated']} / ${x['selected']}',
-                '${c['partial']}',
-                '${x['findingCount']}',
-                sc['value'] == null ? 'N/A' : '${sc['value']}/100',
-              ])
-                pw.Padding(
-                  padding: const pw.EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 4,
-                  ),
-                  child: pw.Text(
-                    cell,
-                    style: pw.TextStyle(fontSize: 7.2, color: _navy),
-                  ),
-                ),
-            ],
-          );
-        }),
+        if (evalW > 0) pw.Container(width: evalW, height: 7, color: _primary),
+        if (partialW > 0)
+          pw.Container(width: partialW, height: 7, color: _accent),
+        if (restW > 0) pw.Container(width: restW, height: 7, color: _slateBar),
       ],
     ),
+    pw.SizedBox(height: 4),
+    pw.Text(
+      'Evaluated: $evaluated | Partial: $partial | Not assessed: $notAssessed | Resolved units: $resolvedUnits/${r.sourceCount}${flowTotal > 0 ? ' | Incomplete flow functions: $flowIncomplete/$flowTotal' : ''}',
+      style: pw.TextStyle(fontSize: 7.5, color: _muted),
+    ),
 
-    // Section 2: Compact Top Priority Action Plan
-    if (plan != null && plan.actions.isNotEmpty) ...[
-      _sectionTitle(
-        '02 / Action Plan',
-        'Top Priority Fixes (${plan.actions.length} total)',
+    // Start Here — Review Areas
+    _heading('Start here - review sequence'),
+    if (ws.reviewAreas.isEmpty)
+      pw.Text(
+        'No candidate or confirmed findings emitted in this scope.',
+        style: pw.TextStyle(fontSize: 8, color: _muted),
+      )
+    else
+      _table(
+        ['Review area', 'Locations', 'Batches', 'Suggested order'],
+        ws.reviewAreas
+            .map(
+              (a) => [
+                a.area,
+                '${a.locations}',
+                '${a.batches}',
+                '${a.suggestedOrder}',
+              ],
+            )
+            .toList(),
       ),
-      for (final a in plan.actions.take(_maxPdfActions))
+
+    // Application Understanding
+    _heading('What we understand'),
+    pw.Text(
+      'Architecture candidate: ${_safe(plan?.context['layoutCandidate']?.toString() ?? 'Observed Dart layout', 80)}. Modules: ${listOf(facts['modules']).length}; literal module relationships: ${listOf(facts['moduleEdges']).length}. Physical Dart lines: ${inv['physicalDartLines'] ?? 0}; classes: ${inv['classes'] ?? 0}; methods: ${inv['methods'] ?? 0}; functions: ${inv['functionDeclarations'] ?? 0}.',
+      style: pw.TextStyle(fontSize: 8, color: _ink),
+    ),
+
+    // All Review Batches (complete locations & paths, no silent truncation)
+    _heading(
+      'Consolidated review batches (${ws.tasks.length} batches, $actionable locations)',
+    ),
+    if (ws.tasks.isEmpty)
+      pw.Text(
+        'No review batches generated for this audit scope.',
+        style: pw.TextStyle(fontSize: 8, color: _muted),
+      )
+    else ...[
+      for (final t in ws.tasks.take(_maxPdfBatches))
         pw.Container(
-          margin: const pw.EdgeInsets.only(bottom: 6),
+          margin: const pw.EdgeInsets.only(bottom: 7),
           padding: const pw.EdgeInsets.fromLTRB(9, 7, 9, 7),
           decoration: pw.BoxDecoration(
-            color: _surface,
+            color: PdfColors.white,
             border: pw.Border(
-              left: pw.BorderSide(color: _sevColor(a.severity), width: 3),
-              top: pw.BorderSide(color: _border, width: 0.4),
-              right: pw.BorderSide(color: _border, width: 0.4),
-              bottom: pw.BorderSide(color: _border, width: 0.4),
+              left: pw.BorderSide(color: _sevColor(t.severity), width: 3),
+              top: pw.BorderSide(color: _border, width: 0.5),
+              right: pw.BorderSide(color: _border, width: 0.5),
+              bottom: pw.BorderSide(color: _border, width: 0.5),
             ),
           ),
           child: pw.Column(
@@ -815,278 +341,157 @@ Future<List<int>> renderExecutivePdf(AuditReport r, ReportView v) async {
                 children: [
                   pw.Expanded(
                     child: pw.Text(
-                      '${ascii(a.id)}  ${_clip(a.title, 64)}',
+                      '${ascii(t.id)} - ${_safe(t.title, 70)}',
                       style: pw.TextStyle(
-                        fontSize: 8.5,
+                        fontSize: 9,
                         fontWeight: pw.FontWeight.bold,
-                        color: _navy,
+                        color: _ink,
                       ),
                     ),
                   ),
-                  pw.SizedBox(width: 6),
-                  _pill(a.severity, _sevColor(a.severity)),
+                  pw.Text(
+                    '${t.occurrences.length} ${t.occurrences.length == 1 ? 'location' : 'locations'}',
+                    style: pw.TextStyle(
+                      fontSize: 7.5,
+                      fontWeight: pw.FontWeight.bold,
+                      color: _primary,
+                    ),
+                  ),
                 ],
               ),
               pw.SizedBox(height: 2),
               pw.Text(
-                '${_clip(a.path, 72)}  |  Rules: ${ascii(a.rules.join(', '))}  |  Risk: ${ascii(a.risk)}  |  Effort: ${ascii(a.effort)}',
-                style: pw.TextStyle(fontSize: 6.7, color: _muted),
+                'Area: ${ascii(t.group)} | Rule: ${ascii(t.rule)} | Severity: ${ascii(t.severity).toUpperCase()} | ${ascii(t.kind)}${t.owner == null ? '' : ' | Owner: ${ascii(t.owner!)}'}',
+                style: pw.TextStyle(
+                  fontSize: 7.2,
+                  color: _sevColor(t.severity),
+                ),
+              ),
+              pw.Text(
+                'File: ${_safe(t.path, 120)}',
+                style: pw.TextStyle(
+                  fontSize: 7.5,
+                  fontWeight: pw.FontWeight.bold,
+                  color: _primary,
+                ),
               ),
               pw.SizedBox(height: 3),
               pw.Text(
-                _clip(a.guidance, 210),
-                style: pw.TextStyle(fontSize: 7.5, color: _slate),
+                _safe(t.advice, 340),
+                style: pw.TextStyle(fontSize: 7.8, color: _ink),
+              ),
+              pw.SizedBox(height: 3),
+              pw.Text(
+                'Locations:',
+                style: pw.TextStyle(
+                  fontSize: 7.2,
+                  fontWeight: pw.FontWeight.bold,
+                  color: _primary,
+                ),
+              ),
+              for (final o in t.occurrences.take(_maxPdfLocationsPerBatch))
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(left: 6, top: 1.5),
+                  child: pw.Text(
+                    '- ${_safe(o.location, 100)} : ${_safe(o.evidence, 180)} (${ascii(o.recommendationId ?? o.id)})',
+                    style: pw.TextStyle(fontSize: 7, color: _muted),
+                  ),
+                ),
+              if (t.occurrences.length > _maxPdfLocationsPerBatch)
+                pw.Text(
+                  '  ... plus ${t.occurrences.length - _maxPdfLocationsPerBatch} additional location(s) in findings.json and index.html.',
+                  style: pw.TextStyle(fontSize: 6.8, color: _muted),
+                ),
+              pw.SizedBox(height: 3),
+              pw.Text(
+                'Acceptance / validation: ${_safe(t.validation, 220)}',
+                style: pw.TextStyle(fontSize: 7.2, color: _ink),
               ),
             ],
           ),
         ),
-      if (plan.actions.length > _maxPdfActions)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 6),
-          child: pw.Text(
-            'Showing top $_maxPdfActions of ${plan.actions.length} prioritized actions. Open index.html or recommendations.json for the complete roadmap.',
-            style: pw.TextStyle(
-              fontSize: 7.2,
-              fontStyle: pw.FontStyle.italic,
-              color: _muted,
-            ),
-          ),
+      if (ws.tasks.length > _maxPdfBatches)
+        pw.Text(
+          'Explicit PDF safety cap reached: rendered $_maxPdfBatches of ${ws.tasks.length} batches. Complete list is in findings.json and index.html.',
+          style: pw.TextStyle(fontSize: 7.5, color: _muted),
         ),
     ],
 
-    // Section 3: Compact Findings Ledger
-    _sectionTitle(
-      '03 / Findings Ledger',
-      'Emitted Findings (${r.findings.length} total)',
-    ),
-    if (r.findings.isEmpty)
-      pw.Text(
-        'No findings emitted by executed checks. Inspect coverage in index.html before concluding quality.',
-        style: pw.TextStyle(fontSize: 8, color: _slate),
-      )
-    else ...[
-      pw.Table(
-        border: pw.TableBorder.all(color: _border, width: 0.4),
-        columnWidths: const {
-          0: pw.FlexColumnWidth(0.95),
-          1: pw.FlexColumnWidth(0.9),
-          2: pw.FlexColumnWidth(2.2),
-          3: pw.FlexColumnWidth(3.4),
-        },
-        children: [
-          pw.TableRow(
-            decoration: pw.BoxDecoration(color: _navy),
-            children: [
-              for (final col in ['Rule', 'Severity', 'Location', 'Evidence'])
-                pw.Padding(
-                  padding: const pw.EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 4,
-                  ),
-                  child: pw.Text(
-                    col,
-                    style: pw.TextStyle(
-                      fontSize: 6.8,
-                      fontWeight: pw.FontWeight.bold,
-                      color: PdfColors.white,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          ...r.findings.take(_maxPdfFindings).toList().asMap().entries.map((
-            entry,
-          ) {
-            final f = entry.value;
-            final loc = '${f.path}${f.line == null ? '' : ':${f.line}'}';
-            return pw.TableRow(
-              decoration: pw.BoxDecoration(
-                color: entry.key.isEven ? PdfColors.white : _surface,
-              ),
-              children: [
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(4),
-                  child: pw.Text(
-                    ascii(f.rule),
-                    style: pw.TextStyle(
-                      fontSize: 6.8,
-                      fontWeight: pw.FontWeight.bold,
-                      color: _navy,
-                    ),
-                  ),
-                ),
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(4),
-                  child: _pill(f.severity, _sevColor(f.severity)),
-                ),
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(4),
-                  child: pw.Text(
-                    _clip(loc, 44),
-                    style: pw.TextStyle(fontSize: 6.6, color: _slate),
-                  ),
-                ),
-                pw.Padding(
-                  padding: const pw.EdgeInsets.all(4),
-                  child: pw.Text(
-                    _clip(
-                      '${byId[f.rule]?['title'] ?? ''}: ${f.evidence}',
-                      120,
-                    ),
-                    style: pw.TextStyle(fontSize: 6.6, color: _navy),
-                  ),
-                ),
-              ],
-            );
-          }),
-        ],
-      ),
-      if (r.findings.length > _maxPdfFindings)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(top: 5),
-          child: pw.Text(
-            'PDF compact cap: showing first $_maxPdfFindings of ${r.findings.length} findings. Open index.html or findings.json for all findings.',
-            style: pw.TextStyle(
-              fontSize: 7.2,
-              fontStyle: pw.FontStyle.italic,
-              color: _muted,
-            ),
-          ),
-        ),
+    // Observations (separate from defects)
+    if (ws.observations.isNotEmpty) ...[
+      _heading('Observations (separate from defects)'),
+      _table([
+        'Rule',
+        'Path',
+        'Evidence',
+      ], ws.observations.map((o) => [o.rule, o.path, o.evidence]).toList()),
     ],
 
-    // Suppressed Findings (only if present)
+    // Suppressed findings
     if (r.suppressedFindings.isNotEmpty) ...[
-      _sectionTitle(
-        '04 / Suppressions',
-        'Suppressed Findings (${r.suppressedFindings.length})',
+      _heading('Suppressed findings (${r.suppressedFindings.length})'),
+      _table(
+        ['Rule', 'Path', 'Owner', 'Reason'],
+        r.suppressedFindings
+            .take(50)
+            .map(
+              (sf) => [sf.finding.rule, sf.finding.path, sf.owner, sf.reason],
+            )
+            .toList(),
       ),
-      for (final sf in r.suppressedFindings.take(40))
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 3),
-          child: pw.Text(
-            '- ${ascii(sf.finding.rule)} (${_clip(sf.finding.path, 40)}) | owner: ${ascii(sf.owner)} | ${_clip(sf.reason, 90)}${sf.expiresUtc == null ? '' : ' | exp: ${ascii(sf.expiresUtc!)}'}',
-            style: pw.TextStyle(fontSize: 7.2, color: _slate),
-          ),
-        ),
     ],
 
-    // Project, Comparison & Limitations Summary
-    _sectionTitle('Summary', 'Project Profile, Comparison & Key Limitations'),
-    pw.Container(
-      padding: const pw.EdgeInsets.all(9),
-      decoration: pw.BoxDecoration(
-        color: _surface,
-        borderRadius: pw.BorderRadius.circular(6),
-        border: pw.Border.all(color: _border, width: 0.5),
+    // Direct & Dev Dependencies
+    if (directPkgs.isNotEmpty) ...[
+      _heading(
+        'Direct and development dependencies (${directPkgs.length} of ${packages.length} locked)',
       ),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            'Project type: ${ascii(r.inventory['projectType']?.toString() ?? 'Dart')}  |  Source files: ${r.sourceCount}  |  Modules: ${listOf(r.reportFacts['modules']).length}  |  Module edges: ${listOf(r.reportFacts['moduleEdges']).length}',
-            style: pw.TextStyle(
-              fontSize: 7.5,
-              fontWeight: pw.FontWeight.bold,
-              color: _navy,
-            ),
-          ),
-          pw.SizedBox(height: 3),
-          pw.Text(
-            'Baseline comparison: ${ascii(v.comparison['status'].toString())} - ${_clip(v.comparison['reason'].toString(), 140)}',
-            style: pw.TextStyle(fontSize: 7.2, color: _slate),
-          ),
-          if (v.comparison['status'] == 'comparable_subset')
-            pw.Text(
-              'Delta -> New: ${v.comparison['new']}  |  No longer observed: ${v.comparison['noLongerObserved']}  |  Unchanged: ${v.comparison['unchanged']}',
-              style: pw.TextStyle(
-                fontSize: 7.2,
-                fontWeight: pw.FontWeight.bold,
-                color: _teal,
-              ),
-            ),
-          pw.SizedBox(height: 5),
-          for (final l in r.limitations.take(6))
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(bottom: 2),
-              child: pw.Text(
-                '- ${_clip(l, 150)}',
-                style: pw.TextStyle(fontSize: 6.9, color: _muted),
-              ),
-            ),
-        ],
+      _table(
+        ['Package', 'Role', 'Version', 'Import files'],
+        directPkgs
+            .map(
+              (p) => [
+                p['name'].toString(),
+                p['relationship'].toString(),
+                (p['lockedVersion'] ?? 'sdk/unpinned').toString(),
+                '${p['literalImportFiles']}',
+              ],
+            )
+            .toList(),
       ),
-    ),
+    ],
 
-    // Quick CLI Reference
-    _sectionTitle('CLI Reference', 'Essential Refino Commands'),
-    pw.Table(
-      border: pw.TableBorder.all(color: _border, width: 0.4),
-      columnWidths: const {
-        0: pw.FlexColumnWidth(2.4),
-        1: pw.FlexColumnWidth(3.2),
-      },
-      children: [
-        for (final row in const [
-          [
-            'dart run refino',
-            'Full 124-rule audit + HTML, PDF, JSON & Markdown',
-          ],
-          ['dart run refino --quick', 'Fast P0 source & config scan'],
-          [
-            'dart run refino --architecture --naming',
-            'Focused combined domain assessment',
-          ],
-          [
-            'dart run refino --changed',
-            'Audit Git-changed files & reverse importers',
-          ],
-          [
-            'dart run refino --packages --security --allow-network',
-            'Opt-in live pub.dev + OSV advisory check',
-          ],
-          [
-            'dart run refino --compare / --validate',
-            'Diff against history or verify SHA-256 evidence',
-          ],
-        ])
-          pw.TableRow(
-            children: [
-              pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 3.5,
-                ),
-                child: pw.Text(
-                  row[0],
-                  style: pw.TextStyle(
-                    fontSize: 6.9,
-                    fontWeight: pw.FontWeight.bold,
-                    color: _navy,
-                  ),
-                ),
-              ),
-              pw.Padding(
-                padding: const pw.EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 3.5,
-                ),
-                child: pw.Text(
-                  row[1],
-                  style: pw.TextStyle(fontSize: 6.9, color: _slate),
-                ),
-              ),
-            ],
-          ),
-      ],
+    // Audit comparison & limitations
+    _heading('Audit comparison & limitations'),
+    pw.Text(
+      'Comparison status: ${ascii(v.comparison['status'].toString())} - ${_safe(v.comparison['reason'].toString(), 200)}',
+      style: pw.TextStyle(fontSize: 7.6, color: _ink),
     ),
+    if (v.comparison['status'] == 'comparable_subset')
+      pw.Text(
+        'New: ${v.comparison['new']} | No longer observed: ${v.comparison['noLongerObserved']} | Unchanged: ${v.comparison['unchanged']}',
+        style: pw.TextStyle(
+          fontSize: 7.6,
+          fontWeight: pw.FontWeight.bold,
+          color: _primary,
+        ),
+      ),
+    pw.SizedBox(height: 4),
+    for (final l in r.limitations)
+      pw.Padding(
+        padding: const pw.EdgeInsets.only(bottom: 2),
+        child: pw.Text(
+          '- ${_safe(l, 180)}',
+          style: pw.TextStyle(fontSize: 7.2, color: _muted),
+        ),
+      ),
   ];
 
   doc.addPage(
     pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.fromLTRB(30, 32, 30, 32),
-      maxPages: 250,
+      margin: const pw.EdgeInsets.fromLTRB(32, 34, 32, 34),
+      maxPages: 400,
       header: (ctx) => ctx.pageNumber == 1
           ? pw.SizedBox.shrink()
           : pw.Container(
@@ -1094,23 +499,23 @@ Future<List<int>> renderExecutivePdf(AuditReport r, ReportView v) async {
               padding: const pw.EdgeInsets.only(bottom: 4),
               decoration: pw.BoxDecoration(
                 border: pw.Border(
-                  bottom: pw.BorderSide(color: _border, width: 0.5),
+                  bottom: pw.BorderSide(color: _border, width: 0.6),
                 ),
               ),
               child: pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
                   pw.Text(
-                    'refino.  |  ${_clip(r.project, 36)}',
+                    'refino. | ${_safe(r.project, 36)} Engineering Assessment',
                     style: pw.TextStyle(
                       fontSize: 7.5,
                       fontWeight: pw.FontWeight.bold,
-                      color: _navy,
+                      color: _primary,
                     ),
                   ),
                   pw.Text(
-                    '${ascii(r.scope).toUpperCase()}  |  $version',
-                    style: pw.TextStyle(fontSize: 7, color: _muted),
+                    '${ascii(r.scope)} | $version',
+                    style: pw.TextStyle(fontSize: 7.2, color: _muted),
                   ),
                 ],
               ),
@@ -1119,21 +524,21 @@ Future<List<int>> renderExecutivePdf(AuditReport r, ReportView v) async {
         margin: const pw.EdgeInsets.only(top: 8),
         padding: const pw.EdgeInsets.only(top: 4),
         decoration: pw.BoxDecoration(
-          border: pw.Border(top: pw.BorderSide(color: _border, width: 0.5)),
+          border: pw.Border(top: pw.BorderSide(color: _border, width: 0.6)),
         ),
         child: pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
             pw.Text(
-              'Refino - Engineer Better. (Offline Deterministic Phase 1 Audit)',
-              style: pw.TextStyle(fontSize: 6.8, color: _muted),
+              'Refino - Engineer Better. (Offline Phase 1 Engineering Workspace)',
+              style: pw.TextStyle(fontSize: 7, color: _muted),
             ),
             pw.Text(
               'Page ${ctx.pageNumber} of ${ctx.pagesCount}',
               style: pw.TextStyle(
-                fontSize: 7,
+                fontSize: 7.2,
                 fontWeight: pw.FontWeight.bold,
-                color: _slate,
+                color: _primary,
               ),
             ),
           ],
