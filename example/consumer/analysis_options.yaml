@@ -1,0 +1,3 @@
+# Keeps the consumer fixture analyzed independently from the parent package's exclude rule.
+analyzer:
+  errors: {}

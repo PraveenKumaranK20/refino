@@ -31,7 +31,9 @@
       "lib/demo.dart": "void f(List<int> a,List<int> b){for(final i in a){b.contains(i);}}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "void f(List<int> a, Set<int> b){ final lookup = b; final hit = lookup.contains(1); for(final i in a){ print(i); } }"
+    }
   },
   {
     "id": "D04-02",
@@ -53,7 +55,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nimport 'dart:convert'; class A extends StatelessWidget { Widget build(BuildContext c) { jsonDecode('[]'); return Container(); }}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nimport 'dart:convert'; class A extends StatelessWidget { Widget build(BuildContext c) => Container(); void parse() { jsonDecode('[]'); } }"
+    }
   },
   {
     "id": "D06-02",
@@ -63,7 +67,9 @@
       "lib/demo.dart": "import 'dart:isolate'; class FooController { final port=ReceivePort(); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'dart:isolate'; class FooController { final port=ReceivePort(); void close() { port.close(); } }"
+    }
   },
   {
     "id": "D08-02",
@@ -73,7 +79,9 @@
       "lib/demo.dart": "class A { final cache=<String,int>{}; void insert(String k){ cache[k]=1; }}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "class A { final cache=<String,int>{}; void insert(String k){ cache[k]=1; } void reset(){ cache.clear(); } }"
+    }
   },
   {
     "id": "F02-01",
@@ -83,7 +91,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { final g=GlobalKey(); Widget build(BuildContext c)=>Column(children:[Container(key:g),Container(key:g)]); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { final g1=GlobalKey(); final g2=GlobalKey(); Widget build(BuildContext c)=>Column(children:[Container(key:g1),Container(key:g2)]); }"
+    }
   },
   {
     "id": "F02-02",
@@ -93,7 +103,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { void sort(){items.sort();} Widget build(BuildContext c)=>ListView.builder(itemBuilder:(c,index)=>Container(key:ValueKey(index))); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { void sort(){items.sort();} Widget build(BuildContext c)=>ListView.builder(itemBuilder:(ctx,index)=>Container(key:ValueKey(items[index].id))); }"
+    }
   },
   {
     "id": "F03-02",
@@ -103,7 +115,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { final sub=stream.listen((x){}); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { final sub=stream.listen((x){}); void dispose(){ sub.cancel(); super.dispose(); } }"
+    }
   },
   {
     "id": "F04-01",
@@ -113,7 +127,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { void initState(){WidgetsBinding.instance.addObserver(this);} }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { void initState(){WidgetsBinding.instance.addObserver(this);} void dispose(){WidgetsBinding.instance.removeObserver(this); super.dispose();} }"
+    }
   },
   {
     "id": "F04-02",
@@ -123,7 +139,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { final listener=AppLifecycleListener(); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends State<Foo> { final listener=AppLifecycleListener(); void dispose(){listener.dispose(); super.dispose();} }"
+    }
   },
   {
     "id": "F05-01",
@@ -157,7 +175,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends CustomPainter { void paint(Canvas canvas,Size s){canvas.saveLayer(null,Paint());} }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends CustomPainter { void paint(Canvas canvas,Size s){canvas.drawRect(Rect.zero,Paint());} }"
+    }
   },
   {
     "id": "F08-01",
@@ -215,7 +235,10 @@
       "lib/b_service.dart": "class BService { BService(AService a); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/a_service.dart": "class AService { AService(BService b); }",
+      "lib/b_service.dart": "class BService { BService(); }"
+    }
   },
   {
     "id": "A02-02",
@@ -227,7 +250,9 @@
       "lib/features/b/f.dart": "void f(){A.count=2;}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/core/a.dart": "class A {static final int count=0;}"
+    }
   },
   {
     "id": "A03-01",
@@ -241,7 +266,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c){db.save();return Container();} }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c){return Container();} } class Repo { void persist(){db.save();} }"
+    }
   },
   {
     "id": "A03-02",
@@ -251,7 +278,9 @@
       "lib/demo.dart": "int f(int x){int v=x; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; return v;} int g(int y){int w=y; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; w = w + 1; return w;}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "int f(int x){int v=x; v = v + 1; return v;} int g(int y){int w=y; w = w * 2; return w;}"
+    }
   },
   {
     "id": "A06-02",
@@ -263,7 +292,10 @@
       "lib/features/pay/screen.dart": "import '../../shared/helper.dart'; class Screen {}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/shared/helper.dart": "class Helper {}",
+      "lib/features/pay/screen.dart": "import '../../shared/helper.dart'; class Screen {}"
+    }
   },
   {
     "id": "A08-02",
@@ -278,7 +310,9 @@
       "lib/src/unused.dart": "class Unused {}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/main.dart": "import 'src/unused.dart'; void main(){ Unused(); }"
+    }
   },
   {
     "id": "A09-02",
@@ -288,7 +322,9 @@
       "lib/demo.dart": "int f(int x){int v=x; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; v = v + 1; return v;} int g(int x){int v=x; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; v = v + 2; return v;}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "int f(int x){int v=x; v = v + 1; return v;} int g(int x){int v=x; v = v * 2; return v;}"
+    }
   },
   {
     "id": "A10-01",
@@ -307,7 +343,9 @@
       "lib/demo.dart": "import 'package:sample_dep/sample_dep.dart'; class A extends Controller {}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:sample_dep/sample_dep.dart'; class A extends Controller { void onClose() {} }"
+    }
   },
   {
     "id": "A10-02",
@@ -321,7 +359,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c){loan.calculate();return Container();} }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c){return Container();} } class Domain { void run(){loan.calculate();} }"
+    }
   },
   {
     "id": "E02-02",
@@ -335,7 +375,9 @@
       "test/a_test.dart": "import 'package:sample_dep/sample.dart'; void f(){}"
     },
     "extra": "dependencies:\n  sample_dep: ^1.0.0\n",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/use.dart": "import 'package:sample_dep/sample.dart'; void useInProd(){}"
+    }
   },
   {
     "id": "E03-01",
@@ -352,7 +394,9 @@
       "lib/demo.dart": "import 'package:sample_dep/sample.dart'; import 'package:another_dep/sample.dart'; void f() {}"
     },
     "extra": "dependencies:\n  sample_dep: ^1.0.0\n  another_dep: ^1.0.0\n",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:sample_dep/sample.dart'; void f() {}"
+    }
   },
   {
     "id": "E06-02",
@@ -362,7 +406,9 @@
       "android/app/src/main/kotlin/Demo.kt": "fun onAttachedToEngine() { channel.setMethodCallHandler(this) }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "android/app/src/main/kotlin/Demo.kt": "fun onAttachedToEngine() { channel.setMethodCallHandler(this) }\nfun onDetachedFromEngine() { channel.setMethodCallHandler(null) }"
+    }
   },
   {
     "id": "E07-02",
@@ -372,7 +418,9 @@
       "android/app/src/main/kotlin/Demo.kt": "fun onMethodCall() { if (known) { result.success(1) } else { } }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "android/app/src/main/kotlin/Demo.kt": "fun onMethodCall() { if (known) { result.success(1) } else { result.notImplemented() } }"
+    }
   },
   {
     "id": "E09-01",
@@ -390,7 +438,9 @@
       "lib/demo.dart": "import 'package:camera/camera.dart'; void f(){}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "ios/Runner/Info.plist": "<plist><dict><key>NSCameraUsageDescription</key><string>Used to scan documents</string></dict></plist>"
+    }
   },
   {
     "id": "E10-01",
@@ -407,7 +457,9 @@
       "lib/demo.dart": "import 'package:camera/camera.dart'; void f(){}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "android/app/src/main/AndroidManifest.xml": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"><uses-permission android:name=\"android.permission.CAMERA\"/><application/></manifest>"
+    }
   },
   {
     "id": "E10-02",
@@ -424,7 +476,9 @@
       "lib/demo.dart": "void f(){}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:camera/camera.dart'; void f(){}"
+    }
   },
   {
     "id": "Q01-02",
@@ -440,7 +494,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Column(children:[Container(width:20),Container(width:30)]); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Column(children:[Container(width:20),Container(width:20)]); }"
+    }
   },
   {
     "id": "Q02-01",
@@ -457,7 +513,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Text(\"x\",style:TextStyle(fontSize:17)); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Text(\"x\",style:TextStyle(fontSize:16)); }"
+    }
   },
   {
     "id": "Q03-01",
@@ -469,7 +527,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Container(width:400); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Container(width:200); }"
+    }
   },
   {
     "id": "Q05-01",
@@ -479,7 +539,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>MaterialApp(routes:{\"/\":(c)=>Container(),\"/\":(c)=>Container()}); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>MaterialApp(routes:{\"/\":(c)=>Container(),\"/home\":(c)=>Container()}); }"
+    }
   },
   {
     "id": "Q06-02",
@@ -491,7 +553,9 @@
       "lib/demo.dart": "import 'package:dio/dio.dart'; final options=BaseOptions();"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:dio/dio.dart'; final options=BaseOptions(connectTimeout: Duration(seconds: 5), receiveTimeout: Duration(seconds: 5));"
+    }
   },
   {
     "id": "Q07-01",
@@ -508,7 +572,9 @@
       "lib/demo.dart": "void f(String token){prefs.setString(\"key\",token);}"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "void f(String label){prefs.setString(\"key\",label);}"
+    }
   },
   {
     "id": "Q08-02",
@@ -534,7 +600,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Text(\"Hello\"); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>Text(l10n.greeting); }"
+    }
   },
   {
     "id": "P01-02",
@@ -544,7 +612,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nimport 'dart:io'; class A extends StatelessWidget { Widget build(BuildContext c){file.readAsStringSync();return Container();} }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nimport 'dart:io'; class A extends StatelessWidget { Widget build(BuildContext c)=>Container(); Future<void> load() async { await file.readAsString(); } }"
+    }
   },
   {
     "id": "P03-01",
@@ -554,7 +624,9 @@
       "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>ListView(children:items.map((e)=>Text(e)).toList()); }"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'package:flutter/widgets.dart';\nclass A extends StatelessWidget { Widget build(BuildContext c)=>ListView.builder(itemCount: items.length, itemBuilder: (ctx, i) => Text(items[i])); }"
+    }
   },
   {
     "id": "P04-01",
@@ -566,7 +638,9 @@
       "lib/demo.dart": "import 'dart:async'; final t=Timer.periodic(Duration(seconds:1),(t){});"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      "lib/demo.dart": "import 'dart:async'; final t=Timer.periodic(Duration(seconds:30),(t){});"
+    }
   },
   {
     "id": "P08-01",
@@ -583,6 +657,8 @@
       ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: dart pub get\n"
     },
     "extra": "",
-    "negativeFiles": {}
+    "negativeFiles": {
+      ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: dart pub get\n      - run: dart test\n"
+    }
   }
 ]

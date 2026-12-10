@@ -1,3 +1,11 @@
+## 0.1.0-alpha.7.2 — First local SDK verification, Analyzer 14 migration & Stage 0–1 stabilization
+
+- First verified compilation, static analysis, automated test execution, and real Flutter consumer audit on local Dart 3.13.3 / Flutter 3.47.4 (`macos_arm64`).
+- Migrated embedded semantic & diagnostic adapters from deprecated Analyzer 7.7.1 V1 APIs to modern `analyzer ^14.0.0` (`Element`, `Fragment`, `DiagnosticsResult`, `ClassNamePart`, `BlockClassBody`, `NamedArgument`), eliminating the V1 `PrefixElement.librarySource` runtime crash and unblocking modern Flutter + `build_runner` consumers.
+- Upgraded `pdf ^3.13.1`, `xml ^7.0.0` (`namespaceUri`), and `test ^1.26.0`, resolving the upstream `pdf 3.12.0` → `image 4.11.0` / `archive 4.0.9` (`ZLibDecoder.decodeLazy`) compilation failure without `dependency_overrides`.
+- Fixed 2 real baseline test failures (`AssignmentExpression.writeElement` in `extended_semantics.dart` & `extended_flow.dart`, `PrefixElement` crash) and 8 audited Alpha 7.1 defects: version drift (`0.1.0-alpha.7.2` synced across `pubspec.yaml`, `model.dart`, and `COMMANDS.md`), opt-in semantic policy status overwrite (`Q07-01`, `A03-01`, `A10-02`), duplicate `F03-01`/`F08-01` and `A03-02`/`A09-02` emissions, `renderPlan()` early return dropping Evidence/Coverage sections, PDF `ascii()` Unicode transliteration, clean retaining-path sentinel drops (`D08-01`/`P09-02`), `BuildContext.mounted` & `InstanceCreationExpression` flow certainty, `A07-01` partial classification, and symlink-safe nested `pubspec.yaml` check in `discovery.dart`.
+- Formatted all 38 Dart files with `dart format`, added 37 missing negative static fixtures (`45/47` non-observation rules covered) plus 12 regression & CLI subprocess E2E tests (**463/463 passing**), added `example/consumer/analysis_options.yaml` (`2/2` semantic resolution), and verified a real Flutter 3.47.4 consumer audit.
+
 ## 0.1.0-alpha.7.1 — Extended Alpha 7 semantic source revision
 
 - Retains Alpha 7 and all earlier registries; 27 semantic rule routes, 26 additional authored tests.

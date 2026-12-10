@@ -1,6 +1,6 @@
 # Refino — Command Reference
 
-Version: 0.1.0-alpha.7 (development alpha; not published or Dart-runtime verified).
+Version: 0.1.0-alpha.7.2 (development alpha; not published or Dart-runtime verified).
 
 Run commands from a Dart or Flutter package containing Refino as a dev dependency. No AI, model, API key, Python, cloud backend or global activation is required.
 
@@ -50,7 +50,6 @@ All flags below can be combined; selected rule IDs are deduplicated. Counts repr
 | `dart run refino --structure` | 6 | 6 |
 | `dart run refino --testing` | 8 | 8 |
 | `dart run refino --unused` | 4 | 4 |
-
 ## Modifiers
 
 | Flag | Behavior |
@@ -85,7 +84,6 @@ Default audit is read-only for application source. Output is local under Refino/
 - `--status`: Phase 2.
 - `--upgrade-preview`: Not implemented in this alpha.
 - `--validate`: Not implemented in this alpha.
-
 ## Report and exit contract
 
 Reports: `Refino/reports/<scope>/index.html`, `<scope>.pdf`, `findings.json`, `improvement_plan.md`, `recommendations.json`. Prior successful runs are archived under `Refino/history/`. HTML includes 32 sections, inventory, findings, recommendations, command search and prior same-scope comparison. JSON schema v2 includes reportFacts and reportView.

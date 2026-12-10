@@ -1,5 +1,6 @@
 /// Refino alpha public facade. Contracts are not stable until validated.
 library;
+
 export 'src/model.dart';
 export 'src/commands.dart' show parseArgs, RunPlan, commandReference;
 export 'src/discovery.dart' show discover, Snapshot;
@@ -8,4 +9,11 @@ export 'src/engines.dart' show evaluate, implementedIds;
 export 'src/recommendations/recommendation_model.dart';
 export 'src/recommendations/recommendation_engine.dart' show recommend;
 
-export 'src/semantic/semantic_engine.dart' show scanSemantics, SemanticScan, SemanticSymbol, SemanticReference, SemanticCall, SemanticIssue;
+export 'src/semantic/semantic_engine.dart'
+    show
+        scanSemantics,
+        SemanticScan,
+        SemanticSymbol,
+        SemanticReference,
+        SemanticCall,
+        SemanticIssue;
