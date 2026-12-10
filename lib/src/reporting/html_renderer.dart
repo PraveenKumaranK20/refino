@@ -6,18 +6,30 @@ import '../commands.dart';
 import '../model.dart';
 import 'report_view.dart';
 
+part 'html_assets.dart';
+
 String h(Object? value) => (value?.toString() ?? 'Not assessed')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
-String _table(List<String> headers, Iterable<List<Object?>> rows) {
+
+String _table(
+  List<String> headers,
+  Iterable<List<Object?>> rows, {
+  List<String>? rowStatuses,
+}) {
   final b = StringBuffer('<div class="table-wrap"><table><thead><tr>');
   for (final x in headers) b.write('<th scope="col">${h(x)}</th>');
   b.write('</tr></thead><tbody>');
+  var idx = 0;
   for (final row in rows) {
-    b.write('<tr>');
+    final st = rowStatuses != null && idx < rowStatuses.length
+        ? ' data-status="${h(rowStatuses[idx])}"'
+        : '';
+    idx++;
+    b.write('<tr$st>');
     for (final x in row) b.write('<td>${h(x)}</td>');
     b.write('</tr>');
   }
@@ -34,27 +46,105 @@ String _kv(Map<String, dynamic> values) => _table(
     ],
   ),
 );
-String _metric(String name, Object? value, [String note = '']) =>
-    '<div class="metric"><span>${h(name)}</span><strong>${h(value)}</strong><small>${h(note)}</small></div>';
-String _bars(Map<String, dynamic> values) {
+
+String _metric(String name, Object? value, [String note = '']) {
+  final numAttr = value is int ? ' data-count="$value"' : '';
+  return '<div class="metric"><span>${h(name)}</span><strong$numAttr>${h(value)}</strong><small>${h(note)}</small></div>';
+}
+
+String _radialGauge(
+  String title,
+  double? pct,
+  String displayText,
+  String subtitle,
+  String gradId,
+  String c1,
+  String c2,
+) {
+  final safePct = pct == null ? 0.0 : pct.clamp(0.0, 100.0);
+  return '<div class="gauge-card">'
+      '<div class="ring-wrap">'
+      '<svg viewBox="0 0 74 74" role="img" aria-label="${h(title)}: ${h(displayText)}">'
+      '<defs><linearGradient id="$gradId" x1="0%" y1="0%" x2="100%" y2="100%">'
+      '<stop offset="0%" stop-color="$c1"/><stop offset="100%" stop-color="$c2"/>'
+      '</linearGradient></defs>'
+      '<circle class="ring-bg" cx="37" cy="37" r="30"/>'
+      '<circle class="ring-fg" cx="37" cy="37" r="30" stroke="url(#$gradId)" data-pct="${safePct.toStringAsFixed(1)}"/>'
+      '</svg>'
+      '<div class="ring-val">${h(displayText)}</div>'
+      '</div>'
+      '<div class="gauge-info"><span>${h(title)}</span><small>${h(subtitle)}</small></div>'
+      '</div>';
+}
+
+String _severityDonut(Map<String, dynamic> counts, int total) {
+  const palette = <String, String>{
+    'critical': '#f43f5e',
+    'high': '#fb923c',
+    'medium': '#facc15',
+    'low': '#38bdf8',
+    'info': '#2dd4bf',
+  };
+  final radius = 56.0;
+  final circumference = 2 * math.pi * radius;
+  final b = StringBuffer('<div class="donut-layout"><div class="donut-box">');
+  b.write(
+    '<svg viewBox="0 0 152 152" role="img" aria-label="Findings by severity">'
+    '<circle cx="76" cy="76" r="$radius" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="18"/>',
+  );
+  var offset = 0.0;
+  final denom = total > 0 ? total : 1;
+  for (final key in palette.keys) {
+    final v = (counts[key] is num) ? (counts[key] as num).toDouble() : 0.0;
+    if (v <= 0) continue;
+    final len = circumference * (v / denom);
+    b.write(
+      '<circle class="donut-seg" cx="76" cy="76" r="$radius" fill="none" '
+      'stroke="${palette[key]}" stroke-width="18" '
+      'stroke-dasharray="${len.toStringAsFixed(2)} ${(circumference - len).toStringAsFixed(2)}" '
+      'stroke-dashoffset="${(-offset).toStringAsFixed(2)}" '
+      'data-label="${h(key)}" data-val="${v.round()}"/>',
+    );
+    offset += len;
+  }
+  b.write(
+    '</svg><div class="donut-center"><b id="donut-val">$total</b><small id="donut-lbl">findings</small></div></div>'
+    '<div class="donut-legend">',
+  );
+  for (final key in palette.keys) {
+    final v = (counts[key] is num) ? (counts[key] as num).round() : 0;
+    b.write(
+      '<div class="legend-row"><span class="legend-left">'
+      '<span class="legend-dot" style="background:${palette[key]}"></span>${h(key)}</span>'
+      '<b>$v</b></div>',
+    );
+  }
+  b.write('</div></div>');
+  return b.toString();
+}
+
+String _bars(Map<String, dynamic> values, {bool severityStyled = false}) {
   final nums = values.values.whereType<num>();
   final max = nums.fold<num>(1, (a, b) => a > b ? a : b);
   return '<div class="bars">${values.entries.map((e) {
     final v = e.value is num ? e.value as num : 0;
     final pct = (100 * v / max).clamp(0, 100);
-    return '<div class="bar-row"><span>${h(e.key)}</span><div class="track"><div style="width:$pct%"></div></div><b>${h(e.value)}</b></div>';
+    final cls = severityStyled ? ' class="sev-${h(e.key)}"' : '';
+    return '<div class="bar-row"><span>${h(e.key)}</span><div class="track"><div$cls style="width:${pct.toStringAsFixed(1)}%"></div></div><b>${h(e.value)}</b></div>';
   }).join()}</div>';
 }
 
 String _details(String title, String content, {bool open = false}) =>
     '<details${open ? ' open' : ''}><summary>${h(title)}</summary>$content</details>';
+
 String _list(Iterable<String> items) =>
     '<ul>${items.map((x) => '<li>${h(x)}</li>').join()}</ul>';
+
 String _copy(String label, String text) =>
     '<div class="copy-block"><pre>${h(text)}</pre><button type="button" class="copy" aria-label="${h(label)}">Copy</button></div>';
 
-/// Draw a compact subset of the actual module graph. Every edge is still listed
-/// in the full table, including those omitted from this visualization.
+/// Draw an interactive glowing radial module relationship graph.
+/// Every edge is still listed in the full table below.
 String moduleDiagram(List<dynamic> rawNodes, List<dynamic> rawEdges) {
   final edges = rawEdges.map(objectOf).toList(),
       nodes = rawNodes.map(objectOf).where((x) => x['name'] is String).toList();
@@ -71,16 +161,25 @@ String moduleDiagram(List<dynamic> rawNodes, List<dynamic> rawEdges) {
     final c = (degree[b['name']] ?? 0).compareTo(degree[a['name']] ?? 0);
     return c != 0 ? c : a['name'].toString().compareTo(b['name'].toString());
   });
-  final shown = nodes.take(12).toList(), pos = <String, List<double>>{};
+  final shown = nodes.take(14).toList(), pos = <String, List<double>>{};
   for (var i = 0; i < shown.length; i++) {
     final angle = -math.pi / 2 + 2 * math.pi * i / shown.length;
     pos[shown[i]['name'] as String] = [
-      430 + 260 * math.cos(angle),
-      235 + 172 * math.sin(angle),
+      460 + 300 * math.cos(angle),
+      250 + 185 * math.sin(angle),
     ];
   }
   final b = StringBuffer(
-    '<div class="graph"><svg viewBox="0 0 860 470" role="img" aria-label="Literal directed module relationships"><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#7894a1"/></marker></defs>',
+    '<div class="graph">'
+    '<svg viewBox="0 0 920 500" role="img" aria-label="Literal directed module relationships">'
+    '<defs>'
+    '<linearGradient id="nodeGrad" x1="0%" y1="0%" x2="100%" y2="100%">'
+    '<stop offset="0%" stop-color="rgba(45,212,191,0.22)"/>'
+    '<stop offset="100%" stop-color="rgba(56,189,248,0.16)"/>'
+    '</linearGradient>'
+    '<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">'
+    '<path d="M0 1L7 4L0 7Z" fill="#38bdf8"/></marker>'
+    '</defs>',
   );
   var drawn = 0;
   for (final e in edges) {
@@ -92,14 +191,18 @@ String moduleDiagram(List<dynamic> rawNodes, List<dynamic> rawEdges) {
     if (len == 0) continue;
     final t = math.min(
       1.0,
-      math.min(72 / (dx.abs() + 0.001), 21 / (dy.abs() + 0.001)),
+      math.min(76 / (dx.abs() + 0.001), 23 / (dy.abs() + 0.001)),
     );
     final sx = a[0] + dx * t,
         sy = a[1] + dy * t,
         ex = z[0] - dx * t,
         ey = z[1] - dy * t;
     b.write(
-      '<line x1="$sx" y1="$sy" x2="$ex" y2="$ey" marker-end="url(#arrow)" stroke="#7894a1" stroke-width="1.5"><title>${h(e['from'])} to ${h(e['to'])}: ${h(e['filePairs'])} pairs</title></line>',
+      '<line class="edge-line" data-from="${h(e['from'])}" data-to="${h(e['to'])}" '
+      'x1="${sx.toStringAsFixed(1)}" y1="${sy.toStringAsFixed(1)}" '
+      'x2="${ex.toStringAsFixed(1)}" y2="${ey.toStringAsFixed(1)}" '
+      'marker-end="url(#arrow)" stroke="rgba(56,189,248,0.52)" stroke-width="1.6">'
+      '<title>${h(e['from'])} to ${h(e['to'])}: ${h(e['filePairs'])} pairs</title></line>',
     );
     drawn++;
   }
@@ -108,11 +211,21 @@ String moduleDiagram(List<dynamic> rawNodes, List<dynamic> rawEdges) {
         a = pos[name]!,
         label = name.length > 22 ? '${name.substring(0, 19)}...' : name;
     b.write(
-      '<g><title>${h(name)}</title><rect x="${a[0] - 72}" y="${a[1] - 21}" width="144" height="42" rx="8" fill="#e5f1f1" stroke="#087b78"/><text x="${a[0]}" y="${a[1] - 2}" text-anchor="middle" font-size="10" font-weight="600" fill="#163443">${h(label)}</text><text x="${a[0]}" y="${a[1] + 12}" text-anchor="middle" font-size="9" fill="#536a78">${h(n['dartFiles'])} Dart files</text></g>',
+      '<g class="mod-node" data-mod="${h(name)}"><title>${h(name)}</title>'
+      '<rect x="${(a[0] - 76).toStringAsFixed(1)}" y="${(a[1] - 22).toStringAsFixed(1)}" '
+      'width="152" height="44" rx="11" fill="url(#nodeGrad)" stroke="#2dd4bf" stroke-width="1.3"/>'
+      '<text x="${a[0].toStringAsFixed(1)}" y="${(a[1] - 2).toStringAsFixed(1)}" '
+      'text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${h(label)}</text>'
+      '<text x="${a[0].toStringAsFixed(1)}" y="${(a[1] + 13).toStringAsFixed(1)}" '
+      'text-anchor="middle" font-size="9.5" fill="#94a3b8">${h(n['dartFiles'])} Dart files</text>'
+      '</g>',
     );
   }
   b.write(
-    '</svg><p class="muted">Showing ${shown.length}/${nodes.length} modules and $drawn/${edges.length} directed module edges. Top modules by degree; full names and all edges below.</p></div>',
+    '</svg>'
+    '<div class="graph-inspector">Hover or click any module node to trace incoming and outgoing dependencies.</div>'
+    '<p class="muted">Showing ${shown.length}/${nodes.length} modules and $drawn/${edges.length} directed module edges. Top modules by degree; full names and all edges below.</p>'
+    '</div>',
   );
   return b.toString();
 }
@@ -122,23 +235,88 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
       metrics = view.metrics,
       score = objectOf(metrics['boundedConformance']),
       status = objectOf(metrics['statusCounts']),
+      sevCounts = objectOf(metrics['severityCounts']),
+      semFact = objectOf(facts['semanticAnalysis']),
       plan = r.recommendations;
+
+  // Compute semantic resolution percentage for hero radial ring.
+  final resolvedCount = (semFact['resolvedUnits'] is int)
+      ? semFact['resolvedUnits'] as int
+      : (semFact['resolvedPaths'] is List
+            ? (semFact['resolvedPaths'] as List).length
+            : 0);
+  final semPct = r.sourceCount > 0
+      ? (100.0 * resolvedCount / r.sourceCount).clamp(0.0, 100.0)
+      : null;
+
   final b = StringBuffer(
-    '''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"><title>Refino engineering report</title><style>$reportCss</style></head><body><a class="skip" href="#overview">Skip to report</a><header><div><b>refino.</b><span>Engineering intelligence / Standard audit</span></div><div class="header-meta">${h(r.project)}<small>${h(version)} · ${h(r.scope)}</small></div></header><div class="layout"><aside><div class="nav-label">REPORT CONTENTS</div><nav aria-label="Report sections">''',
+    '''<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'"><title>Refino Engineering Report — ${h(r.project)}</title><style>$reportCss</style></head><body><div id="scroll-progress"></div><a class="skip" href="#overview">Skip to report</a><header class="topbar"><div class="brand"><span class="brand-logo">refino.</span><span class="brand-pill"><span class="pulse-dot"></span>Phase 1 · Offline Intelligence</span></div><div class="topbar-right"><div class="header-meta">${h(r.project)}<small>${h(version)} · ${h(r.scope)} · Dart ${h(r.sdk)}</small></div><button id="theme-toggle" type="button" class="btn-ghost" aria-label="Toggle color theme">Light Mode</button></div></header><div class="layout"><aside class="sidebar"><div class="nav-label">REPORT SECTIONS</div><input id="nav-search" type="search" placeholder="Jump to section..." aria-label="Filter sections"><nav aria-label="Report sections">''',
   );
-  for (final s in view.visibleSections)
-    b.write('<a href="#${s.id}">${h(s.title)}</a>');
-  b.write('</nav><p class="muted">Local report · read only</p></aside><main>');
   for (final s in view.visibleSections) {
+    String badge = '';
+    if (s.id == 'findings') {
+      badge = '<span class="nav-badge">${r.findings.length}</span>';
+    } else if (s.id == 'recommendations') {
+      badge = '<span class="nav-badge">${plan?.actions.length ?? 0}</span>';
+    } else if (s.id == 'coverage') {
+      badge = '<span class="nav-badge">${r.outcomes.length}</span>';
+    }
+    b.write('<a href="#${s.id}"><span>${h(s.title)}</span>$badge</a>');
+  }
+  b.write(
+    '</nav><p class="muted" style="margin:14px 8px 0">100% local · Zero AI · Read-only</p></aside><main>',
+  );
+
+  for (var secIndex = 0; secIndex < view.visibleSections.length; secIndex++) {
+    final s = view.visibleSections[secIndex];
     b.write(
-      '<section id="${s.id}"><div class="eyebrow">${(view.visibleSections.indexOf(s) + 1).toString().padLeft(2, '0')} / ENGINEERING ASSESSMENT</div><h2>${h(s.title)}</h2><p class="muted">${h(s.note)}</p>',
+      '<section id="${s.id}"><div class="eyebrow">${(secIndex + 1).toString().padLeft(2, '0')} / ENGINEERING ASSESSMENT</div><h2>${h(s.title)}</h2><p class="muted">${h(s.note)}</p>',
     );
     switch (s.id) {
       case 'overview':
+        final confVal = score['value'] is num
+            ? (score['value'] as num).toDouble()
+            : null;
+        final covVal = metrics['fullyEvaluatedPercent'] is num
+            ? (metrics['fullyEvaluatedPercent'] as num).toDouble()
+            : null;
         b.write(
-          '<h1>${h(r.project)}</h1><p>${h(r.created.toUtc().toIso8601String())} · Host Dart ${h(r.sdk)} · ${h(r.scope)}</p><p class="notice">Development alpha. No AI used. This report is bounded by the evidence and implementation; unassessed checks are not passes. No calibrated application health score.</p><div class="grid">${_metric('Bounded conformance', score['value'] == null ? 'N/A' : '${score['value']} / 100', '${score['eligibleRules']} eligible rules')}${_metric('Fully evaluated coverage', metrics['fullyEvaluatedPercent'] == null ? 'N/A' : '${metrics['fullyEvaluatedPercent']}%', 'Of applicable or unknown rules')}${_metric('Emitted findings', r.findings.length)}${_metric('Confirmed critical', metrics['confirmedCritical'])}${_metric('Recommendations', plan?.actions.length ?? 0)}${_metric('Dart files', r.sourceCount)}</div><div class="columns"><div class="panel"><h3>Findings by severity</h3>${_bars(objectOf(metrics['severityCounts']))}</div><div class="panel"><h3>Assessment statuses</h3>${_bars(status)}</div></div>',
+          '<div class="hero-banner">'
+          '<h1>${h(r.project)}</h1>'
+          '<div class="hero-meta-row">'
+          '<span class="chip accent">Scope: ${h(r.scope)}</span>'
+          '<span class="chip">Dart ${h(r.sdk)}</span>'
+          '<span class="chip">Refino ${h(version)}</span>'
+          '<span class="chip">${h(r.created.toUtc().toIso8601String())}</span>'
+          '<span class="chip">Snapshot ${h(r.snapshot.length > 12 ? r.snapshot.substring(0, 12) : r.snapshot)}</span>'
+          '</div>'
+          '<p class="muted" style="margin:0">Deterministic static &amp; resolved semantic engineering assessment. Zero AI dependencies. Unassessed checks are never treated as passes, and no calibrated application health score is emitted.</p>'
+          '</div>'
+          '<div class="gauge-grid">'
+          '${_radialGauge('Bounded Conformance', confVal, confVal == null ? 'N/A' : '${confVal.toStringAsFixed(0)}%', '${score['eligibleRules']} eligible rules (provisional)', 'gradConf', '#2dd4bf', '#38bdf8')}'
+          '${_radialGauge('Evaluated Coverage', covVal, covVal == null ? 'N/A' : '${covVal.toStringAsFixed(0)}%', '${status['evaluated'] ?? 0} fully evaluated of ${metrics['applicableOrUnknown']} applicable', 'gradCov', '#38bdf8', '#818cf8')}'
+          '${_radialGauge('Semantic Resolution', semPct, semPct == null ? 'N/A' : '${semPct.toStringAsFixed(0)}%', '$resolvedCount / ${r.sourceCount} Dart files resolved', 'gradSem', '#34d399', '#2dd4bf')}'
+          '</div>'
+          '<div class="grid">'
+          '${_metric('Emitted findings', r.findings.length, 'Confirmed + candidate + observation')}'
+          '${_metric('Confirmed critical', metrics['confirmedCritical'], 'Immediate remediation gate')}'
+          '${_metric('Action proposals', plan?.actions.length ?? 0, 'Review-only prioritized steps')}'
+          '${_metric('Dart source files', r.sourceCount, 'Inventoried project units')}'
+          '${_metric('Suppressed findings', r.suppressedFindings.length, 'Excluded from pass credit')}'
+          '${_metric('Rule contracts', r.outcomes.length, 'Selected for this audit')}'
+          '</div>'
+          '<div class="columns">'
+          '<div class="panel"><h3>Findings by severity</h3>${_severityDonut(sevCounts, r.findings.length)}</div>'
+          '<div class="panel"><h3>Assessment statuses</h3>${_bars(status)}</div>'
+          '</div>',
         );
-        b.write('<h3>Important limitations</h3>${_list(r.limitations)}');
+        b.write(
+          _details(
+            'Important audit limitations (${r.limitations.length})',
+            _list(r.limitations),
+            open: true,
+          ),
+        );
         break;
       case 'project':
         b.write(
@@ -160,30 +338,54 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
                 : objectOf(facts['inventory']),
           ),
         );
-        final semInventory = objectOf(facts['semanticAnalysis']);
-        if (semInventory.isNotEmpty)
+        if (semFact.isNotEmpty) {
           b.write(
-            '<h3>Resolved semantic inventory</h3>${_kv({for (final e in semInventory.entries)
+            '<h3>Resolved semantic inventory</h3>${_kv({for (final e in semFact.entries)
               if (e.value is! List && e.value is! Map) e.key: e.value})}',
           );
+        }
         break;
       case 'health':
+        b.write('<div class="notice">${h(score['note'])}</div>');
+        b.write('<div class="div-grid">');
+        for (final v in view.divisionMetrics.values) {
+          final m = objectOf(v),
+              c = objectOf(m['statusCounts']),
+              sc = objectOf(m['boundedConformance']),
+              selected = (m['selected'] is int) ? m['selected'] as int : 0,
+              assessed =
+                  ((c['evaluated'] as int? ?? 0) + (c['partial'] as int? ?? 0));
+          final pct = selected > 0
+              ? (100.0 * assessed / selected).clamp(0.0, 100.0)
+              : 0.0;
+          b.write(
+            '<div class="div-card"><h4>${h(m['title'])}</h4>'
+            '<p class="meta">Evaluated ${c['evaluated']} · Partial ${c['partial']} · Findings ${m['findingCount']} · Index ${sc['value'] ?? 'N/A'}</p>'
+            '<div class="track"><div style="width:${pct.toStringAsFixed(1)}%"></div></div>'
+            '</div>',
+          );
+        }
+        b.write('</div>');
         b.write(
-          '<div class="notice">${h(score['note'])}</div>${_kv(score)}<h3>Engineering divisions</h3>${_table(['Division', 'Evaluated / selected', 'Partial', 'Findings', 'Index / 100', 'Eligible scored rules'], view.divisionMetrics.values.map((v) {
+          _details('Provisional bounded conformance metadata', _kv(score)),
+        );
+        b.write(
+          '<h3>Engineering divisions table</h3>${_table(['Division', 'Evaluated / selected', 'Partial', 'Findings', 'Index / 100', 'Eligible scored rules'], view.divisionMetrics.values.map((v) {
             final m = objectOf(v), c = objectOf(m['statusCounts']), sc = objectOf(m['boundedConformance']);
             return [m['title'], '${c['evaluated']} / ${m['selected']}', c['partial'], m['findingCount'], sc['value'], sc['eligibleRules']];
           }))}',
         );
         break;
       case 'architecture':
-        if (plan != null)
+        if (plan != null) {
           b.write('<h3>Detected layout candidate</h3>${_kv(plan.context)}');
+        }
         b.write(
-          '<h3>Module relationships</h3><p>${h(facts['relationshipLimit'])}</p>${moduleDiagram(listOf(facts['modules']), listOf(facts['moduleEdges']))}',
+          '<h3>Interactive module relationships</h3><p class="muted">${h(facts['relationshipLimit'])}</p>${moduleDiagram(listOf(facts['modules']), listOf(facts['moduleEdges']))}',
         );
         b.write(
           _details(
-            'All module edges',
+            'All module edges (${listOf(facts['moduleEdges']).length})',
             _table(
               ['From', 'To', 'Distinct file pairs'],
               listOf(facts['moduleEdges']).map((v) {
@@ -195,7 +397,7 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
         );
         b.write(
           _details(
-            'Module inventory',
+            'Module inventory (${listOf(facts['modules']).length})',
             _table(
               ['Module', 'Dart files'],
               listOf(facts['modules']).map((v) {
@@ -205,10 +407,9 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
             ),
           ),
         );
-        final sem = objectOf(facts['semanticAnalysis']);
-        if (sem.isNotEmpty) {
+        if (semFact.isNotEmpty) {
           final symbols = {
-            for (final raw in listOf(sem['symbols']))
+            for (final raw in listOf(semFact['symbols']))
               if (raw is Map) raw['id']: raw,
           };
           String symbolLabel(dynamic id) {
@@ -218,13 +419,15 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
                 : '${raw['path']}:${raw['name']}';
           }
 
-          b.write('<h3>Resolved relationships</h3><p>${h(sem['detail'])}</p>');
+          b.write(
+            '<h3>Resolved relationships</h3><p class="muted">${h(semFact['detail'])}</p>',
+          );
           b.write(
             _details(
               'Resolved cross-file references (file pairs)',
               _table(
                 ['Referencing file', 'Declaration file'],
-                listOf(sem['referenceFilePairs']).map((v) {
+                listOf(semFact['referenceFilePairs']).map((v) {
                   final e = objectOf(v);
                   return [e['from'], e['to']];
                 }),
@@ -236,7 +439,7 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
               'Static call sites (first 500; full JSON)',
               _table(
                 ['Caller', 'Target', 'Call site'],
-                listOf(sem['localCalls']).take(500).map((v) {
+                listOf(semFact['localCalls']).take(500).map((v) {
                   final e = objectOf(v);
                   return [
                     symbolLabel(e['from']),
@@ -252,7 +455,7 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
               'Local inheritance (first 500; full JSON)',
               _table(
                 ['Subtype', 'Supertype'],
-                listOf(sem['localInheritance']).take(500).map((v) {
+                listOf(semFact['localInheritance']).take(500).map((v) {
                   final e = objectOf(v);
                   return [
                     symbolLabel(e['subtype']),
@@ -265,7 +468,7 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
           b.write(
             _details(
               'Resolved primary role candidates',
-              _kv(objectOf(sem['primaryRoleCandidates'])),
+              _kv(objectOf(semFact['primaryRoleCandidates'])),
             ),
           );
           b.write(
@@ -273,7 +476,7 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
               'Local virtual dispatch candidates (first 500; full bounded JSON)',
               _table(
                 ['Call site', 'Possible local targets'],
-                listOf(sem['virtualDispatchCandidates']).take(500).map((v) {
+                listOf(semFact['virtualDispatchCandidates']).take(500).map((v) {
                   final e = objectOf(v);
                   return [
                     e['site'],
@@ -288,7 +491,7 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
               'Modeled flow coverage (first 300 functions; bounded JSON)',
               _table(
                 ['Function', 'Paths', 'Edges', 'Incomplete'],
-                listOf(sem['flowGraphs']).take(300).map((v) {
+                listOf(semFact['flowGraphs']).take(300).map((v) {
                   final e = objectOf(v);
                   return [
                     symbolLabel(e['function']),
@@ -303,39 +506,41 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
           b.write(
             _details(
               'Resolved framework role inventory',
-              _kv(objectOf(sem['resolvedFrameworkRoles'])),
+              _kv(objectOf(semFact['resolvedFrameworkRoles'])),
             ),
           );
           b.write(
-            '<p class="muted">${h(sem['extendedLimitations'] ?? 'Extended semantic analysis not collected.')}</p>',
+            '<p class="muted">${h(semFact['extendedLimitations'] ?? 'Extended semantic analysis not collected.')}</p>',
           );
         }
         break;
       case 'structure':
         b.write(
-          '<h3>Existing vs proposed paths</h3><p>Review only. Blocked actions are not approved moves.</p>',
+          '<h3>Existing vs proposed paths</h3><p class="muted">Review only. Blocked actions are not approved moves.</p>',
         );
-        if (view.relocations.isEmpty)
+        if (view.relocations.isEmpty) {
           b.write('<p class="muted">No structured relocation proposals.</p>');
-        for (final a in view.relocations)
+        }
+        for (final a in view.relocations) {
           b.write(
-            '<div class="panel relocation"><div><small>EXISTING</small><pre>${h(a['from'])}</pre></div><div><small>PROPOSED · ${h(a['status'])}</small><pre>${h(a['to'])}</pre></div><p>Action ${h(a['actionId'])} · ${h(listOf(a['affectedFiles']).length)} known affected files</p>${_details('Affected files & prerequisites', _list([...listOf(a['affectedFiles']), ...listOf(a['conflicts'])].map((x) => x.toString())))}</div>',
+            '<div class="panel relocation"><div><small class="muted">EXISTING</small><pre>${h(a['from'])}</pre></div><div><small class="muted">PROPOSED · ${h(a['status'])}</small><pre>${h(a['to'])}</pre></div><p class="meta">Action ${h(a['actionId'])} · ${h(listOf(a['affectedFiles']).length)} known affected files</p>${_details('Affected files & prerequisites', _list([...listOf(a['affectedFiles']), ...listOf(a['conflicts'])].map((x) => x.toString())))}</div>',
           );
+        }
         b.write(
           _details(
-            'Observed Dart source tree (paths)',
+            'Observed Dart source tree (${listOf(facts['sourcePaths']).length} files)',
             '<pre>${h(listOf(facts['sourcePaths']).join('\n'))}</pre>',
           ),
         );
         break;
       case 'packages':
         final resolvedPackages = objectOf(
-          objectOf(facts['semanticAnalysis'])['resolvedPackageReferenceFiles'],
+          semFact['resolvedPackageReferenceFiles'],
         );
-        if (resolvedPackages.isNotEmpty)
+        if (resolvedPackages.isNotEmpty) {
           b.write(
             _details(
-              'Resolved package references',
+              'Resolved package references (${resolvedPackages.length})',
               _table(
                 ['Package', 'Referencing files'],
                 resolvedPackages.entries.map(
@@ -344,8 +549,12 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
               ),
             ),
           );
+        }
         b.write(
-          '<p>Lockfile state: ${h(facts['lockfileState'])}. No live upgrades, vulnerability or plugin identity claimed by this inventory.</p><label for="package-search">Filter packages</label><input id="package-search" type="search" placeholder="Name, version, usage..."><div id="package-table">${_table(['Package', 'Relationship', 'Locked version', 'Source', 'Literal import files', 'Usage note'], listOf(facts['packages']).map((v) {
+          '<p class="muted">Lockfile state: ${h(facts['lockfileState'])}. Opt-in registry metadata is reported in Evidence collection.</p>'
+          '<label for="package-search">Filter packages</label>'
+          '<input id="package-search" type="search" placeholder="Name, version, usage...">'
+          '<div id="package-table">${_table(['Package', 'Relationship', 'Locked version', 'Source', 'Literal import files', 'Usage note'], listOf(facts['packages']).map((v) {
             final e = objectOf(v);
             return [e['name'], e['relationship'], e['lockedVersion'], e['source'], e['literalImportFiles'], e['usageNote']];
           }))}</div>',
@@ -353,20 +562,47 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
         break;
       case 'findings':
         b.write(
-          '<div class="filters"><label>Search<input id="q" type="search" placeholder="Rule, path, evidence..."></label><label>Severity<select id="severity"><option value="">All</option>${severities.keys.map((x) => '<option>${h(x)}</option>').join()}</select></label><label>Classification<select id="kind"><option value="">All</option><option>confirmed</option><option>candidate</option><option>observation</option></select></label><label>Domain<select id="domain"><option value="">All</option>${(domains.toList()..sort()).map((x) => '<option>${h(x)}</option>').join()}</select></label><label>Sort<select id="sort"><option value="severity">Severity</option><option value="path">File path</option><option value="rule">Rule</option></select></label><button id="reset" type="button">Reset</button></div><p id="visible" aria-live="polite"></p><div id="finding-list">',
+          '<div class="quick-chips">'
+          '<button type="button" class="sev-chip active" data-sev="">All (${r.findings.length})</button>'
+          '${severities.keys.map((k) => '<button type="button" class="sev-chip" data-sev="${h(k)}">${h(k)} (${sevCounts[k] ?? 0})</button>').join()}'
+          '</div>'
+          '<div class="filters">'
+          '<label>Search<input id="q" type="search" placeholder="Rule, path, evidence..."></label>'
+          '<label>Severity<select id="severity"><option value="">All</option>${severities.keys.map((x) => '<option>${h(x)}</option>').join()}</select></label>'
+          '<label>Classification<select id="kind"><option value="">All</option><option>confirmed</option><option>candidate</option><option>observation</option></select></label>'
+          '<label>Domain<select id="domain"><option value="">All</option>${(domains.toList()..sort()).map((x) => '<option>${h(x)}</option>').join()}</select></label>'
+          '<label>Sort<select id="sort"><option value="severity">Severity</option><option value="path">File path</option><option value="rule">Rule</option></select></label>'
+          '<button id="reset" type="button" class="btn-primary">Reset Filters</button>'
+          '</div>'
+          '<div class="toolbar-row">'
+          '<p id="visible" class="chip accent" aria-live="polite"></p>'
+          '<button id="toggle-all-findings" type="button" class="btn-ghost">Expand All Details</button>'
+          '</div>'
+          '<div id="finding-list">',
         );
         var i = 0;
         for (final f in r.findings) {
           final rule = byId[f.rule];
+          final loc = '${f.path}${f.line == null ? '' : ':${f.line}'}';
+          final locFull =
+              '${f.path}${f.line == null ? '' : ':${f.line}:${f.column ?? 1}'}';
           b.write(
-            '<article id="finding-${i++}" class="finding" data-severity="${h(f.severity)}" data-kind="${h(f.kind)}" data-domain="${h(tagsFor(f.rule).join(' '))}" data-rule="${h(f.rule)}" data-path="${h(f.path)}"><h3>${h(rule?['title'] ?? f.rule)}</h3><p class="meta">${h(f.rule)} · ${h(f.path)}${f.line == null ? '' : ':${f.line}:${f.column ?? 1}'}</p><span class="tag ${h(f.severity)}">${h(f.severity)}</span> <span class="tag">${h(f.kind)}</span><p><b>Evidence:</b> ${h(f.evidence)}</p>${_details('Recommendation and identity', '<p>${h(f.recommendation)}</p><p class="meta">${h(f.identity)}</p>${_copy('Copy source location', '${f.path}${f.line == null ? '' : ':${f.line}'}')}')}</article>',
+            '<article id="finding-${i++}" class="finding" data-severity="${h(f.severity)}" data-kind="${h(f.kind)}" data-domain="${h(tagsFor(f.rule).join(' '))}" data-rule="${h(f.rule)}" data-path="${h(f.path)}">'
+            '<div class="finding-head">'
+            '<div><h3>${h(rule?['title'] ?? f.rule)}</h3><p class="meta">${h(f.rule)} · ${h(locFull)}</p></div>'
+            '<div><span class="tag ${h(f.severity)}">${h(f.severity)}</span><span class="tag">${h(f.kind)}</span></div>'
+            '</div>'
+            '<div class="evidence-box"><b>Evidence:</b> ${h(f.evidence)}</div>'
+            '${_details('Recommendation, identity & copy location', '<p>${h(f.recommendation)}</p><p class="meta">Identity key: ${h(f.identity)}</p>${_copy('Copy source location', loc)}')}'
+            '</article>',
           );
         }
         b.write('</div>');
-        if (r.findings.isEmpty)
+        if (r.findings.isEmpty) {
           b.write(
-            '<p>No findings emitted by the executed checks. Review coverage before drawing conclusions.</p>',
+            '<p class="muted">No findings emitted by the executed checks. Review coverage before drawing conclusions.</p>',
           );
+        }
         if (r.suppressedFindings.isNotEmpty) {
           b.write(
             _details(
@@ -389,11 +625,26 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
         break;
       case 'recommendations':
         b.write(
-          '<p><b>Prioritized improvement plan</b> — proposals are review-only, not executable patches.</p><label for="action-search">Search recommendations</label><input id="action-search" type="search" placeholder="Action, rule, file..."><div id="action-list">',
+          '<p class="muted"><b>Prioritized improvement plan</b> — review-only engineering proposals; zero automatic edits.</p>'
+          '<label for="action-search">Search recommendations</label>'
+          '<input id="action-search" type="search" placeholder="Action ID, rule, file...">'
+          '<div id="action-list" class="timeline">',
         );
         for (final a in plan?.actions ?? []) {
           b.write(
-            '<article class="action"><h3>${h(a.id)} · ${h(a.title)}</h3><p class="meta">${h(a.path)} · ${h(a.rules.join(', '))}</p><p><span class="tag ${h(a.severity)}">${h(a.severity)}</span> <span class="tag">${h(a.status)}</span> ${h(a.level)}</p><p>${h(a.guidance)}</p><p><b>Root cause:</b> ${h(a.rootCause)}</p><p>Confidence: ${h(a.confidence)} · Risk: ${h(a.risk)} · Effort: ${h(a.effort)}</p>',
+            '<div class="timeline-item"><span class="timeline-dot"></span>'
+            '<article class="action">'
+            '<div class="finding-head">'
+            '<div><h3>${h(a.id)} · ${h(a.title)}</h3><p class="meta">${h(a.path)} · ${h(a.rules.join(', '))}</p></div>'
+            '<div><span class="tag ${h(a.severity)}">${h(a.severity)}</span><span class="tag">${h(a.status)}</span><span class="tag">${h(a.level)}</span></div>'
+            '</div>'
+            '<p>${h(a.guidance)}</p>'
+            '<div class="evidence-box"><b>Root cause:</b> ${h(a.rootCause)}</div>'
+            '<div class="hero-meta-row">'
+            '<span class="chip">Confidence: ${h(a.confidence)}</span>'
+            '<span class="chip">Risk: ${h(a.risk)}</span>'
+            '<span class="chip">Effort: ${h(a.effort)}</span>'
+            '</div>',
           );
           for (final entry in <String, List<String>>{
             'Evidence': a.evidence,
@@ -405,10 +656,11 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
             'References': a.references,
             'Dependencies': a.dependsOn,
           }.entries) {
-            if (entry.value.isNotEmpty)
+            if (entry.value.isNotEmpty) {
               b.write(_details(entry.key, _list(entry.value)));
+            }
           }
-          if (a.proposal.isNotEmpty)
+          if (a.proposal.isNotEmpty) {
             b.write(
               _details(
                 'Structured preview',
@@ -419,11 +671,15 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
                 open: true,
               ),
             );
-          b.write('</article>');
+          }
+          b.write('</article></div>');
         }
         b.write('</div>');
-        if (plan == null || plan.actions.isEmpty)
-          b.write('<p>No structured recommendations attached.</p>');
+        if (plan == null || plan.actions.isEmpty) {
+          b.write(
+            '<p class="muted">No structured recommendations attached.</p>',
+          );
+        }
         break;
       case 'roadmap':
         b.write(
@@ -440,14 +696,17 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
             ),
           ),
         );
-        b.write('<h3>Evidence and coverage tasks</h3>');
-        for (final t in plan?.evidenceTasks ?? [])
+        b.write(
+          '<h3>Evidence and coverage tasks (${plan?.evidenceTasks.length ?? 0})</h3>',
+        );
+        for (final t in plan?.evidenceTasks ?? []) {
           b.write(
             _details(
               '${t.ruleId} · ${t.title} · ${t.status}',
               '<p>${h(t.reason)}</p><p><b>Required facts:</b> ${h(t.requiredFacts)}</p>${_list([...t.validation, ...t.references])}',
             ),
           );
+        }
         break;
       case 'history':
         final c = view.comparison;
@@ -459,7 +718,8 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
         );
         if (c['status'] == 'comparable_subset') {
           b.write(
-            '<div class="grid">${_metric('New', c['new'])}${_metric('No longer observed', c['noLongerObserved'], 'Not proof of a fix')}${_metric('Unchanged', c['unchanged'])}</div>${_details('Finding identity comparison', _table(['Rule', 'Path', 'New', 'No longer observed', 'Unchanged'], listOf(c['changes']).map((x) {
+            '<div class="grid">${_metric('New', c['new'])}${_metric('No longer observed', c['noLongerObserved'], 'Not proof of a fix')}${_metric('Unchanged', c['unchanged'])}</div>'
+            '${_details('Finding identity comparison', _table(['Rule', 'Path', 'New', 'No longer observed', 'Unchanged'], listOf(c['changes']).map((x) {
               final v = objectOf(x);
               return [v['ruleId'], v['path'], v['new'], v['noLongerObserved'], v['unchanged']];
             })))}',
@@ -470,17 +730,27 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
         final collection = objectOf(facts['evidenceCollection']);
         if (collection.isNotEmpty) {
           b.write(
-            '<h3>Evidence collection</h3><p>${h(collection['note'])}</p>${_kv({'networkEnabled': collection['networkEnabled'], 'recordCounts': collection['recordCounts'], 'omittedEvents': collection['omittedEvents'], 'hasErrors': collection['hasErrors']})}${_table(['Collector', 'Status', 'Package', 'Rules', 'Detail', 'Observed UTC / offset', 'SHA-256', 'Dependency SHA-256'], listOf(collection['events']).map((raw) {
+            '<h3>Evidence collection</h3><p class="muted">${h(collection['note'])}</p>'
+            '${_kv({'networkEnabled': collection['networkEnabled'], 'recordCounts': collection['recordCounts'], 'omittedEvents': collection['omittedEvents'], 'hasErrors': collection['hasErrors']})}'
+            '${_details('Collector events (${listOf(collection['events']).length})', _table(['Collector', 'Status', 'Package', 'Rules', 'Detail', 'Observed UTC / offset', 'SHA-256', 'Dependency SHA-256'], listOf(collection['events']).map((raw) {
               final e = objectOf(raw);
               return [e['collector'], e['status'], e['package'], listOf(e['rules']).join(', '), e['detail'], e['observedAt'], e['sha256'], e['dependencySha256']];
-            }))}<h3>Collected observations (before rule policy validation)</h3>${_table(['Rule', 'Package / function', 'Observations'], listOf(collection['measurements']).map((raw) {
+            })))}'
+            '${_details('Collected observations (${listOf(collection['measurements']).length})', _table(['Rule', 'Package / function', 'Observations'], listOf(collection['measurements']).map((raw) {
               final e = objectOf(raw);
               return [e['ruleId'], e['package'] ?? e['symbol'], e['observations']];
-            }))}',
+            })))}',
           );
         }
         b.write(
-          '<label for="coverage-search">Search rule coverage</label><input id="coverage-search" type="search" placeholder="Rule, status, limitation..."><div id="coverage-table">${_table(['Rule', 'Title', 'Status', 'Scope / limitation', 'Findings'], r.outcomes.map((o) => [o.id, byId[o.id]?['title'], o.status, o.detail, o.findings.length]))}</div>',
+          '<h3>Rule coverage ledger (${r.outcomes.length} contracts)</h3>'
+          '<div class="quick-chips">'
+          '<button type="button" class="sev-chip active" data-cov="">All (${r.outcomes.length})</button>'
+          '${['evaluated', 'partial', 'not_assessed', 'not_applicable', 'error'].map((st) => '<button type="button" class="sev-chip" data-cov="$st">${h(st)} (${status[st] ?? 0})</button>').join()}'
+          '</div>'
+          '<label for="coverage-search">Search rule coverage</label>'
+          '<input id="coverage-search" type="search" placeholder="Rule ID, title, status, limitation...">'
+          '<div id="coverage-table">${_table(['Rule', 'Title', 'Status', 'Scope / limitation', 'Findings'], r.outcomes.map((o) => [o.id, byId[o.id]?['title'], o.status, o.detail, o.findings.length]), rowStatuses: r.outcomes.map((o) => o.status).toList())}</div>',
         );
         break;
       case 'commands':
@@ -491,10 +761,13 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
                 .toSet()
                 .toList();
         b.write(
-          '<label for="command-search">Search commands</label><input id="command-search" type="search" placeholder="architecture, packages..."><div id="command-list">',
+          '<label for="command-search">Search commands</label>'
+          '<input id="command-search" type="search" placeholder="architecture, packages, capture...">'
+          '<div id="command-list" class="command-grid">',
         );
-        for (final c in commands)
+        for (final c in commands) {
           b.write('<div class="command">${_copy('Copy command', c)}</div>');
+        }
         b.write(
           '</div>${_details('Full command reference', '<pre>${h(ref)}</pre>')}',
         );
@@ -502,7 +775,7 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
       case 'references':
         b.write(
           view.references.isEmpty
-              ? '<p>No references attached to this audit.</p>'
+              ? '<p class="muted">No references attached to this audit.</p>'
               : _list(view.references),
         );
         break;
@@ -520,7 +793,7 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
         );
         b.write(
           _details(
-            'Rule outcomes',
+            'Rule outcomes (${ids.length})',
             _table(
               ['Rule', 'Status', 'Scope / limitation', 'Findings'],
               r.outcomes
@@ -529,22 +802,15 @@ String renderInteractiveHtml(AuditReport r, ReportView view) {
             ),
           ),
         );
-        b.write(
-          '<p><a class="domain-link" href="#findings" data-domain="${h(s.tags.first)}">Explore ${h(s.tags.first)} findings</a> · Domain views overlap; secondary tags are listed in rule coverage.</p>',
-        );
       }
     }
     b.write('</section>');
   }
   b.write(
-    '<footer>Refino development alpha · No source edits · Report paths and project names may contain confidential metadata. Do not share reports without review.</footer></main></div><script>$reportJs</script></body></html>',
+    '</main></div>'
+    '<div id="toast" role="status" aria-live="polite"></div>'
+    '<button id="back-top" type="button" aria-label="Back to top" title="Back to top">&#8593;</button>'
+    '<script>$reportJs</script></body></html>',
   );
   return b.toString();
 }
-
-const reportCss = r'''
-:root{color-scheme:light;--ink:#163443;--muted:#536a78;--accent:#087b78;--line:#dce5e8;--paper:#fff;--bg:#f5f8fa}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.55 system-ui,sans-serif}header{padding:20px 32px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px}header b{font-size:32px;letter-spacing:-1px;display:block}header span,header small{font-size:12px;color:#c5dddf;display:block}.header-meta{text-align:right;font-weight:600;overflow-wrap:anywhere}.layout{display:grid;grid-template-columns:244px minmax(0,1fr);max-width:1600px;margin:auto}aside{border-right:1px solid var(--line);padding:20px 12px;background:white;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}.nav-label,.eyebrow{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:1.3px}nav{display:grid;gap:2px;margin-top:12px}nav a{padding:7px 10px;color:var(--ink);border-radius:5px;text-decoration:none;font-size:12px}nav a:hover,nav a:focus{background:#e7f1f1;color:var(--accent)}main{min-width:0;padding:26px 30px 48px}section{margin:0 0 28px;padding:24px;background:white;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}h1{font-size:34px;margin:5px 0;letter-spacing:-1px}h2{font-size:24px;margin:4px 0 6px;letter-spacing:-.4px}h3{font-size:16px;margin:16px 0 8px}p{margin:8px 0}.muted,small{color:var(--muted);font-size:12px}.notice{padding:12px 16px;border-left:3px solid var(--accent);background:#eff6f6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px;margin:16px 0}.metric,.panel,article{border:1px solid var(--line);border-radius:9px;background:#fff;padding:14px;min-width:0}.metric span,.metric small{display:block;font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:27px;line-height:1.3;margin:6px 0;font-variant-numeric:tabular-nums}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.bar-row{display:grid;grid-template-columns:minmax(72px,1fr) 2fr 35px;gap:10px;align-items:center;margin:9px 0;font-size:12px}.track{height:8px;background:#e5ecef;border-radius:6px;overflow:hidden}.track div{background:var(--accent);height:100%;border-radius:6px}.bar-row b{text-align:right}.table-wrap{overflow-x:auto;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}th,td{padding:9px 10px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#edf3f5;font-weight:650}td{overflow-wrap:anywhere}tbody tr:nth-child(even){background:#f9fbfc}article{margin:10px 0}article h3{margin-top:0}.meta,pre{font:12px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.meta{color:var(--muted)}pre{margin:6px 0;padding:10px;background:#f3f7f8;border-radius:5px}.tag{display:inline-block;border:1px solid var(--line);padding:2px 7px;border-radius:4px;font-size:11px}.critical,.high{color:#a33232}.medium{color:#825300}details{margin:12px 0}summary{cursor:pointer;font-weight:600;color:var(--accent)}.filters{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:12px 0}label{font-size:12px;font-weight:600;display:block}input,select,button{font:inherit;color:var(--ink);padding:8px;border:1px solid #b6c5ca;border-radius:6px;background:white}input,select{display:block;max-width:100%;margin-top:4px}input[type=search]{width:min(100%,350px)}button{cursor:pointer;font-weight:600;font-size:12px}button:hover{background:#edf5f5}a{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.copy-block{display:flex;gap:8px;align-items:start}.copy-block pre{flex:1;min-width:0}.copy-block button{margin-top:6px}.relocation{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.relocation p,.relocation details{grid-column:1/-1}.graph svg{width:100%;height:auto;display:block;background:#f7fafb;border:1px solid var(--line);border-radius:8px}.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:white;padding:8px;z-index:10}footer{color:var(--muted);font-size:12px}[hidden]{display:none!important}@media(max-width:850px){.layout{display:block}aside{position:static;max-height:210px;border-right:0;border-bottom:1px solid var(--line)}nav{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:16px}header{padding:16px}section{padding:16px}.columns,.relocation{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}}@media print{header{background:white;color:var(--ink)}header span,header small{color:var(--muted)}aside,.filters,button,.skip{display:none}main{padding:0}.layout{display:block}section{border:0;padding:0}article{break-inside:avoid}}
-''';
-const reportJs = r'''
-(()=>{'use strict';const $=id=>document.getElementById(id);const q=$('q'),s=$('severity'),k=$('kind'),d=$('domain'),sort=$('sort'),list=$('finding-list');const items=Array.from(list.querySelectorAll('.finding'));const rank={critical:4,high:3,medium:2,low:1,info:0};function filter(){const term=q.value.toLowerCase();let n=0;const order=items.slice().sort((a,b)=>{if(sort.value==='path')return a.dataset.path.localeCompare(b.dataset.path);if(sort.value==='rule')return a.dataset.rule.localeCompare(b.dataset.rule);return (rank[b.dataset.severity]??-1)-(rank[a.dataset.severity]??-1)||a.dataset.path.localeCompare(b.dataset.path);});for(const item of order){const show=(!term||item.textContent.toLowerCase().includes(term))&&(!s.value||item.dataset.severity===s.value)&&(!k.value||item.dataset.kind===k.value)&&(!d.value||item.dataset.domain.split(' ').includes(d.value));item.hidden=!show;if(show)n++;list.appendChild(item);}$('visible').textContent=n+' of '+items.length+' findings shown';}for(const el of [q,s,k,d,sort])el.addEventListener('input',filter);$('reset').addEventListener('click',()=>{q.value=s.value=k.value=d.value='';sort.value='severity';filter();});for(const link of document.querySelectorAll('.domain-link'))link.addEventListener('click',()=>{q.value=s.value=k.value='';d.value=link.dataset.domain;filter();});filter();function wire(id,selector){const input=$(id);if(!input)return;const elements=Array.from(document.querySelectorAll(selector));input.addEventListener('input',()=>{const t=input.value.toLowerCase();for(const el of elements)el.hidden=!el.textContent.toLowerCase().includes(t);});}wire('package-search','#package-table tbody tr');wire('coverage-search','#coverage-table tbody tr');wire('action-search','#action-list .action');wire('command-search','#command-list .command');for(const btn of document.querySelectorAll('.copy'))btn.addEventListener('click',async()=>{const text=btn.parentElement.querySelector('pre').textContent;try{if(!navigator.clipboard)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(text);btn.textContent='Copied';}catch(_){const a=document.createElement('textarea');a.value=text;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(_){}a.remove();btn.textContent=ok?'Copied':'Select text to copy';}});})();
-''';

@@ -253,10 +253,9 @@ void main() {
       List<String> args, {
       String? workingDirectory,
     }) {
-      final bin = p.join(Directory.current.path, 'bin', 'refino.dart');
       return Process.run(Platform.resolvedExecutable, [
         'run',
-        bin,
+        'refino',
         ...args,
       ], workingDirectory: workingDirectory ?? Directory.current.path);
     }
