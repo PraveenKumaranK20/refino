@@ -1,0 +1,49 @@
+name: Refino CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed bin lib test tool
+
+      - name: Static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Run full automated test suite
+        run: dart test
+
+      - name: Consumer verification (POSIX)
+        if: runner.os != 'Windows'
+        run: bash tool/verify.sh
+
+      - name: Consumer verification (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tool/verify.ps1
+
+      - name: Validate pub.dev package metadata (dry-run)
+        if: runner.os == 'ubuntu-latest'
+        run: dart pub publish --dry-run

@@ -156,7 +156,7 @@ void extendedEvidence(
   Map<String, dynamic> records = {};
   String? problem;
   if (raw == null) {
-    problem = 'No normalized evidence bundle supplied. See docs/EVIDENCE.md; no runtime, registry or native result inferred.';
+    problem = 'No normalized evidence bundle supplied. See doc/EVIDENCE.md; no runtime, registry or native result inferred.';
   } else {
     try {
       final bundle = mapOf(jsonDecode(raw));
@@ -168,7 +168,7 @@ void extendedEvidence(
       fresh(bundle);
       records = mapOf(bundle['records']);
     } catch (_) {
-      problem = 'Evidence bundle is invalid, stale, or does not match the current project snapshot. See docs/EVIDENCE.md.';
+      problem = 'Evidence bundle is invalid, stale, or does not match the current project snapshot. See doc/EVIDENCE.md.';
     }
   }
   final policy = extPolicy(s);
@@ -184,7 +184,7 @@ void extendedEvidence(
       needed(
         e,
         id,
-        problem ?? 'No supported evidence records for this rule (1–1000 required). See docs/EVIDENCE.md.',
+        problem ?? 'No supported evidence records for this rule (1–1000 required). See doc/EVIDENCE.md.',
       );
       continue;
     }

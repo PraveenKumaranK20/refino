@@ -8,17 +8,17 @@ Refino unifies single-pass resolved Dart Analyzer 14.x semantic indexing, 124 ca
 
 ## Alpha 6 — Extended evidence intelligence
 
-Default audit reads matching package manifests and snapshot-attested artifacts if present. `--allow-network` enables bounded public pub.dev/OSV requests. Twenty-three artifact kinds are supported via `Refino/evidence/manifest.json`; Refino never starts builds, tests, device sessions or benchmarks automatically. See [Evidence collection](docs/EVIDENCE_COLLECTION.md). Collection status and numeric observations appear in the report; external rule outcomes remain partial or not assessed.
+Default audit reads matching package manifests and snapshot-attested artifacts if present. `--allow-network` enables bounded public pub.dev/OSV requests. Twenty-three artifact kinds are supported via `Refino/evidence/manifest.json`; Refino never starts builds, tests, device sessions or benchmarks automatically. See [Evidence collection](doc/EVIDENCE_COLLECTION.md). Collection status and numeric observations appear in the report; external rule outcomes remain partial or not assessed.
 
 ## Alpha 4 — Comprehensive reporting
 
-The standard audit now prepares one shared report view, a 32-section master HTML report (focused views limit domain sections), an expanded PDF with summary bars, inventory and full finding/action details, JSON schema v2 and a Markdown action plan. Module graphs are literal import/export relationships, not semantic call graphs. Locked versions and literal usage come from local evidence; opt-in registry evidence is reported separately. The provisional bounded conformance index explicitly excludes partial/unassessed/candidate-only results; no calibrated application health score. Same-scope previous reports are compared conservatively; disappearing identities are not proof of fixes. See `docs/REPORT_ENGINE.md`.
+The standard audit now prepares one shared report view, a 32-section master HTML report (focused views limit domain sections), an expanded PDF with summary bars, inventory and full finding/action details, JSON schema v2 and a Markdown action plan. Module graphs are literal import/export relationships, not semantic call graphs. Locked versions and literal usage come from local evidence; opt-in registry evidence is reported separately. The provisional bounded conformance index explicitly excludes partial/unassessed/candidate-only results; no calibrated application health score. Same-scope previous reports are compared conservatively; disappearing identities are not proof of fixes. See `doc/REPORT_ENGINE.md`.
 
 ## Alpha 3 — Recommendation Engine
 
 All 124 rule contracts have inherited solution knowledge, exception handling guidance and validation requirements. Every emitted finding gets review-only advice; supported structural, lifecycle, package, asset, ownership and literal-cycle patterns receive contextual previews. Related naming/placement findings merge into a single proposal. Collision, generated/part-library and overlapping-move safeguards block unsafe previews. Missing or partial evidence produces a separate review task. Effort and unverified root causes are not fabricated. No source edits or executable patches are produced.
 
-The report includes an ordered `recommendations.json` alongside the four existing report formats. Run `dart run refino --fix-preview` or `dart run refino --structure --fix-preview` for a separate read-only preview report. See `docs/RECOMMENDATION_ENGINE.md` for supported behavior and remaining limitations.
+The report includes an ordered `recommendations.json` alongside the four existing report formats. Run `dart run refino --fix-preview` or `dart run refino --structure --fix-preview` for a separate read-only preview report. See `doc/RECOMMENDATION_ENGINE.md` for supported behavior and remaining limitations.
 
 ## Quick verification (Dart 3.13+ / Flutter 3.47+)
 
@@ -30,7 +30,7 @@ dart test
 bash tool/verify.sh
 ```
 
-`0.1.0-beta.1` targets `analyzer ^14.0.0` (modern Element2/Fragment API, minimum Dart SDK `^3.13.0`), `pdf ^3.13.1`, and `xml ^7.0.0` with zero `dependency_overrides`. See `docs/VERIFICATION.md` for full local SDK verification, scale benchmarks (50 / 300 / 1,000 files), and real Flutter consumer validation records.
+`0.1.0-beta.1` targets `analyzer ^14.0.0` (modern Element2/Fragment API, minimum Dart SDK `^3.13.0`), `pdf ^3.13.1`, and `xml ^7.0.0` with zero `dependency_overrides`. See `doc/VERIFICATION.md` for full local SDK verification, scale benchmarks (50 / 300 / 1,000 files), and real Flutter consumer validation records.
 
 ## Test through the actual consumer workflow
 
@@ -60,7 +60,7 @@ flutter pub get
 dart run refino
 ```
 
-No imports or changes to main.dart. `flutter pub add --dev refino` is the intended future pub.dev installation, not a usable release instruction today. The package is explicitly unpublished (`publish_to: none`). Standard audits do not invoke builds/tests/upgrades or external AI. Refino writes local reports only; the host `dart run` command may resolve dependencies before launching the program.
+No imports or changes to `main.dart`. Once published to pub.dev, install with `flutter pub add --dev refino` (or `dart pub add --dev refino`). Standard audits do not invoke builds/tests/upgrades or external AI. Refino writes local reports only; the host `dart run` command may resolve dependencies before launching the program.
 
 ## Full, focused, utility and capture commands
 
@@ -114,7 +114,7 @@ Copy `refino.example.yaml` to the audited project's root as `refino.yaml` only i
 
 ## Optional evidence
 
-After a baseline audit, `findings.json` contains the source snapshot digest. Supply `refino_evidence.json` only when you have real, normalized facts for that exact snapshot. The file is excluded from the source digest but rechecked before report publication. See `docs/EVIDENCE.md` for the envelope and per-rule input reference. All imported evidence is untrusted and findings remain candidates. No network requests occur by default. See the Alpha 6 collectors and supported artifact formats in `docs/EVIDENCE_COLLECTION.md`.
+After a baseline audit, `findings.json` contains the source snapshot digest. Supply `refino_evidence.json` only when you have real, normalized facts for that exact snapshot. The file is excluded from the source digest but rechecked before report publication. See `doc/EVIDENCE.md` for the envelope and per-rule input reference. All imported evidence is untrusted and findings remain candidates. No network requests occur by default. See the Alpha 6 collectors and supported artifact formats in `doc/EVIDENCE_COLLECTION.md`.
 
 ## Coverage and limitations
 
@@ -122,8 +122,8 @@ After a baseline audit, `findings.json` contains the source snapshot digest. Sup
 - No automatic runtime/device capture, native execution, business logic proof, or AI. Opt-in `--capture-*` flags execute only when explicitly requested and record loopback-only, token-redacted, SHA-256-verified evidence under `Refino/evidence/`.
 - Pub workspace roots (`workspace:` / `resolution: workspace`) and formal expiring `suppressions:` in `refino.yaml` are supported; suppressed findings are reported visibly and never receive pass credit in `boundedConformance`. No calibrated application health score is emitted (`healthScore: null`).
 - No automatic source edits, package removals, or Git mutations. Output directories and cache/lock paths reject symlinks; HTML escapes all untrusted strings and enforces a strict offline CSP; PDF detailed sections cap at 400 items with an explicit truncation notice pointing to `findings.json`/`index.html`.
-- Package remains `publish_to: none` pending final open-source license selection (`docs/LICENSE_PENDING.md`), public repository URL, and pub.dev package-name clearance. See `docs/VERIFICATION.md` for measured SDK verification and benchmark evidence.
+- Licensed under the MIT License (`LICENSE`). Configured for pub.dev publication (`refino` verified available via `https://pub.dev/api/packages/refino`, `dart pub publish --dry-run` passes with 0 errors and 0 warnings). See `doc/VERIFICATION.md` for measured SDK verification and benchmark evidence.
 
 ## Project structure
 
-`bin/` command entry, `lib/src/` catalog, commands, discovery, diagnostics, engines, models and reporting; `knowledge/` original rule catalog; `test/` runnable Dart fixtures; `tool/` maintainer verification; `example/consumer/` local consumer; `docs/` engineering status and technical spike notes.
+`bin/` command entry, `lib/src/` catalog, commands, discovery, diagnostics, engines, models and reporting; `knowledge/` original rule catalog; `test/` runnable Dart fixtures; `tool/` maintainer verification; `example/consumer/` local consumer; `doc/` engineering status and verification records; `.github/workflows/ci.yml` cross-platform Linux/macOS/Windows CI.

@@ -91,6 +91,7 @@ Alpha 3 host checks completed: JSON and YAML parsed; original catalog matched Al
   - Exit `0`, elapsed `6,978 ms`, peak RSS `930.5 MB`, `0` rule errors across all 124 contracts, all 5 report files generated cleanly.
   - Seeded violations (`lib/BadWidget.dart`): detected `A04-01`, `A08-01`, `D09-01`, `F03-01` (undisposed `TextEditingController`), `F09-02` (`setState` after `await` without `mounted`), and `Q09-01` (empty catch).
   - Clean Flutter control (`lib/clean_screen.dart`): `0` false positives.
-- **`dart pub publish --dry-run` Audit (kept `publish_to: none`):**
-  - Compressed archive size: `305 KB` (with `.pubignore` excluding IDE files).
-  - Remaining pre-publish user decisions: choose & add root `LICENSE` (replaces `docs/LICENSE_PENDING.md`), set public `repository`/`homepage` in `pubspec.yaml`, optionally rename `docs/` → `doc/`, verify `refino` package-name availability on pub.dev, and run cross-platform CI on Windows/Linux.
+- **Release Packaging & Pub.dev Pre-Publish Readiness:**
+  - Root `LICENSE` added (MIT License, replacing `LICENSE_PENDING.md`), `publish_to: none` removed, `homepage` / `repository` / `issue_tracker` / `topics` added to `pubspec.yaml`, `docs/` renamed to `doc/`, and `.github/workflows/ci.yml` added for Ubuntu Linux / macOS / Windows CI verification.
+  - Verified live via `https://pub.dev/api/packages/refino` (`HTTP/2 404 NoSuchKey`): package name **`refino`** is available on pub.dev.
+  - `dart pub publish --dry-run`: **0 errors, 0 warnings** (ready for user-triggered `dart pub publish`).

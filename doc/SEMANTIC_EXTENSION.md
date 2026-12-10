@@ -18,7 +18,7 @@ This is revision 1 of Alpha 7, not Alpha 8 and not a verified release. The exist
 | State management | Framework subtype roles, observed resolved field writes, exact versioned adapter ancestry/cleanup review | No full state graph or state transition proof |
 | Architecture/responsibility | Framework role combinations, exact configured boundary call paths, resolved import/reference impact | Business responsibility, architectural pattern and cohesion still require review |
 | Recommendations | Related candidate dispatch callers, resolved package consumers, conditional lifecycle guidance | No automated rename/move/patch, no full refactoring proof |
-| Coverage mapping | All 124 reviewed individually in `knowledge/semantic_review.json` and `docs/SEMANTIC_CONTRACT_REVIEW.md` | 27 semantically enriched routes remain bounded; review does not certify others |
+| Coverage mapping | All 124 reviewed individually in `knowledge/semantic_review.json` and `doc/SEMANTIC_CONTRACT_REVIEW.md` | 27 semantically enriched routes remain bounded; review does not certify others |
 | Regression tests | 26 authored tests plus 388 expected inherited registrations | Tests not run; SDK unavailable |
 
 ## Rules and command integration
