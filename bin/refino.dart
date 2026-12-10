@@ -22,6 +22,7 @@ import 'package:refino/src/semantic/semantic_engine.dart';
 import 'package:refino/src/storage/cache_and_lock.dart';
 
 Future<void> main(List<String> args) async {
+  stdout.done.catchError((_) {});
   var verbose = args.contains('--verbose');
   ScopeLock? lock;
   StreamSubscription<ProcessSignal>? sigintSub;
@@ -289,6 +290,18 @@ Future<void> main(List<String> args) async {
     exitCode = 2;
   } on StateError catch (e) {
     stderr.writeln('Refino: ${e.message}');
+    exitCode = 2;
+  } on FileSystemException catch (e) {
+    if (e.osError?.errorCode == 32) {
+      // Downstream pipe closed (e.g. `dart run refino --rules | head`).
+      return;
+    }
+    stderr.writeln(
+      'Refino could not finish the audit. Check project permissions, YAML, SDK compatibility and output paths. No success claimed.',
+    );
+    if (verbose) {
+      stderr.writeln('Detail (${e.runtimeType}): ${e.message}');
+    }
     exitCode = 2;
   } catch (e) {
     stderr.writeln(

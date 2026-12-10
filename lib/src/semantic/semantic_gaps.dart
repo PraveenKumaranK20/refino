@@ -29,6 +29,7 @@ class _GapVisitor extends RecursiveAstVisitor<void> {
 
   ClassDeclaration? owner;
   final Set<String> _unitCoupling = {};
+  final Set<String> _directExternalPackages = {};
   final Map<Element, Set<String>> _cacheWrites = {};
   final Set<Element> _cacheEvictions = {};
   final Map<Element, VariableDeclaration> _mapFields = {};
@@ -45,7 +46,16 @@ class _GapVisitor extends RecursiveAstVisitor<void> {
     required this.exactClones,
     required this.identClones,
     required this.paramClones,
-  });
+  }) {
+    for (final d in source.unit.directives) {
+      if (d is NamespaceDirective) {
+        final uri = d.uri.stringValue;
+        if (uri == null) continue;
+        final m = RegExp(r'^package:([a-z][a-z0-9_]*)/').firstMatch(uri);
+        if (m != null) _directExternalPackages.add(m.group(1)!);
+      }
+    }
+  }
 
   void finishUnit() {
     // A07-02: resolved efferent symbol coupling per unit.
@@ -76,14 +86,16 @@ class _GapVisitor extends RecursiveAstVisitor<void> {
     );
 
     // E01-01: resolved reference from external package not declared in dependencies.
+    // Ignore transitive symbols legitimately re-exported by a declared direct
+    // dependency (e.g. flutter_bloc re-exporting bloc/provider, flutter re-exporting meta);
+    // flag when the file directly imports/exports the package or pulls a dev_dependency.
     if (source.production && source.handwritten) {
       final m = RegExp(r'^package:([a-z][a-z0-9_]*)/').firstMatch(origin);
       final pkg = m?.group(1);
       if (pkg != null &&
           pkg != index.snapshot.name &&
-          !prodDeps.contains(pkg)) {
-        // Recorded in semantic package references; emitted as semantic candidate
-        // when the reference reaches a non-direct package (including via barrel re-exports).
+          !prodDeps.contains(pkg) &&
+          (_directExternalPackages.contains(pkg) || devDeps.contains(pkg))) {
         index.missingDirectPkgRefs.putIfAbsent(
           '${source.path}:$pkg',
           () => (source: source, pkg: pkg, inDev: devDeps.contains(pkg)),
@@ -1023,7 +1035,7 @@ void _runSemanticGapChecks(_Index index) {
           'E01-01',
           entry.source.path,
           0,
-          'Resolved reference reaches external package ${entry.pkg} (possibly via re-export) which is not declared in dependencies${entry.inDev ? ' (declared in dev_dependencies)' : ''}.',
+          'Resolved reference uses external package ${entry.pkg} which is not declared in dependencies${entry.inDev ? ' (declared in dev_dependencies)' : ''}.',
           'Declare ${entry.pkg} in dependencies if direct usage is intentional, or keep it behind an internal wrapper.',
         ),
       );
