@@ -164,7 +164,10 @@ void main() {
       );
       if (!hasFlutter) {
         expect(captured.hasErrors, isTrue);
-        expect(captured.events.any((e) => e.producer == 'flutter-sdk'), isTrue);
+        expect(
+          captured.events.any((e) => e.producer == 'flutter-version'),
+          isTrue,
+        );
         return;
       }
       expect(captured.hasErrors, isFalse);
