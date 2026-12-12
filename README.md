@@ -1,4 +1,8 @@
-# refino.
+<p align="center">
+  <img src="assets/branding/refino_logo.png" alt="Refino — Engineer Better." width="320" />
+</p>
+
+# Refino
 
 **Engineer Better.** — Standalone, deterministic Dart & Flutter engineering intelligence platform.
 

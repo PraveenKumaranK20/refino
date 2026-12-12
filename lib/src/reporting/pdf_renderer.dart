@@ -3,6 +3,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../model.dart';
 import '../reporting.dart' show ascii;
+import 'brand_assets.dart';
 import 'report_view.dart';
 
 // Safety ceiling only for extreme synthetic stress tests (e.g. 10k occurrences);
@@ -185,44 +186,56 @@ Future<List<int>> renderExecutivePdf(AuditReport r, ReportView v) async {
       )
       .toList();
 
+  final brandMarkImage = pw.MemoryImage(refinoMarkPngBytes);
   final children = <pw.Widget>[
-    // Option C Flutter/Dart-blue Hero Banner
+    // Official Refino Hero Banner
     pw.Container(
       padding: const pw.EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: pw.BoxDecoration(
         color: _heroBg,
         border: pw.Border(left: pw.BorderSide(color: _active, width: 4)),
       ),
-      child: pw.Column(
+      child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text(
-            'REFINO ENGINEERING ASSESSMENT / ${ascii(r.project).toUpperCase()}',
-            style: pw.TextStyle(
-              fontSize: 7.5,
-              fontWeight: pw.FontWeight.bold,
-              color: _primary,
-              letterSpacing: 1.0,
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(right: 12, top: 2),
+            child: pw.Image(brandMarkImage, width: 26, height: 32),
+          ),
+          pw.Expanded(
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(
+                  'REFINO ENGINEERING ASSESSMENT / ${ascii(r.project).toUpperCase()}',
+                  style: pw.TextStyle(
+                    fontSize: 7.5,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _primary,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                pw.SizedBox(height: 3),
+                pw.Text(
+                  '${_safe(r.project, 44)} engineering review',
+                  style: pw.TextStyle(
+                    fontSize: 17,
+                    fontWeight: pw.FontWeight.bold,
+                    color: _ink,
+                  ),
+                ),
+                pw.SizedBox(height: 4),
+                pw.Text(
+                  '$projectType | Scope: ${ascii(r.scope)} | Refino $version | Host Dart ${ascii(r.sdk)} | $createdDate',
+                  style: pw.TextStyle(fontSize: 8, color: _muted),
+                ),
+                pw.SizedBox(height: 4),
+                pw.Text(
+                  'Assessment coverage: $evaluated of ${r.outcomes.length} rules fully evaluated ($partial partial, $notAssessed not assessed${notApplicable > 0 ? ', $notApplicable not applicable' : ''}). Deterministic Phase 1 audit; no AI and no automatic source modifications.',
+                  style: pw.TextStyle(fontSize: 8, color: _ink),
+                ),
+              ],
             ),
-          ),
-          pw.SizedBox(height: 3),
-          pw.Text(
-            '${_safe(r.project, 44)} engineering review',
-            style: pw.TextStyle(
-              fontSize: 17,
-              fontWeight: pw.FontWeight.bold,
-              color: _ink,
-            ),
-          ),
-          pw.SizedBox(height: 4),
-          pw.Text(
-            '$projectType | Scope: ${ascii(r.scope)} | Refino $version | Host Dart ${ascii(r.sdk)} | $createdDate',
-            style: pw.TextStyle(fontSize: 8, color: _muted),
-          ),
-          pw.SizedBox(height: 4),
-          pw.Text(
-            'Assessment coverage: $evaluated of ${r.outcomes.length} rules fully evaluated ($partial partial, $notAssessed not assessed${notApplicable > 0 ? ', $notApplicable not applicable' : ''}). Deterministic Phase 1 audit; no AI and no automatic source modifications.',
-            style: pw.TextStyle(fontSize: 8, color: _ink),
           ),
         ],
       ),
