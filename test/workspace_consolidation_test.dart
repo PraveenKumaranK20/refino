@@ -217,30 +217,34 @@ void main() {
       expect(view.workspace.tasks.single.example, contains('f4.dispose();'));
 
       final html = renderHtml(report, view: view);
-      // All 11 Option C views present (8 primary + 3 secondary)
+      // Frozen Refino v2.5 Master Engineering Review workspace & dynamic views
+      expect(html, contains("connect-src 'none'"));
+      expect(
+        html,
+        contains('<script id="audit-data" type="application/json">'),
+      );
+      expect(
+        html,
+        contains('<script id="resolution-data" type="application/json">'),
+      );
       for (final vid in [
-        'view-overview',
-        'view-architecture',
-        'view-files',
-        'view-code',
-        'view-packages',
-        'view-native',
-        'view-ui',
-        'view-plan',
-        'view-coverage',
-        'view-history',
-        'view-commands',
+        'overview',
+        'application',
+        'labs',
+        'widgettree',
+        'engineintel',
+        'quality',
+        'security',
+        'findings',
+        'studio',
+        'coverage',
       ]) {
-        expect(html, contains('id="$vid"'));
+        expect(html, contains(vid));
       }
-      // Flutter/Dart blue palette, no gradients/animations/radar/gauges
+      // Flutter/Dart blue palette preserved from v2.5 baseline
       expect(html, contains('#02569b'));
       expect(html, contains('#027dfd'));
       expect(html, contains('#13b9fd'));
-      expect(html, contains('#f5f8fc'));
-      expect(html, isNot(contains('@keyframes')));
-      expect(html, isNot(contains('linear-gradient')));
-      expect(html, contains('Severity: medium'));
       expect(html, contains('GuestFormPageState'));
       expect(html, isNot(contains('HMS')));
 

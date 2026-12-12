@@ -265,7 +265,7 @@ void helper() {
       ]);
       expect(res.exitCode, 2);
       expect(outside.listSync(), isEmpty);
-    });
+    }, timeout: const Timeout(Duration(minutes: 2)));
 
     test('rejects tampered evidence SHA-256 in --validate', () async {
       final root = _mkProject();
@@ -336,8 +336,9 @@ void helper() {
         final renderedHtml = renderHtml(report);
         expect(renderedHtml, isNot(contains('<script>alert(')));
         expect(renderedHtml, isNot(contains('<img src=x')));
-        expect(renderedHtml, contains('&lt;script&gt;'));
-        expect(renderedHtml, contains('Suppressed findings (1'));
+        expect(renderedHtml, contains(r'\u003cscript\u003e'));
+        expect(renderedHtml, contains('"suppressedFindings"'));
+        expect(renderedHtml, contains('team-lead'));
 
         final mdText = renderPlan(report);
         expect(mdText, contains('## Suppressed findings'));

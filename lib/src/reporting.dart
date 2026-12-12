@@ -4,11 +4,14 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'commands.dart';
+import 'intelligence/intelligence_models.dart';
+import 'labs/labs_coordinator.dart';
 import 'model.dart';
 import 'reporting/report_view.dart';
 import 'reporting/comparison.dart';
 import 'reporting/html_renderer.dart';
 import 'reporting/pdf_renderer.dart';
+import 'reporting/v25_adapter.dart';
 
 String html(String value) => const HtmlEscape().convert(value);
 String textSafe(String value) =>
@@ -205,6 +208,45 @@ Future<String> publishReport(
         .writeAsStringSync(renderPlan(report, view: view), flush: true);
     File(p.join(staging.path, '${report.scope}.pdf'))
         .writeAsBytesSync(await renderPdf(report, view: view), flush: true);
+
+    // Beta 2 companion JSON artifacts (always atomic alongside index.html).
+    final v25Audit = buildV25AuditPayload(report, view);
+    final v25Resolutions = buildV25ResolutionPayload(report, view, v25Audit);
+    final intelligenceExport = {
+      'schema': 'refino-intelligence-v1',
+      'project': report.project,
+      'scope': report.scope,
+      'snapshot': report.snapshot,
+      'createdUtc': report.created.toUtc().toIso8601String(),
+      'intelligence': objectOf(report.reportFacts['intelligence']),
+      'widgetTree': objectOf(report.reportFacts['widgetTree']),
+      'engineRuntime': objectOf(report.reportFacts['engineRuntime']),
+      'labs': objectOf(report.reportFacts['labs']),
+    };
+    final dnaExport = buildApplicationDna(
+      report: report,
+      view: view,
+      intelligence: objectOf(report.reportFacts['intelligence']),
+    );
+    final coverageExport = {
+      'schema': 'refino-coverage-v1',
+      'project': report.project,
+      'scope': report.scope,
+      'snapshot': report.snapshot,
+      'counts': v25Audit['coverageCounts'],
+      'conformance': v25Audit['conformance'],
+      'rules': v25Audit['coverage'],
+    };
+    const encoder = JsonEncoder.withIndent('  ');
+    File(p.join(staging.path, 'intelligence.json'))
+        .writeAsStringSync(encoder.convert(intelligenceExport), flush: true);
+    File(p.join(staging.path, 'resolutions.json'))
+        .writeAsStringSync(encoder.convert(v25Resolutions), flush: true);
+    File(p.join(staging.path, 'application_dna.json'))
+        .writeAsStringSync(encoder.convert(dnaExport), flush: true);
+    File(p.join(staging.path, 'coverage.json'))
+        .writeAsStringSync(encoder.convert(coverageExport), flush: true);
+
     validateStaging(staging, report, view);
     if (!unchanged())
       throw StateError(
@@ -229,13 +271,17 @@ Future<String> publishReport(
   }
 }
 
-/// Publication-time structural checks; not a PDF layout or browser certification.
+/// Publication-time structural checks for v2.5 HTML, PDF, and companion JSONs.
 void validateStaging(Directory staging, AuditReport r, ReportView view) {
   final files = [
     'findings.json',
     'index.html',
     'improvement_plan.md',
     '${r.scope}.pdf',
+    'intelligence.json',
+    'resolutions.json',
+    'application_dna.json',
+    'coverage.json',
     if (r.recommendations != null) 'recommendations.json',
   ];
   for (final name in files) {
@@ -258,6 +304,18 @@ void validateStaging(Directory staging, AuditReport r, ReportView view) {
     if (jsonEncode(actual) != jsonEncode(r.recommendations!.toJson()))
       throw StateError('Recommendation export mismatch.');
   }
+  // Verify companion Beta 2 JSON artifacts parse cleanly.
+  for (final name in [
+    'intelligence.json',
+    'resolutions.json',
+    'application_dna.json',
+    'coverage.json',
+  ]) {
+    final parsed = jsonDecode(
+      File(p.join(staging.path, name)).readAsStringSync(),
+    );
+    if (parsed is! Map) throw StateError('Invalid JSON object in $name.');
+  }
   final pdf = File(p.join(staging.path, '${r.scope}.pdf')).openSync();
   try {
     if (ascii(String.fromCharCodes(pdf.readSync(5))) != '%PDF-')
@@ -266,8 +324,41 @@ void validateStaging(Directory staging, AuditReport r, ReportView view) {
     pdf.closeSync();
   }
   final rendered = File(p.join(staging.path, 'index.html')).readAsStringSync();
-  for (final s in view.visibleSections) {
-    if (!rendered.contains('<section id="${s.id}">'))
-      throw StateError('Missing HTML section: ${s.id}');
+  if (!rendered.contains("connect-src 'none'")) {
+    throw StateError('Missing strict offline CSP header in index.html.');
+  }
+  final auditMatch = RegExp(
+    r'<script id="audit-data" type="application/json">(.*?)</script>',
+    dotAll: true,
+  ).firstMatch(rendered);
+  final resMatch = RegExp(
+    r'<script id="resolution-data" type="application/json">(.*?)</script>',
+    dotAll: true,
+  ).firstMatch(rendered);
+  if (auditMatch == null || resMatch == null) {
+    throw StateError('Missing embedded v2.5 JSON payloads in index.html.');
+  }
+  final embeddedAudit = objectOf(jsonDecode(auditMatch.group(1)!));
+  final embeddedRes = objectOf(jsonDecode(resMatch.group(1)!));
+  if (embeddedAudit['schema'] != workspaceAuditSchemaVersion ||
+      objectOf(embeddedAudit['environment'])['snapshot'] != r.snapshot) {
+    throw StateError('Embedded audit-data snapshot or schema mismatch.');
+  }
+  if (embeddedRes['schema'] != resolutionSchemaVersion ||
+      embeddedRes['snapshot'] != r.snapshot) {
+    throw StateError('Embedded resolution-data snapshot or schema mismatch.');
+  }
+  for (final viewId in const [
+    'overview',
+    'application',
+    'labs',
+    'widgettree',
+    'engineintel',
+    'studio',
+    'coverage',
+  ]) {
+    if (!rendered.contains(viewId)) {
+      throw StateError('Missing v2.5 dynamic view destination: $viewId');
+    }
   }
 }

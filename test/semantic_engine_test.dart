@@ -412,7 +412,9 @@ void main() {
       inventory: const {},
       reportFacts: {'semanticAnalysis': scan.toJson()},
     );
-    expect(renderHtml(report), contains('Resolved semantic inventory'));
+    final htmlText = renderHtml(report);
+    expect(htmlText, contains('"resolvedUnits"'));
+    expect(htmlText, contains('"localSymbols"'));
     expect(renderPlan(report), contains('Semantic analysis:'));
   }, timeout: timeout);
 }

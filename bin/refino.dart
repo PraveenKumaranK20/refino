@@ -12,12 +12,19 @@ import 'package:refino/src/commands.dart';
 import 'package:refino/src/discovery.dart';
 import 'package:refino/src/engines.dart';
 import 'package:refino/src/evidence/collector.dart';
+import 'package:refino/src/framework/widget_tree_analyzer.dart';
+import 'package:refino/src/intelligence/application_intelligence.dart';
+import 'package:refino/src/labs/labs_coordinator.dart';
 import 'package:refino/src/model.dart';
 import 'package:refino/src/recommendations/recommendation_engine.dart';
 import 'package:refino/src/recommendations/recommendation_model.dart';
+import 'package:refino/src/recommendations/resolution_engine.dart';
 import 'package:refino/src/reporting.dart';
 import 'package:refino/src/reporting/comparison.dart';
 import 'package:refino/src/reporting/project_facts.dart';
+import 'package:refino/src/reporting/report_view.dart';
+import 'package:refino/src/reporting/v25_adapter.dart';
+import 'package:refino/src/runtime/engine_intelligence.dart';
 import 'package:refino/src/semantic/semantic_engine.dart';
 import 'package:refino/src/storage/cache_and_lock.dart';
 
@@ -152,6 +159,7 @@ Future<void> main(List<String> args) async {
     Map<String, dynamic> semanticJson;
     String semanticDetail;
     RecommendationPlan recommendations;
+    SemanticScan? semanticScanObj;
 
     if (cached != null) {
       outcomes = cached.outcomes;
@@ -182,6 +190,7 @@ Future<void> main(List<String> args) async {
                 ) ||
                 plan.flags.contains('fix-preview')),
       );
+      semanticScanObj = semantic;
       stdout.writeln(
         'Semantic analysis: ${semantic.resolvedPaths.length}/${s.units.length} units resolved; ${semantic.status}.',
       );
@@ -224,40 +233,98 @@ Future<void> main(List<String> args) async {
       'Sensitive values omitted; internal project paths and dependency names remain confidential.',
     ];
 
-    final report = AuditReport(
+    final baseFacts = <String, dynamic>{
+      ...collectReportFacts(s, plan),
+      'evidenceCollection': collected.summary(),
+      'semanticAnalysis': semanticJson,
+      if (captureResult != null) 'authorizedCapture': captureResult.toJson(),
+      if (changedSet != null)
+        'changedScope': {
+          'baseline': plan.baseline ?? 'HEAD',
+          'affectedPathCount': changedSet.length,
+        },
+      'cacheUsed': cached != null,
+    };
+
+    // Beta 2 M2/M4 intelligence collectors (strictly read-only on consumer source).
+    final intelligence = await collectApplicationIntelligence(
+      s,
+      semantic: semanticScanObj,
+      recommendations: recommendations,
+      reportFacts: baseFacts,
+    );
+    final widgetTree = analyzeSourceWidgetTree(s);
+    final engineRuntime = collectEngineIntelligence(
+      s,
+      evidenceCollection: collected.summary(),
+    );
+
+    final created = DateTime.now();
+    final inventoryMap = <String, dynamic>{
+      'projectType': s.flutter ? 'Flutter' : 'Dart',
+      'sourceFiles': s.units.length,
+      'handwrittenParsedFiles': s.source.length,
+      'inventoryComplete': s.complete,
+      'declaredDependencies': s.deps.keys.toList()..sort(),
+      'devDependencies': s.devDeps.keys.toList()..sort(),
+      'localPackageConfig': s.packageConfigPresent,
+      'normalizedEvidenceSupplied': s.files.containsKey(evidenceFile),
+      'androidDirectory': s.directories.contains('android'),
+      'iosDirectory': s.directories.contains('ios'),
+    };
+
+    final draftReport = AuditReport(
       reportFacts: {
-        ...collectReportFacts(s, plan),
-        'evidenceCollection': collected.summary(),
-        'semanticAnalysis': semanticJson,
-        if (captureResult != null) 'authorizedCapture': captureResult.toJson(),
-        if (changedSet != null)
-          'changedScope': {
-            'baseline': plan.baseline ?? 'HEAD',
-            'affectedPathCount': changedSet.length,
-          },
-        'cacheUsed': cached != null,
+        ...baseFacts,
+        'intelligence': intelligence,
+        'widgetTree': widgetTree,
+        'engineRuntime': engineRuntime,
       },
       recommendations: recommendations,
       project: s.name,
       scope: plan.scope,
       sdk: sdkVersion,
       snapshot: s.digest,
-      created: DateTime.now(),
+      created: created,
       sourceCount: s.units.length,
       limitations: limitations,
       outcomes: outcomes,
-      inventory: {
-        'projectType': s.flutter ? 'Flutter' : 'Dart',
-        'sourceFiles': s.units.length,
-        'handwrittenParsedFiles': s.source.length,
-        'inventoryComplete': s.complete,
-        'declaredDependencies': s.deps.keys.toList()..sort(),
-        'devDependencies': s.devDeps.keys.toList()..sort(),
-        'localPackageConfig': s.packageConfigPresent,
-        'normalizedEvidenceSupplied': s.files.containsKey(evidenceFile),
-        'androidDirectory': s.directories.contains('android'),
-        'iosDirectory': s.directories.contains('ios'),
+      inventory: inventoryMap,
+    );
+    final draftView = ReportView(draftReport);
+    final draftAuditPayload = buildV25AuditPayload(draftReport, draftView);
+
+    // Beta 2 M3/M5 live resolution engine (with redacted local source spans) & 7 Labs.
+    final liveResolutions = buildLiveResolutionBundle(
+      draftAuditPayload,
+      snapshot: s,
+    );
+    final labsBundle = buildLabsBundle(
+      report: draftReport,
+      view: draftView,
+      intelligence: intelligence,
+      resolutions: liveResolutions,
+    );
+
+    final report = AuditReport(
+      reportFacts: {
+        ...baseFacts,
+        'intelligence': intelligence,
+        'widgetTree': widgetTree,
+        'engineRuntime': engineRuntime,
+        'resolutions': liveResolutions,
+        'labs': labsBundle,
       },
+      recommendations: recommendations,
+      project: s.name,
+      scope: plan.scope,
+      sdk: sdkVersion,
+      snapshot: s.digest,
+      created: created,
+      sourceCount: s.units.length,
+      limitations: limitations,
+      outcomes: outcomes,
+      inventory: inventoryMap,
     );
     final path = await publishReport(
       s.root,
@@ -269,6 +336,31 @@ Future<void> main(List<String> args) async {
             collected.unchanged();
       },
     );
+    if (plan.flags.contains('proof-plan')) {
+      final proofDir = safeDirectory(
+        p.join(
+          safeDirectory(
+            p.join(safeDirectory(p.join(s.root, 'Refino')).path, 'labs'),
+          ).path,
+          'proofs',
+        ),
+      );
+      final plans = (labsBundle['proofLab']?['plans'] as List? ?? const []);
+      const enc = JsonEncoder.withIndent('  ');
+      for (final raw in plans) {
+        if (raw is Map && raw['resolutionId'] is String) {
+          final safeId = (raw['resolutionId'] as String).replaceAll(
+            RegExp(r'[^A-Za-z0-9_-]'),
+            '_',
+          );
+          File(p.join(proofDir.path, '$safeId.json'))
+              .writeAsStringSync(enc.convert(raw), flush: true);
+        }
+      }
+      stdout.writeln(
+        'Exported ${plans.length} read-only Proof Lab plan(s) to ${proofDir.path}.',
+      );
+    }
     final counts = report.toJson()['coverage'];
     stdout.writeln('Findings: ${report.findings.length} | Coverage: $counts');
     stdout.writeln('Report: $path');

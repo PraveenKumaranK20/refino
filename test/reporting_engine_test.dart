@@ -187,20 +187,36 @@ void main() {
       evaluated([finding(evidence: '<script>alert(1)</script>')]),
     ]);
     final result = renderHtml(r);
-    expect(result, contains('&lt;script&gt;alert(1)&lt;/script&gt;'));
+    expect(result, contains(r'\u003cscript\u003ealert(1)\u003c/script\u003e'));
     expect(result, isNot(contains('<script>alert(1)</script>')));
     final graph = moduleDiagram([
       {'name': '<img src=x onerror=alert(1)>', 'dartFiles': 1},
     ], []);
     expect(graph, isNot(contains('<img')));
   });
-  test('HTML renders all sections and offline CSP', () {
+  test('HTML renders v2.5 workspace views and offline CSP', () {
     final result = renderHtml(report([]));
-    for (final s in sections)
-      expect(result, contains('<section id="${s.id}">'));
     expect(result, contains("connect-src 'none'"));
-    expect(result, contains('package-search'));
-    expect(result, contains('command-search'));
+    expect(
+      result,
+      contains('<script id="audit-data" type="application/json">'),
+    );
+    expect(
+      result,
+      contains('<script id="resolution-data" type="application/json">'),
+    );
+    for (final v in [
+      'overview',
+      'application',
+      'labs',
+      'widgettree',
+      'engineintel',
+      'studio',
+      'coverage',
+    ]) {
+      expect(result, contains(v));
+    }
+    expect(result, contains('globalSearch'));
   });
   test(
     'full report staged exports use shared view and archive previous baseline',

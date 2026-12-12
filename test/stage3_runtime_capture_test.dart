@@ -144,33 +144,39 @@ void main() {
       expect(outcomes.single.findings, isEmpty);
     });
 
-    test(
-      'real flutter --version --machine capture feeds D07-02 evidence pipeline',
-      () async {
-        final root = base.fixture();
-        base.put(root, 'lib/a.dart', 'void main() {}');
-        base.put(
-          root,
-          'refino.yaml',
-          'engineering:\n  supported_artifact_sdks: ["3.13.3"]\n',
-        );
-        final snap = discover(root.path);
-        final captured = await runAuthorizedCapture(
-          snap,
-          const CaptureOptions(flutterSdk: true),
-        );
-        expect(captured.hasErrors, isFalse);
-        final collected = await collectEvidence(snap, {'D07-02'});
-        final outcomes = await evaluate(
-          snap,
-          {'D07-02'},
-          skipDiagnostics: true,
-          collectedEvidence: collected.records,
-        );
-        expect(outcomes.single.status, 'partial');
-        expect(outcomes.single.findings, isEmpty);
-      },
-      timeout: const Timeout(Duration(minutes: 2)),
-    );
+    test('flutter --version --machine capture feeds D07-02 when flutter is installed or reports unavailable cleanly', () async {
+      final probe = await Process.run(Platform.isWindows ? 'where' : 'which', [
+        'flutter',
+      ], runInShell: false);
+      final hasFlutter = probe.exitCode == 0;
+      final dartVer = Platform.version.split(' ').first;
+      final root = base.fixture();
+      base.put(root, 'lib/a.dart', 'void main() {}');
+      base.put(
+        root,
+        'refino.yaml',
+        'engineering:\n  supported_artifact_sdks: ["$dartVer"]\n',
+      );
+      final snap = discover(root.path);
+      final captured = await runAuthorizedCapture(
+        snap,
+        const CaptureOptions(flutterSdk: true),
+      );
+      if (!hasFlutter) {
+        expect(captured.hasErrors, isTrue);
+        expect(captured.events.any((e) => e.producer == 'flutter-sdk'), isTrue);
+        return;
+      }
+      expect(captured.hasErrors, isFalse);
+      final collected = await collectEvidence(snap, {'D07-02'});
+      final outcomes = await evaluate(
+        snap,
+        {'D07-02'},
+        skipDiagnostics: true,
+        collectedEvidence: collected.records,
+      );
+      expect(outcomes.single.status, 'partial');
+      expect(outcomes.single.findings, isEmpty);
+    }, timeout: const Timeout(Duration(minutes: 2)));
   });
 }

@@ -375,7 +375,10 @@ void main() {
     test('HTML escape and coverage', () {
       final r = sample();
       final htmlText = renderHtml(r);
-      expect(htmlText, contains('&lt;script&gt;alert(1)&lt;/script&gt;'));
+      expect(
+        htmlText,
+        contains(r'\u003cscript\u003ealert(1)\u003c/script\u003e'),
+      );
       expect(htmlText, isNot(contains('<script>alert(1)</script>')));
       expect(r.toJson()['healthScore'], isNull);
     });

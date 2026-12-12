@@ -50,6 +50,15 @@ const previewShortcuts = {
   'upgrade-preview': 'packages',
   'migrate-preview': 'compatibility',
 };
+const beta2Shortcuts = <String, List<String>>{
+  'git': ['release-check'],
+  'database': ['storage'],
+  'widget-tree': ['flutter'],
+  'runtime': ['performance', 'memory'],
+  'platforms': ['android', 'ios', 'native'],
+  'ci-cd': ['release-check'],
+  'labs': [],
+};
 const boolFlags = {
   'full',
   'quick',
@@ -73,6 +82,14 @@ const boolFlags = {
   'cleanup-preview',
   'upgrade-preview',
   'migrate-preview',
+  'git',
+  'database',
+  'widget-tree',
+  'runtime',
+  'platforms',
+  'ci-cd',
+  'labs',
+  'proof-plan',
 };
 const valueFlags = {'project', 'fail-on', 'baseline', 'capture-vm-uri'};
 const severities = {'critical': 4, 'high': 3, 'medium': 2, 'low': 1, 'info': 0};
@@ -146,6 +163,12 @@ RunPlan parseArgs(List<String> args) {
     if (flags.contains(entry.key)) {
       flags.add(entry.value);
       flags.add('fix-preview');
+    }
+  }
+  // Expand Beta 2 intelligence focus flags onto canonical domain tags.
+  for (final entry in beta2Shortcuts.entries) {
+    if (flags.contains(entry.key)) {
+      flags.addAll(entry.value);
     }
   }
   final info = flags.intersection(infoCommands),
@@ -298,6 +321,14 @@ All flags below can be combined; selected rule IDs are deduplicated. Counts repr
 | `--capture-tests` | Opt-in: run Dart/Flutter machine test reporter into `Refino/evidence/` (`P06-02`) |
 | `--capture-coverage` | Opt-in: capture LCOV coverage into `Refino/evidence/` (`P06-01`) |
 | `--capture-vm-uri <ws>` | Opt-in: connect to loopback Dart/Flutter VM Service to capture CPU/heap (`P01-01`/`P02-02`) |
+| `--git` | Focused Git & CI/CD engineering review (`release-check`) |
+| `--database` | Focused Database & Storage intelligence (`storage`) |
+| `--widget-tree` | Focused Flutter Widget Tree & framework review (`flutter`) |
+| `--runtime` | Focused Flutter & Dart Engine runtime/performance review (`performance`, `memory`) |
+| `--platforms` | Focused Android, iOS & native platform review (`android`, `ios`, `native`) |
+| `--ci-cd` | Focused CI/CD pipeline & release review (`release-check`) |
+| `--labs` | Full engineering audit highlighting all 7 Refino Labs |
+| `--proof-plan` | Export read-only Proof Lab JSON plans to `Refino/labs/proofs/` without executing commands |
 
 Example: `dart run refino --architecture --structure --naming --no-open`
 
@@ -313,7 +344,7 @@ Default audit is read-only for application source. Output is local under Refino/
   out.write('''
 ## Report and exit contract
 
-Reports: `Refino/reports/<scope>/index.html`, `<scope>.pdf`, `findings.json`, `improvement_plan.md`, `recommendations.json`. Prior successful runs are archived under `Refino/history/`. HTML includes 32 sections, inventory, findings, recommendations, command search and prior same-scope comparison. JSON schema v2 includes reportFacts and reportView.
+Reports: `Refino/reports/<scope>/index.html`, `<scope>.pdf`, `findings.json`, `recommendations.json`, `improvement_plan.md`, `intelligence.json`, `resolutions.json`, `application_dna.json`, `coverage.json`. Prior successful runs are archived under `Refino/history/`. HTML renders the interactive offline Master Engineering Review workspace (30 destinations, 7 Refino Labs, Widget Tree Explorer, Flutter & Dart Engine Intelligence, Resolution Studio) with strict offline CSP. JSON schema v2 includes reportFacts and reportView.
 
 Exit 0: audit report generated; configured gate passed (or none). Exit 1: confirmed finding reaches configured severity gate. Exit 2: usage, configuration, output or required CI collector error. Unknown checks are not passed checks. A provisional bounded conformance index is shown with its eligibility denominator; no calibrated application health score is emitted.
 ''');

@@ -6,6 +6,16 @@ Beta `0.1.0-beta.1` (Phase 1 only — SDK-verified on Dart `3.13.3` / Flutter `3
 
 Refino unifies single-pass resolved Dart Analyzer 14.x semantic indexing, 124 catalog engineering rule contracts (53 semantically enhanced Dart/Flutter routes, structural Kotlin/Java/Swift/Obj-C native channel analysis, and 36 bounded external-evidence routes across 23 artifact kinds), 124 recommendation entries, opt-in authorized runtime/VM Service capture (`--capture-*`), Pub workspace support, formal expiring suppressions, snapshot-safe local analysis caching, Git `--changed` reverse-import closure auditing, and offline 4-format reporting (HTML, PDF, JSON schema v2, Markdown). No AI, Python, Node.js, cloud backend, global activation, or source modification is required.
 
+## Beta 2 — Complete Engineering Intelligence & Frozen v2.5 Workspace
+
+Refino now embeds the complete offline **v2.5 Master Engineering Review Workspace** dynamically parameterized for any Dart or Flutter project (zero hardcoded project data, strict offline CSP `connect-src 'none'`, safe script-tag JSON embedding):
+
+- **Application & Platform Intelligence (`intelligence.json`):** Architecture & design pattern signals, SDK/YAML/assets/fonts, client-side API & HTTP clients, Database & Storage inventory, passive read-only Git & CI/CD workflows, Android/iOS/Web/Desktop + native channel metadata, Application Blueprint, code complexity hotspots, test registrations, 12 quality attributes, and evidence-backed strengths.
+- **Universal Resolution Intelligence (`resolutions.json`):** Live `ResolutionEngine` combining the 124-rule solution registry, contextual rule guidance, 18 conditional playbooks, rollback guidance, and redacted read-only source excerpts.
+- **Widget Tree & Flutter/Dart Engine:** Static AST widget class inventory and `build()` construction edges (`sourceOnly: true`) paired with strict `refino-widget-tree-v1` and `refino-frame-timing-v1` runtime import validators.
+- **All 7 Refino Labs (`application_dna.json`, `--proof-plan`):** Proof Lab (plan generation + opt-in isolated executor verifying original source stays untouched), Time Machine, Application DNA (+ snapshot comparator), Feature Passport, Engineering Immunity, Stress Lab (11 resilience plans), and Improvement ROI.
+- **Beta 2 Focus Flags:** `--git`, `--database`, `--widget-tree`, `--runtime`, `--platforms`, `--ci-cd`, `--labs`, and `--proof-plan`. See `doc/BETA2_IMPLEMENTATION_STATUS.md` and `doc/BETA2_VERIFICATION.md`.
+
 ## Alpha 6 — Extended evidence intelligence
 
 Default audit reads matching package manifests and snapshot-attested artifacts if present. `--allow-network` enables bounded public pub.dev/OSV requests. Twenty-three artifact kinds are supported via `Refino/evidence/manifest.json`; Refino never starts builds, tests, device sessions or benchmarks automatically. See [Evidence collection](doc/EVIDENCE_COLLECTION.md). Collection status and numeric observations appear in the report; external rule outcomes remain partial or not assessed.

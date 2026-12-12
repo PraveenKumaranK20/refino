@@ -305,8 +305,9 @@ void main() {
       recommendations: plan,
     );
     expect(report.toJson()['recommendationPlan'], plan.toJson());
-    expect(renderHtml(report), contains('Prioritized improvement plan'));
-    expect(renderHtml(report), isNot(contains('<script>bad()</script>')));
+    final rendered = renderHtml(report);
+    expect(rendered, contains(plan.actions.single.id));
+    expect(rendered, isNot(contains('<script>bad()</script>')));
     expect(renderPlan(report), contains(plan.actions.single.id));
     final pdf = await renderPdf(report);
     expect(String.fromCharCodes(pdf.take(4)), '%PDF');
