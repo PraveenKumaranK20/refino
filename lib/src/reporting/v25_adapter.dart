@@ -349,8 +349,10 @@ Map<String, dynamic> buildV25AuditPayload(AuditReport r, ReportView view) {
           'git': {
             ...gitInfo,
             'repositoryPresent':
+                gitInfo['available'] == true ||
                 gitInfo['present'] == true ||
                 gitInfo['repositoryPresent'] == true,
+            'headCommit': gitInfo['headShort'] ?? gitInfo['headCommit'],
             'ciWorkflows': [
               for (final w in listOf(ciCdInfo['workflows']))
                 if (w is Map && w['path'] is String)

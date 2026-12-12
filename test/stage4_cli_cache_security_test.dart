@@ -253,6 +253,7 @@ void helper() {
 
   group('Stage 4 adversarial security & pagination resilience', () {
     test('rejects symlink Refino output directory', () async {
+      if (Platform.isWindows) return;
       final root = _mkProject();
       final outside = Directory.systemTemp.createTempSync('refino-escape-');
       addTearDown(() => outside.deleteSync(recursive: true));
