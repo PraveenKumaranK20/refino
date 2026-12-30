@@ -18,7 +18,10 @@ void main() {
     test('model version matches pubspec.yaml and COMMANDS.md', () {
       final spec = loadYaml(File('pubspec.yaml').readAsStringSync()) as Map;
       expect(version, spec['version']);
-      expect(File('COMMANDS.md').readAsStringSync(), commandReference());
+      expect(
+        File('COMMANDS.md').readAsStringSync().replaceAll('\r\n', '\n'),
+        commandReference().replaceAll('\r\n', '\n'),
+      );
     });
 
     test(
