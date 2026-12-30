@@ -58,3 +58,20 @@ jobs:
       - name: Validate pub.dev package metadata (dry-run)
         if: runner.os == 'Linux'
         run: dart pub publish --dry-run
+
+      - name: Summarize verification
+        if: always()
+        shell: bash
+        env:
+          JOB_RESULT: ${{ job.status }}
+          CHECK_OS: ${{ runner.os }}
+        run: |
+          {
+            printf '## Refino verification\n\n'
+            printf -- '- Platform: %s\n- Job status at summary: %s\n' "$CHECK_OS" "$JOB_RESULT"
+            if command -v dart >/dev/null 2>&1; then
+              printf '\nDart SDK: '
+              dart --version 2>&1
+            fi
+            printf '\nCheck the individual steps for exact test, consumer verification and dry-run results. Linux-only publishing validation is a dry-run; skipped steps are not passed checks.\n'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,68 @@
+name: Refino Quality Evidence
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  coverage:
+    name: Dart coverage (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart pub get
+      - name: Run tests with LCOV
+        run: dart run test --coverage-path=coverage/lcov.info
+      - name: Summarize measured line coverage
+        run: |
+          set -euo pipefail
+          test -s coverage/lcov.info
+          mkdir -p "$RUNNER_TEMP/refino-quality"
+          awk -F: '/^LF:/{found+=$2} /^LH:/{hit+=$2} END {
+            if (found == 0) { print "Coverage not assessed: no instrumented lines."; exit 1 }
+            printf "Instrumented lines: %d\nCovered lines: %d\nLine coverage: %.2f%%\n",found,hit,100*hit/found
+          }' coverage/lcov.info > "$RUNNER_TEMP/refino-quality/coverage-summary.txt"
+          {
+            printf '## Dart test coverage (advisory)\n\n'
+            cat "$RUNNER_TEMP/refino-quality/coverage-summary.txt"
+            printf '\nMeasured LCOV records only; not a project-wide completeness or security guarantee. No threshold enforced.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload aggregate coverage summary only
+        uses: actions/upload-artifact@v4
+        with:
+          name: refino-coverage-summary
+          path: ${{ runner.temp }}/refino-quality/coverage-summary.txt
+          retention-days: 7
+          if-no-files-found: error
+  minimum-sdk:
+    name: Minimum Dart SDK compatibility (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Lower bound recorded in pubspec.yaml; update in the same PR as the SDK constraint.
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.13.0'
+      - run: dart --version
+      - run: dart pub get
+      - run: dart analyze --fatal-infos
+      - run: dart test
+      - name: Summarize minimum SDK validation
+        if: always()
+        env:
+          JOB_RESULT: ${{ job.status }}
+        run: printf '## Minimum SDK compatibility\n\nResult at summary: %s. See actual steps and SDK output.\n' "$JOB_RESULT" >> "$GITHUB_STEP_SUMMARY"
