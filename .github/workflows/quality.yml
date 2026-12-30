@@ -65,4 +65,5 @@ jobs:
         if: always()
         env:
           JOB_RESULT: ${{ job.status }}
-        run: printf '## Minimum SDK compatibility\n\nResult at summary: %s. See actual steps and SDK output.\n' "$JOB_RESULT" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          printf '## Minimum SDK compatibility\n\nResult at summary: %s. See actual steps and SDK output.\n' "$JOB_RESULT" >> "$GITHUB_STEP_SUMMARY"
