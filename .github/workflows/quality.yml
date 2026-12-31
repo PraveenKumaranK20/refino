@@ -39,7 +39,7 @@ jobs:
             printf '\nMeasured LCOV records only; not a project-wide completeness or security guarantee. No threshold enforced.\n'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload aggregate coverage summary only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: refino-coverage-summary
           path: ${{ runner.temp }}/refino-quality/coverage-summary.txt
