@@ -1,0 +1,35 @@
+name: Refino Release Validation
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    name: Manual package readiness (dry-run only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart pub get
+      - name: Check package metadata consistency
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version: //p' pubspec.yaml)"
+          test -n "$version"
+          grep -Fq "$version" README.md
+          grep -Fq "$version" CHANGELOG.md
+          test -f LICENSE
+          printf '## Package readiness\n\nVersion: %s. README and CHANGELOG contain the version. No release or tag created.\n' "$version" >> "$GITHUB_STEP_SUMMARY"
+      - run: dart format --output=none --set-exit-if-changed bin lib test tool
+      - run: dart analyze --fatal-infos
+      - run: dart test
+      - name: Validate pub.dev package without publishing
+        run: dart pub publish --dry-run

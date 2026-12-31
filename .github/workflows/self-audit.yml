@@ -1,0 +1,56 @@
+name: Refino Self Audit
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fixture-audit:
+    name: Offline fixture audit (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - run: dart pub get
+      - name: Resolve controlled consumer fixture
+        working-directory: example/consumer
+        run: dart pub get
+      - name: Validate deterministic audit output
+        working-directory: example/consumer
+        run: |
+          set -euo pipefail
+          report=Refino/reports/full_audit
+          for attempt in 1 2; do
+            dart run refino --offline --ci --no-open --no-cache > "$RUNNER_TEMP/refino-audit-$attempt.log" 2>&1 || {
+              printf 'Offline audit attempt %s failed. Raw output is not published. Reproduce using the command locally.\n' "$attempt"
+              exit 1
+            }
+            for file in findings.json recommendations.json coverage.json intelligence.json resolutions.json application_dna.json; do
+              test -s "$report/$file"
+              jq -e . "$report/$file" > /dev/null
+            done
+            test -s "$report/index.html"
+            test -s "$report/full_audit.pdf"
+            test -s "$report/improvement_plan.md"
+            jq -e '.schemaVersion == 2 and (.findings | type == "array") and (.reportFacts | type == "object") and (.reportView | type == "object") and all(.findings[]; (.findingKey | type == "string" and length > 0))' "$report/findings.json" > /dev/null
+            jq -S '[.findings[].findingKey] | sort' "$report/findings.json" > "$RUNNER_TEMP/refino-findings-$attempt.json"
+          done
+          cmp "$RUNNER_TEMP/refino-findings-1.json" "$RUNNER_TEMP/refino-findings-2.json"
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=normal)"
+          {
+            printf '## Refino offline fixture audit\n\n'
+            printf -- '- Schema v2 output and report files: validated\n- Canonical finding identities: equal across two runs\n- Tracked source: unchanged\n'
+            printf -- '- Findings emitted: %s (fixture, not a clean bill of health)\n' "$(jq '.findings | length' "$report/findings.json")"
+            printf '\nUnavailable or unassessed checks remain unassessed. No raw reports, source evidence, or local paths uploaded. No production health score or gate is inferred.\n'
+          } >> "$GITHUB_STEP_SUMMARY"

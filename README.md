@@ -141,3 +141,11 @@ After a baseline audit, `findings.json` contains the source snapshot digest. Sup
 ## Project structure
 
 `bin/` command entry, `lib/src/` catalog, commands, discovery, diagnostics, engines, models and reporting; `knowledge/` original rule catalog; `test/` runnable Dart fixtures; `tool/` maintainer verification; `example/consumer/` local consumer; `doc/` engineering status and verification records; `.github/workflows/ci.yml` cross-platform Linux/macOS/Windows CI.
+
+## Engineering workspace
+
+- [Documentation index](doc/DOCUMENTATION_INDEX.md) and [maintainer runbook](doc/GITHUB_MAINTAINER_RUNBOOK.md)
+- [Issues](https://github.com/PraveenKumaranK20/refino/issues) and [Refino Engineering project](https://github.com/users/PraveenKumaranK20/projects/2)
+- [Actions and verification](https://github.com/PraveenKumaranK20/refino/actions)
+- [Release readiness](doc/RELEASE_PROCESS.md) and [security policy](SECURITY.md)
+- [Discussions](https://github.com/PraveenKumaranK20/refino/discussions) for questions and ideas; use private reporting for vulnerabilities.
